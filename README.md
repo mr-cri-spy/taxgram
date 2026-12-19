@@ -9,7 +9,7 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Typed source, fact, node and relationship models.
 - Governed source review lifecycle, official-source PDF retrieval and content-addressed storage.
 - SQLAlchemy source metadata repository and Alembic migration.
-- Candidate 2025 Form 1040 field catalog with 71 extracted line fields and explicit on-form arithmetic.
+- Candidate 2025 Form 1040 field catalog with 87 extracted line fields and explicit on-form arithmetic.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
 - Candidate knowledge graph with 1 source node, 71 form-field nodes and 21 concept nodes.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires an explicit opt-in query parameter.
