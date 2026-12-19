@@ -8,8 +8,9 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 
 - Typed source, fact, node and relationship models.
 - Governed source review lifecycle, official-source PDF retrieval and content-addressed storage.
-- SQLAlchemy source metadata repository and Alembic migration.
+- SQLAlchemy source metadata repository and Alembic migration, including persisted retrieval hashes.
 - 2025 IRS source candidate registry for Form 1040, instructions and 10 core supporting schedules.
+- Batch IRS PDF ingestion CLI with per-source outcomes; retrieval does not auto-approve authority.
 - Candidate 2025 Form 1040 field catalog with 87 extracted line/option fields and explicit on-form arithmetic.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
 - Candidate knowledge graph with 1 source node, 87 form-field nodes and 21 concept nodes.
@@ -36,11 +37,18 @@ npm install
 npm run dev
 ```
 
-For database migrations, set `DATABASE_URL` and run `alembic upgrade head`.
+Apply the source-registry migration before running ingestion:
+
+```bash
+DATABASE_URL=sqlite+pysqlite:///./taxgram.db alembic upgrade head
+DATABASE_URL=sqlite+pysqlite:///./taxgram.db python -m taxgram.cli
+```
+
+The command stores official IRS PDFs under `TAXGRAM_SOURCE_STORE` (default `./data/irs-source-documents`) and persists retrieval timestamps and SHA-256 hashes. It does not mark documents source-verified or reviewed.
 
 ## Trust boundaries
 
-Source candidates are not yet retrieved or approved. Graph relationships and ontology concepts remain extracted/unreviewed. LLMs may propose extraction and mappings but cannot approve authoritative tax knowledge or calculate final tax amounts. Only reviewed, tax-year-applicable rules and deterministic code may drive tax execution. Demonstrations must use synthetic data only.
+Source candidates are not yet approved. Graph relationships and ontology concepts remain extracted/unreviewed. LLMs may propose extraction and mappings but cannot approve authoritative tax knowledge or calculate final tax amounts. Only reviewed, tax-year-applicable rules and deterministic code may drive tax execution. Demonstrations must use synthetic data only.
 
 ## Project documents
 
