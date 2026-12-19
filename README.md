@@ -8,13 +8,14 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 
 - Typed source, fact, node and relationship models.
 - HTTPS-only source URI validation and SHA-256 metadata validation.
+- Append-only source review events with controlled verification transitions.
 - Explicit fact states; missing and unknown are never silently converted to zero.
 - Tax-year-filtered graph traversal and provenance checks.
-- Decimal-based deterministic sum and subtract operations.
+- Decimal-based deterministic sum and subtract operations that require verified facts.
 - A minimal FastAPI health and graph traversal API.
-- Tests for source validation, graph filtering, missing-input blocking and decimal arithmetic.
+- Tests for source validation, source governance, graph filtering, missing-input blocking and decimal arithmetic.
 
-**Important:** the initial graph is empty by design. No IRS rules or form mappings are silently seeded as verified. The first verified source corpus and 2025 Form 1040 mapping will be added with document-level provenance and review status.
+**Important:** the initial graph and source registry are empty by design. No IRS rules or form mappings are silently seeded as verified. The first verified source corpus and 2025 Form 1040 mapping will be added with document-level provenance and review status.
 
 ## Quick start
 
@@ -36,6 +37,7 @@ LLMs may propose extraction, ontology and relationship candidates. They do not a
 
 - [Existing project audit](docs/EXISTING_PROJECT_AUDIT.md)
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
+- [Source governance](docs/SOURCE_GOVERNANCE.md)
 - [Reuse and migration plan](docs/REUSE_AND_MIGRATION_PLAN.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Current capabilities and gaps](docs/CURRENT_CAPABILITIES_AND_GAPS.md)

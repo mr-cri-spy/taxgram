@@ -1,14 +1,17 @@
 # Current Capabilities and Gaps
 
-## Implemented in this initial TaxGram commit
+## Implemented in the current TaxGram foundation
 
-- Domain models for source records, graph nodes/edges and facts.
+- Domain models for source records, graph nodes/edges and taxpayer facts.
 - HTTPS and SHA-256 format validation for source metadata.
+- Append-only in-memory source registry and source review events.
+- Explicit source lifecycle and review transition validation.
 - Explicit fact-state validation.
 - In-memory graph with tax-year and date-filtered upstream traversal.
 - Graph provenance checks.
-- Decimal deterministic sum/subtract engine with missing, unknown, conflict and unsupported states.
+- Decimal deterministic sum/subtract engine that accepts verified facts and blocks missing, unknown, conflicting and unverified inputs.
 - FastAPI health, graph snapshot and upstream traversal endpoints.
+- Unit and API tests.
 
 ## Not implemented yet
 
@@ -23,4 +26,4 @@
 
 ## Trust statement
 
-The initial graph is empty by design. No IRS authority, tax threshold, tax calculation or form-field dependency is fabricated or represented as verified. The current implementation is a foundation slice, not a tax preparation product or filing-ready engine.
+The graph and source registry are empty by design. No IRS authority, tax threshold, tax calculation or form-field dependency is fabricated or represented as verified. The current implementation is a foundation slice, not a tax preparation product or filing-ready engine.

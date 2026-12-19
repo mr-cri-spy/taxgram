@@ -1,11 +1,12 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
 
 from taxgram.calculations import CalculationSpec, CalculationStatus, DeterministicCalculationEngine
 from taxgram.graph import TaxKnowledgeGraph
-from taxgram.models import FactStatus, FactValue, SourceRecord, TaxEdge, TaxNode
+from taxgram.models import FactStatus, FactValue, SourceRecord, TaxEdge, TaxNode, VerificationStatus
+from taxgram.sources import SourceRegistry, SourceReviewEvent
 
 
 def test_source_registry_rejects_non_https_and_bad_hash() -> None:
@@ -57,3 +58,30 @@ def test_calculation_blocks_unverified_or_inferred_facts() -> None:
 def test_conflicting_fact_cannot_carry_single_numeric_value() -> None:
     fact = FactValue("f1", "w2:wages", None, 2025, FactStatus.CONFLICTING)
     assert fact.value is None
+
+
+def test_source_registry_requires_hash_and_review_before_use() -> None:
+    source = SourceRecord(
+        "irs:form1040:2025", "Form 1040 (2025)", "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf",
+        "form", (2025,), retrieved_at=datetime(2026, 12, 19, tzinfo=UTC), content_sha256="a" * 64,
+    )
+    registry = SourceRegistry()
+    registry.register(source)
+    assert not registry.is_usable(source.source_id, 2025)
+    events = [
+        ("e1", VerificationStatus.EXTRACTED),
+        ("e2", VerificationStatus.SOURCE_VERIFIED),
+        ("e3", VerificationStatus.REVIEWED),
+    ]
+    for event_id, status in events:
+        registry.record_review(SourceReviewEvent(event_id, source.source_id, status, "reviewer", "checked source metadata", datetime(2026, 12, 19, tzinfo=UTC)))
+    assert registry.is_usable(source.source_id, 2025)
+    assert len(registry.events) == 3
+
+
+def test_source_registry_rejects_skipped_review_state() -> None:
+    registry = SourceRegistry()
+    registry.register(SourceRecord("s2", "IRS Publication", "https://www.irs.gov/pub/irs-pdf/p17.pdf", "publication", (2025,)))
+    event = SourceReviewEvent("e-review", "s2", VerificationStatus.REVIEWED, "reviewer", "not yet source verified", datetime(2026, 12, 19, tzinfo=UTC))
+    with pytest.raises(ValueError, match="invalid source status transition"):
+        registry.record_review(event)
