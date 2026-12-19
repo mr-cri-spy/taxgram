@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException
 
 from .forms import FORM1040_2025
+from .execution import GraphExecutionPlanner
 from .graph_seed import build_form1040_candidate_graph
 from .ontology import build_2025_form1040_ontology
 from .source_catalog import candidate_irs_sources_2025
@@ -50,6 +51,28 @@ def graph_upstream(
     return {"target": result.target, "nodes": [node.node_id for node in result.nodes],
             "edges": [edge.edge_id for edge in result.edges],
             "missing_dependencies": list(result.missing_dependencies)}
+
+
+@app.get("/v1/execution/plan/{node_id}")
+def graph_execution_plan(node_id: str, tax_year: int = 2025) -> dict[str, object]:
+    """Return readiness blockers without performing any tax calculation."""
+    try:
+        plan = GraphExecutionPlanner().plan(graph, node_id, tax_year, {})
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Graph node not found") from exc
+    return {
+        "target": plan.target,
+        "tax_year": plan.tax_year,
+        "status": plan.status.value,
+        "evaluation_order": list(plan.evaluation_order),
+        "required_fact_ids": list(plan.required_fact_ids),
+        "dependency_edges": list(plan.dependency_edges),
+        "blockers": [
+            {"code": item.code, "node_id": item.node_id, "message": item.message, "edge_id": item.edge_id}
+            for item in plan.blockers
+        ],
+        "execution_performed": False,
+    }
 
 
 @app.get("/v1/sources/candidates")
