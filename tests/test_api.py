@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 746
+    assert len(data["nodes"]) == 780
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -99,6 +99,8 @@ def test_schedule1_output_lines_are_connected_to_form1040_fields() -> None:
         ("schedulee:2025:line:41", "schedule1:2025:line:5"),
         ("scheduleb:2025:line:4", "form1040:2025:line:2b"),
         ("scheduleb:2025:line:6", "form1040:2025:line:3b"),
+        ("schedule8812:2025:line:14", "form1040:2025:line:19"),
+        ("schedule8812:2025:line:27", "form1040:2025:line:28"),
     }
 
 
@@ -254,3 +256,22 @@ def test_schedule_b_interest_and_dividend_totals_feed_form1040() -> None:
     pairs = {(edge["source"], edge["target"]) for edge in mappings}
     assert ("scheduleb:2025:line:4", "form1040:2025:line:2b") in pairs
     assert ("scheduleb:2025:line:6", "form1040:2025:line:3b") in pairs
+
+
+def test_2025_schedule8812_field_catalog_is_extracted_and_valid() -> None:
+    response = TestClient(app).get("/v1/forms/schedule-8812/2025/fields")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["catalog_status"] == "extracted_not_reviewed"
+    assert len(data["fields"]) == 33
+    line_27 = next(field for field in data["fields"] if field["line_code"] == "27")
+    assert set(line_27["dependencies"]) == {"17", "26"}
+
+
+def test_schedule8812_child_and_additional_credit_outputs_feed_form1040() -> None:
+    response = TestClient(app).get("/v1/graph")
+    assert response.status_code == 200
+    mappings = [edge for edge in response.json()["edges"] if edge["relationship"] == "POPULATES_FIELD"]
+    pairs = {(edge["source"], edge["target"]) for edge in mappings}
+    assert ("schedule8812:2025:line:14", "form1040:2025:line:19") in pairs
+    assert ("schedule8812:2025:line:27", "form1040:2025:line:28") in pairs
