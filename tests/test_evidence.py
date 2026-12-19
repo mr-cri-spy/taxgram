@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from dataclasses import replace
 from decimal import Decimal
 import hashlib
 import io
@@ -193,3 +194,13 @@ def test_distinct_w2_payers_are_separate_components_not_conflicts() -> None:
             _candidate(f"candidate-{evidence_id}", evidence_id, "taxpayer-1", amount, payer)
         )
         assert conflicts == ()
+
+
+def test_vault_rejects_forged_cross_tenant_storage_reference(tmp_path) -> None:
+    content = blank_pdf()
+    vault = FilesystemEvidenceVault(tmp_path)
+    other_document, _ = vault.store_pdf("tenant-b", "taxpayer-2", 2025, "W2", "w2.pdf", content)
+    forged = replace(other_document, tenant_id="tenant-a", taxpayer_id="taxpayer-1")
+
+    with pytest.raises(PermissionError, match="identity or storage partition"):
+        vault.read_pdf(forged, "tenant-a", "taxpayer-1")
