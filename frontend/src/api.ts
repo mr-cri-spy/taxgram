@@ -53,5 +53,6 @@ export const api = {
   graph: () => read<GraphSnapshot>("/v1/graph"),
   sources: (taxYear = 2025) => read<SourceCandidatesResponse>(`/v1/sources/candidates?tax_year=${taxYear}`),
   formFields: () => read<FormFieldsResponse>("/v1/forms/1040/2025/fields"),
-  schedule1Fields: () => read<FormFieldsResponse>("/v1/forms/schedule-1/2025/fields")
+  schedule1Fields: () => read<FormFieldsResponse>("/v1/forms/schedule-1/2025/fields"),
+  schedule1aFields: () => read<FormFieldsResponse>("/v1/forms/schedule-1a/2025/fields")
 };
