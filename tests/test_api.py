@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 780
+    assert len(data["nodes"]) == 806
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -40,8 +40,8 @@ def test_2025_source_candidates_endpoint_returns_unverified_candidates() -> None
     assert response.status_code == 200
     data = response.json()
     assert data["tax_year"] == 2025
-    assert len(data["sources"]) == 12
-    assert sum(item["category"] == "schedule" for item in data["sources"]) == 10
+    assert len(data["sources"]) == 13
+    assert sum(item["category"] == "schedule" for item in data["sources"]) == 11
     assert all(item["verification_status"] == "discovered" for item in data["sources"])
 
 
@@ -101,6 +101,8 @@ def test_schedule1_output_lines_are_connected_to_form1040_fields() -> None:
         ("scheduleb:2025:line:6", "form1040:2025:line:3b"),
         ("schedule8812:2025:line:14", "form1040:2025:line:19"),
         ("schedule8812:2025:line:27", "form1040:2025:line:28"),
+        ("schedule-se:2025:line:12", "schedule2:2025:line:4"),
+        ("schedule-se:2025:line:13", "schedule1:2025:line:15"),
     }
 
 
@@ -275,3 +277,22 @@ def test_schedule8812_child_and_additional_credit_outputs_feed_form1040() -> Non
     pairs = {(edge["source"], edge["target"]) for edge in mappings}
     assert ("schedule8812:2025:line:14", "form1040:2025:line:19") in pairs
     assert ("schedule8812:2025:line:27", "form1040:2025:line:28") in pairs
+
+
+def test_2025_schedule_se_field_catalog_is_extracted_and_valid() -> None:
+    response = TestClient(app).get("/v1/forms/schedule-se/2025/fields")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["catalog_status"] == "extracted_not_reviewed"
+    assert len(data["fields"]) == 25
+    line_12 = next(field for field in data["fields"] if field["line_code"] == "12")
+    assert set(line_12["dependencies"]) == {"10", "11"}
+
+
+def test_schedule_se_outputs_feed_schedule2_and_schedule1() -> None:
+    response = TestClient(app).get("/v1/graph")
+    assert response.status_code == 200
+    mappings = [edge for edge in response.json()["edges"] if edge["relationship"] == "POPULATES_FIELD"]
+    pairs = {(edge["source"], edge["target"]) for edge in mappings}
+    assert ("schedule-se:2025:line:12", "schedule2:2025:line:4") in pairs
+    assert ("schedule-se:2025:line:13", "schedule1:2025:line:15") in pairs
