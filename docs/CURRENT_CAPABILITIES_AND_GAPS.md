@@ -9,11 +9,9 @@
 - Bounded HTTPS PDF fetcher with official-host redirect validation, content-type checks and byte limits.
 - Content-addressed local PDF storage with SHA-256 integrity checks and atomic writes.
 - Initial Alembic migration and SQLite-tested SQLAlchemy source repository.
-- Explicit fact-state validation.
-- In-memory graph with tax-year and date-filtered upstream traversal.
-- Graph provenance checks.
-- Decimal deterministic sum/subtract engine that accepts verified facts and blocks missing, unknown, conflicting and unverified inputs.
-- FastAPI health, graph snapshot and upstream traversal endpoints.
+- FastAPI health, graph snapshot, graph traversal and source-candidate APIs.
+- React/TypeScript workspace with API-backed overview and source library, plus honest empty states for graph and calculation capabilities.
+- Responsive navigation, loading/error states and CI frontend build.
 - Unit and API tests.
 
 ## Not implemented yet
@@ -21,10 +19,11 @@
 - A completed TaxGram retrieval and independent review of the candidate IRS documents.
 - Managed encrypted object storage and extraction workers.
 - Full ontology and 2025 Form 1040 field mapping.
+- Visual graph rendering and persisted graph repository.
 - Evidence upload, extraction, taxpayer workspace or human-review UI.
 - Full schedule calculations and complete Form 1040 automation.
 - Multi-tenant authentication, authorization and production-grade security.
-- React application, deployment and hosted acceptance.
+- Hosted deployment and acceptance.
 
 ## Trust statement
 
