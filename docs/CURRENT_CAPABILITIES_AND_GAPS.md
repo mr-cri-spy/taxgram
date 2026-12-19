@@ -9,9 +9,9 @@
 - Idempotent source registration and persisted retrieval timestamp/SHA-256 metadata; changed bytes require a new source version.
 - Initial Alembic source registry migration.
 - Twelve discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
-- 87 extracted Form 1040 (2025) line/option fields with explicitly printed arithmetic dependencies.
+- 181 extracted Form 1040 (2025) fields with explicitly printed arithmetic dependencies.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
-- In-memory candidate graph with 1 source node, 87 field nodes, 21 concept nodes and provenance-bearing extracted edges.
+- In-memory candidate graph with 1 source node, 181 field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
 - APIs for source candidates, Form 1040 fields, ontology, graph snapshots and candidate/reviewed traversal.
 - React workspace with source library, Form 1040 Explorer and graph dependency/ontology lineage views.
