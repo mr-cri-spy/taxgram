@@ -123,7 +123,7 @@ _FIELDS.extend((
     _field("48", "Inventory of farm products at end of year", 2),
     _field("49", "Cost of farm products sold; subtract line 48 from line 47", 2, dependencies=("47", "48"), operation="subtract"),
     _field("50", "Gross income under accrual method; subtract line 49 from line 44", 2, dependencies=("44", "49"), operation="subtract"),
-)
+))
 
 SCHEDULEF_2025 = FormCatalog("1040-SF", 2025, SCHEDULEF_SOURCE_ID, SCHEDULEF_URL, tuple(_FIELDS))
 
