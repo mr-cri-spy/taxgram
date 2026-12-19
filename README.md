@@ -9,12 +9,13 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Typed source, fact, node and relationship models.
 - Governed source review lifecycle, official-source PDF retrieval and content-addressed storage.
 - SQLAlchemy source metadata repository and Alembic migration.
-- Candidate 2025 Form 1040 field catalog with 87 extracted line fields and explicit on-form arithmetic.
+- 2025 IRS source candidate registry for Form 1040, instructions and 10 core supporting schedules.
+- Candidate 2025 Form 1040 field catalog with 87 extracted line/option fields and explicit on-form arithmetic.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 1 source node, 71 form-field nodes and 21 concept nodes.
-- Default graph traversal excludes unreviewed edges; candidate traversal requires an explicit opt-in query parameter.
+- Candidate knowledge graph with 1 source node, 87 form-field nodes and 21 concept nodes.
+- Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
 - FastAPI APIs for health, sources, Form 1040 fields, ontology and graph snapshots/traversal.
-- Responsive React/TypeScript workspace with source library, Form 1040 explorer, graph dependency explorer and calculation guardrails.
+- React/TypeScript workspace with source library, Form 1040 explorer, graph dependency explorer and calculation guardrails.
 
 ## Quick start
 
@@ -27,7 +28,7 @@ pip install -e '.[dev]'
 uvicorn taxgram.api:app --reload
 ```
 
-Frontend (in a second terminal):
+Frontend:
 
 ```bash
 cd frontend
@@ -39,7 +40,7 @@ For database migrations, set `DATABASE_URL` and run `alembic upgrade head`.
 
 ## Trust boundaries
 
-Candidate source records and graph relationships are not yet reviewed. LLMs may propose extraction, ontology and relationship candidates but cannot approve authoritative tax knowledge or calculate final tax amounts. Only reviewed, tax-year-applicable rules and deterministic code may drive future tax execution. Demonstrations must use synthetic data only.
+Source candidates are not yet retrieved or approved. Graph relationships and ontology concepts remain extracted/unreviewed. LLMs may propose extraction and mappings but cannot approve authoritative tax knowledge or calculate final tax amounts. Only reviewed, tax-year-applicable rules and deterministic code may drive tax execution. Demonstrations must use synthetic data only.
 
 ## Project documents
 
