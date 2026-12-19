@@ -193,7 +193,7 @@ _IDENTITY_FIELDS = (
     _field("special_filing.combat_zone", "Combat zone filing indicator", 1, FieldDataType.BOOLEAN),
     _field("special_filing.deceased_taxpayer_date", "Deceased taxpayer date of death", 1, FieldDataType.DATE),
     _field("special_filing.deceased_spouse_date", "Deceased spouse date of death", 1, FieldDataType.DATE),
-    _field("special_filing.other", "Other special filing indicator", 1, FieldDataType.TEXT),
+    _field("special_filing.other", "Other special filing indicator", 1, FieldDataType.BOOLEAN),
     _field("identity.taxpayer.first_name", "Taxpayer first name and middle initial", 1, FieldDataType.TEXT),
     _field("identity.taxpayer.last_name", "Taxpayer last name", 1, FieldDataType.TEXT),
     _field("identity.taxpayer.ssn", "Taxpayer social security number", 1, FieldDataType.SSN),
