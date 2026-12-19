@@ -6,8 +6,8 @@ The current candidate graph is generated from the extracted 2025 Form 1040, Sche
 
 - Three IRS source nodes: Form 1040, Schedule 1 and Schedule 2.
 - 189 FormField nodes for Form 1040.
-- 71 FormField nodes for Schedule 1.
-- 60 FormField nodes for Schedule 2.
+- 73 FormField nodes for Schedule 1.
+- 62 FormField nodes for Schedule 2.
 - 21 TaxConcept nodes scoped to tax year 2025, with source-derived descriptions and REPORTED_ON mappings.
 - One DEFINES_FIELD edge per form field from its corresponding source node.
 - CALCULATED_FROM edges only for arithmetic explicitly printed on each form.
