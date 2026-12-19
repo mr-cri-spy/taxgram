@@ -10,7 +10,6 @@ from taxgram.evidence import (
     EvidencePage,
     EvidenceStatus,
     FactCandidate,
-    FactCandidateStatus,
     FactReviewEvent,
     ReviewDecision,
 )
