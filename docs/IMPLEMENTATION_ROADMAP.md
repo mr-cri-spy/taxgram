@@ -9,13 +9,13 @@
 
 ## M1 — IRS source intelligence (in progress)
 - [x] Register Form 1040 and instructions as 2025 source candidates.
-- [x] Add ten core 2025 supporting schedules to the source registry.
+- [x] Add twelve core 2025 supporting schedules to the source registry.
 - [x] Bounded official HTTPS PDF retrieval and content-addressed local artifact store.
 - [x] SQLAlchemy source repository and Alembic source/extraction migrations.
 - [x] Batch ingestion CLI and retrieval hash/timestamp persistence.
 - [x] Page-level pypdf extraction and content-addressed text sidecars.
 - [x] Append-only extraction-run metadata with explicit OCR-needed states.
-- [ ] Execute retrieval/extraction against all 12 candidates and reconcile failures.
+- [ ] Execute retrieval/extraction against all 14 candidates and reconcile failures.
 - [ ] OCR scanned pages and independently review source versions and completeness.
 - [ ] Managed PostgreSQL, encrypted object storage and background extraction workers.
 - [ ] Semantic extraction and source coverage/freshness reports.
