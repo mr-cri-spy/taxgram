@@ -5,7 +5,7 @@ import hashlib
 from dataclasses import dataclass
 from enum import StrEnum
 
-from .evidence import FactCandidate, FactCandidateStatus
+from .evidence import FactCandidateStatus
 from .evidence_persistence import SQLAlchemyEvidenceRepository
 from .models import FactStatus, FactValue
 
