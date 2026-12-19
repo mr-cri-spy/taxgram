@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 396
+    assert len(data["nodes"]) == 432
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -90,6 +90,8 @@ def test_schedule1_output_lines_are_connected_to_form1040_fields() -> None:
         ("schedule1a:2025:line:38", "form1040:2025:line:13b"),
         ("schedule2:2025:line:3", "form1040:2025:line:17"),
         ("schedule2:2025:line:21", "form1040:2025:line:23"),
+        ("schedule3:2025:line:8", "form1040:2025:line:20"),
+        ("schedule3:2025:line:15", "form1040:2025:line:31"),
     }
 
 
@@ -131,3 +133,22 @@ def test_schedule2_outputs_are_connected_to_form1040_tax_lines() -> None:
     pairs = {(edge["source"], edge["target"]) for edge in mappings}
     assert ("schedule2:2025:line:3", "form1040:2025:line:17") in pairs
     assert ("schedule2:2025:line:21", "form1040:2025:line:23") in pairs
+
+
+def test_2025_schedule3_field_catalog_is_extracted_and_valid() -> None:
+    response = TestClient(app).get("/v1/forms/schedule-3/2025/fields")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["catalog_status"] == "extracted_not_reviewed"
+    assert len(data["fields"]) == 35
+    line_15 = next(field for field in data["fields"] if field["line_code"] == "15")
+    assert set(line_15["dependencies"]) == {"9", "10", "11", "12", "14"}
+
+
+def test_schedule3_outputs_are_connected_to_form1040_credit_and_payment_lines() -> None:
+    response = TestClient(app).get("/v1/graph")
+    assert response.status_code == 200
+    mappings = [edge for edge in response.json()["edges"] if edge["relationship"] == "POPULATES_FIELD"]
+    pairs = {(edge["source"], edge["target"]) for edge in mappings}
+    assert ("schedule3:2025:line:8", "form1040:2025:line:20") in pairs
+    assert ("schedule3:2025:line:15", "form1040:2025:line:31") in pairs
