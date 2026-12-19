@@ -167,6 +167,13 @@ class FactConflict:
     values: tuple[Decimal, ...]
 
 
+def _evidence_identity(tenant_id: str, taxpayer_id: str, tax_year: int,
+                      document_type: str, digest: str) -> str:
+    return hashlib.sha256(
+        f"{tenant_id}:{taxpayer_id}:{tax_year}:{document_type}:{digest}".encode()
+    ).hexdigest()
+
+
 def _safe_identity(value: str, label: str) -> str:
     normalized = value.strip()
     if not normalized or len(normalized) > 128 or not re.fullmatch(r"[A-Za-z0-9_.-]+", normalized):
@@ -243,9 +250,7 @@ class FilesystemEvidenceVault:
 
         pages = tuple(
             EvidencePage(
-                evidence_id=hashlib.sha256(
-                    f"{tenant}:{taxpayer}:{tax_year}:{document_type}:{digest}".encode()
-                ).hexdigest(),
+                evidence_id=_evidence_identity(tenant, taxpayer, tax_year, document_type, digest),
                 page_number=index,
                 text=(page.extract_text(extraction_mode="layout") or "").replace("\\x00", "").strip(),
             )
@@ -266,8 +271,19 @@ class FilesystemEvidenceVault:
     def read_pdf(self, document: EvidenceDocument, tenant_id: str, taxpayer_id: str) -> bytes:
         if document.tenant_id != _safe_identity(tenant_id, "tenant_id"):
             raise PermissionError("evidence belongs to a different tenant")
-        if document.taxpayer_id != _safe_identity(taxpayer_id, "taxpayer_id"):
+        taxpayer = _safe_identity(taxpayer_id, "taxpayer_id")
+        if document.taxpayer_id != taxpayer:
             raise PermissionError("evidence belongs to a different taxpayer")
+        expected_id = _evidence_identity(
+            document.tenant_id, document.taxpayer_id, document.tax_year,
+            document.document_type, document.sha256,
+        )
+        tenant_partition = hashlib.sha256(document.tenant_id.encode()).hexdigest()[:24]
+        taxpayer_partition = hashlib.sha256(document.taxpayer_id.encode()).hexdigest()[:24]
+        expected_key = (Path(tenant_partition) / taxpayer_partition / document.sha256[:2]
+                        / f"{document.sha256}.pdf").as_posix()
+        if document.evidence_id != expected_id or document.storage_key != expected_key:
+            raise PermissionError("evidence identity or storage partition does not match its scope")
         candidate = (self.root / document.storage_key).resolve()
         if not candidate.is_relative_to(self.root) or candidate.suffix.lower() != ".pdf":
             raise ValueError("evidence storage key is outside the configured vault")
