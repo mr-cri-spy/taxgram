@@ -89,3 +89,18 @@ def test_tax_year_mismatch_blocks() -> None:
 
     assert plan.status is ExecutionPlanStatus.BLOCKED
     assert any(item.code == "tax_year_mismatch" for item in plan.blockers)
+
+
+def test_unreviewed_irs_source_catalog_blocks_execution() -> None:
+    graph = TaxKnowledgeGraph()
+    graph.add_node(TaxNode("irs:form", "IRS_Source", "IRS Form", 2025, ("irs:form",),
+                           {"catalog_status": "extracted_not_reviewed"}))
+    graph.add_node(_field("input"))
+    graph.add_edge(TaxEdge("defines-input", "irs:form", "input", "DEFINES_FIELD", 2025,
+                           ("irs:form",), verification_status=VerificationStatus.REVIEWED))
+    fact = FactValue("fact-1", "input", Decimal("10"), 2025, FactStatus.VERIFIED)
+
+    plan = GraphExecutionPlanner().plan(graph, "input", 2025, {"input": fact})
+
+    assert plan.status is ExecutionPlanStatus.BLOCKED
+    assert any(item.code == "unreviewed_source_catalog" for item in plan.blockers)
