@@ -48,6 +48,7 @@ def upgrade() -> None:
         sa.Column("concept_id", sa.String(length=256), nullable=False),
         sa.Column("value", sa.String(length=100), nullable=False),
         sa.Column("unit", sa.String(length=40), nullable=False),
+        sa.Column("source_key", sa.String(length=256), nullable=False, server_default="default"),
         sa.Column(
             "evidence_id", sa.String(length=64),
             sa.ForeignKey("taxgram_evidence_documents.evidence_id", ondelete="RESTRICT"),
@@ -63,7 +64,7 @@ def upgrade() -> None:
     )
     op.create_index(
         "ix_taxgram_fact_candidate_scope", "taxgram_fact_candidates",
-        ["tenant_id", "taxpayer_id", "tax_year", "concept_id"],
+        ["tenant_id", "taxpayer_id", "tax_year", "concept_id", "source_key"],
     )
     op.create_table(
         "taxgram_fact_review_events",
