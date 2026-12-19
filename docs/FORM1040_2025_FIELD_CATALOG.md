@@ -4,9 +4,9 @@
 
 Primary source: [IRS Form 1040 (2025), PDF](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf), a two-page official form. Supplemental line instructions: [IRS Instructions for Form 1040 (2025)](https://www.irs.gov/instructions/i1040gi).
 
-TaxGram extracted 87 line-level fields from the form's income, AGI, deduction, tax, credit, payment, refund and amount-owed sections. Each field retains its tax year, page, official line code, label, data type and source identifier.
+TaxGram models 188 fields across the two-page form, including tax-period and special-filing markers, taxpayer/spouse identity and address, filing-status options, digital-asset responses, all four printed dependent columns, income/AGI/deduction/tax/credit/payment/refund lines, third-party designee, signature and paid-preparer sections. Each field retains its tax year, page, form locator, label, data type and source identifier.
 
-The 181-field inventory now includes identity, address, filing status, digital-asset responses, four dependent columns, third-party designee, signature and paid-preparer fields, and it splits visible checkbox/option subfields where the form presents separate choices (including lines 3c, 4c, 5c, 7b, 12a, 12d, 16, 28 and 35). It is not the entire taxpayer identity, address, filing-status, dependent-grid, third-party-designee, signature or paid-preparer data model. Those sections require separate field modeling and validation.
+The 188-field inventory includes the printed checkbox choices separately where the form exposes multiple options (including lines 3c, 4c, 5c, 7b, 12a, 12d, 16, 28 and 35). The dependent grid represents the four columns printed on the form; additional dependents are not modeled as extra form columns.
 
 ## On-form dependencies extracted
 
