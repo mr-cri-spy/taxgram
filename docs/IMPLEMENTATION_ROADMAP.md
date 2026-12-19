@@ -22,8 +22,10 @@
 
 ## M2 — Ontology and graph (in progress)
 - [x] Candidate Form 1040 source node and 189 field nodes.
+- [x] Candidate Schedule 1 source node and 71 field nodes.
 - [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
+- [x] Candidate mappings from Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10.
 - [x] Reviewed-edge gate for default graph traversal.
 - [ ] Expand ontology with reviewed statutory definitions, rules, eligibility conditions and exceptions.
 - [ ] Persist graph assertions and add governed approval workflow.
@@ -32,8 +34,9 @@
 
 ## M3 — Form and schedule intelligence
 - [x] Extract 189 Form 1040 (2025) fields across both pages.
-- [x] Capture printed arithmetic and external schedule references.
-- [ ] Retrieve, extract and model supporting schedules and their fields.
+- [x] Extract 71 Schedule 1 (2025) fields across both pages.
+- [x] Capture printed arithmetic and cross-form output references.
+- [ ] Retrieve, extract and model remaining supporting schedules and their fields.
 - [ ] Review and approve form/schedule field inventories and dependencies.
 
 ## M4 — Execution
@@ -44,6 +47,7 @@
 
 ## M5 — Product and governance
 - [x] React/TypeScript workspace and API-backed source/form/graph pages.
+- [x] Form 1040 and Schedule 1 field explorer pages.
 - [ ] Evidence review, ontology studio and calculation workbench.
 - [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
 

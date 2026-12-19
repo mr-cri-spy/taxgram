@@ -7,13 +7,14 @@ import {
 import { api, type FormField, type GraphSnapshot, type SourceCandidate } from "./api";
 import { FormExplorer } from "./FormExplorer";
 
-type Page = "overview" | "sources" | "form" | "graph" | "calculations" | "architecture";
+type Page = "overview" | "sources" | "form" | "schedule1" | "graph" | "calculations" | "architecture";
 type LoadState = "loading" | "ready" | "error";
 
 const navigation: { id: Page; label: string; icon: typeof Activity; group: string }[] = [
   { id: "overview", label: "Overview", icon: Activity, group: "WORKSPACE" },
   { id: "sources", label: "IRS source library", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "form", label: "Form 1040 explorer", icon: BookOpen, group: "TAX KNOWLEDGE" },
+  { id: "schedule1", label: "Schedule 1 explorer", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "graph", label: "Knowledge graph", icon: Network, group: "TAX KNOWLEDGE" },
   { id: "calculations", label: "Calculation workbench", icon: Sigma, group: "TAX EXECUTION" },
   { id: "architecture", label: "Architecture & trust", icon: ShieldCheck, group: "GOVERNANCE" }
@@ -26,6 +27,7 @@ export function App() {
   const [graph, setGraph] = useState<GraphSnapshot>({ nodes: [], edges: [] });
   const [sources, setSources] = useState<SourceCandidate[]>([]);
   const [formFields, setFormFields] = useState<FormField[]>([]);
+  const [schedule1Fields, setSchedule1Fields] = useState<FormField[]>([]);
   const [service, setService] = useState("checking");
   const [query, setQuery] = useState("");
 
@@ -33,13 +35,14 @@ export function App() {
     setState("loading");
     setError("");
     try {
-      const [health, graphData, sourceData, formData] = await Promise.all([
-        api.health(), api.graph(), api.sources(2025), api.formFields()
+      const [health, graphData, sourceData, formData, schedule1Data] = await Promise.all([
+        api.health(), api.graph(), api.sources(2025), api.formFields(), api.schedule1Fields()
       ]);
       setService(health.status);
       setGraph(graphData);
       setSources(sourceData.sources);
       setFormFields(formData.fields);
+      setSchedule1Fields(schedule1Data.fields);
       setState("ready");
     } catch (reason) {
       setService("unavailable");
@@ -56,6 +59,10 @@ export function App() {
   const filteredFormFields = useMemo(() => formFields.filter((field) =>
     `${field.line_code} ${field.label} ${field.data_type}`.toLowerCase().includes(query.toLowerCase())
   ), [formFields, query]);
+
+  const filteredSchedule1Fields = useMemo(() => schedule1Fields.filter((field) =>
+    (field.line_code + " " + field.label + " " + field.data_type).toLowerCase().includes(query.toLowerCase())
+  ), [schedule1Fields, query]);
 
   const title = navigation.find((item) => item.id === page)?.label ?? "Overview";
   const groups = [...new Set(navigation.map((item) => item.group))];
@@ -99,6 +106,7 @@ export function App() {
           {page === "overview" && <Overview graph={graph} sources={sources} state={state} onNavigate={setPage}/>}
           {page === "sources" && <SourceLibrary sources={filteredSources} query={query} setQuery={setQuery} state={state}/>}
           {page === "form" && <FormExplorer fields={filteredFormFields} query={query} setQuery={setQuery}/>}
+          {page === "schedule1" && <FormExplorer fields={filteredSchedule1Fields} query={query} setQuery={setQuery} formTitle="Schedule 1 (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf" formDescription="An extracted inventory of 2025 Schedule 1 additional income and adjustments, including printed subtotal dependencies and Form 1040 output mappings."/>}
           {page === "graph" && <GraphExplorer graph={graph} state={state}/>}
           {page === "calculations" && <CalculationWorkbench/>}
           {page === "architecture" && <Architecture/>}
@@ -136,7 +144,8 @@ function Overview({ graph, sources, state, onNavigate }: { graph: GraphSnapshot;
           <Milestone done label="Source governance" detail="Review states and provenance gates"/>
           <Milestone done label="IRS document pipeline" detail="Bounded retrieval and content-addressed storage"/>
           <Milestone done label="Source persistence" detail="SQLAlchemy repository and Alembic migration"/>
-          <Milestone done label="Form 1040 field catalog" detail="71 extracted line fields and printed arithmetic"/>
+          <Milestone done label="Form 1040 field catalog" detail="189 extracted fields across both pages"/>
+          <Milestone done label="Schedule 1 field catalog" detail="71 extracted fields with Form 1040 line 8 and 10 mappings"/>
           <Milestone active label="Tax ontology & schedules" detail="Versioned concepts, rules and cross-form dependencies"/>
           <Milestone label="Graph-driven execution" detail="Evidence mapping, calculations and lineage"/>
         </div>
@@ -167,14 +176,19 @@ function SourceLibrary({ sources, query, setQuery, state }: { sources: SourceCan
 function GraphExplorer({ graph, state }: { graph: GraphSnapshot; state: LoadState }) {
   const labels = new Map(graph.nodes.map((node) => [node.id, node.label]));
   const dependencies = graph.edges.filter((edge) => edge.relationship === "CALCULATED_FROM");
-  const fieldCount = graph.nodes.filter((node) => node.kind === "FormField").length;
+  const form1040Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("form1040:")).length;
+  const schedule1Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule1:")).length;
   const conceptCount = graph.nodes.filter((node) => node.kind === "TaxConcept").length;
   const conceptLinks = graph.edges.filter((edge) => edge.relationship === "REPORTED_ON");
+  const crossFormMappings = graph.edges.filter((edge) => edge.relationship === "POPULATES_FIELD");
   return <>
-    <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Explore the typed relationships connecting IRS authority, Form 1040 fields and explicit on-form calculations."/>
-    <div className="notice-bar"><ShieldCheck size={17}/><span>Current graph is an extracted Form 1040 candidate snapshot. All relationships are unreviewed and excluded from execution traversal by default.</span></div>
-    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{fieldCount} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
-    <div className="graph-stage"><div className="graph-grid-bg"/><div className="graph-empty"><div className="graph-empty-icon"><Network size={28}/></div><h2>{state === "loading" ? "Loading graph" : `${fieldCount} Form 1040 fields connected`}</h2><p>Source-to-field and printed arithmetic relationships are loaded with extracted status. Human review is required before these edges can participate in calculation traversal.</p><div className="graph-legend"><span><i className="dot concept"/> Tax concepts</span><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form fields</span><span><i className="dot rule"/> Tax rules</span></div></div></div>
+    <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Explore IRS authority, Form 1040 and Schedule 1 fields, tax concepts and the printed cross-form mappings."/>
+    <div className="notice-bar"><ShieldCheck size={17}/><span>Current graph contains extracted Form 1040 and Schedule 1 candidates. All relationships are unreviewed and excluded from execution traversal by default.</span></div>
+    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{form1040Count} fields</strong></span><span className="filter-chip">Schedule 1 <strong>{schedule1Count} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
+    <div className="graph-stage"><div className="graph-grid-bg"/><div className="graph-empty"><div className="graph-empty-icon"><Network size={28}/></div><h2>{state === "loading" ? "Loading graph" : (form1040Count + schedule1Count) + " form fields connected"}</h2><p>Source-to-field, printed arithmetic, ontology mappings and Schedule 1 to Form 1040 output edges are loaded as extracted candidates. Human review is required before execution.</p><div className="graph-legend"><span><i className="dot concept"/> Tax concepts</span><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form fields</span><span><i className="dot rule"/> Tax rules</span></div></div></div>
+    <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">SCHEDULE-TO-FORM LINEAGE</div><h2>Schedule 1 → Form 1040</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
+      {crossFormMappings.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">POPULATES_FIELD</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>)}
+    </div>
     <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">EXTRACTED ON-FORM RELATIONSHIPS</div><h2>Calculation dependencies</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
       {dependencies.length ? dependencies.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">CALCULATED_FROM</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>) : <div className="table-empty">No calculation dependencies are available.</div>}
     </div>
@@ -183,7 +197,6 @@ function GraphExplorer({ graph, state }: { graph: GraphSnapshot; state: LoadStat
     </div>
   </>;
 }
-
 function CalculationWorkbench() {
   return <>
     <PageHeader eyebrow="DETERMINISTIC TAX EXECUTION" title="Calculation workbench" description="Review calculation specifications, required inputs, tax-year parameters, validations and execution lineage."/>
