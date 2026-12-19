@@ -5,16 +5,17 @@
 - [x] Typed source, fact, graph node and edge models.
 - [x] Tax-year-filtered upstream traversal.
 - [x] Provenance validation for rule/form/calculation nodes and graph edges.
-- [x] Decimal deterministic sum/subtract execution with explicit blocked states and verified-input gate.
-- [x] Append-only in-memory source registry and review transition workflow.
+- [x] Decimal deterministic calculation execution with verified-input gate.
+- [x] Append-only source review lifecycle.
 - [x] Core and API tests plus CI workflow.
 
 ## M1 — IRS source intelligence (in progress)
 - [x] Candidate Form 1040 2025 and instructions metadata from the uploaded source register.
 - [x] Bounded official HTTPS PDF retrieval with redirect allowlist.
 - [x] Content-addressed local PDF artifact store with integrity checks.
-- [ ] Retrieve and independently verify the candidate documents in a controlled environment.
-- [ ] Persist source metadata and review events in PostgreSQL.
+- [x] SQLAlchemy source repository and first Alembic migration.
+- [ ] Retrieve and independently verify candidate documents in a controlled environment.
+- [ ] Persist production source metadata in managed PostgreSQL.
 - [ ] Add encrypted object storage, extraction workers and source coverage reports.
 
 ## M2 — Ontology and graph

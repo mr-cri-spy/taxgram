@@ -1,0 +1,120 @@
+"""SQLAlchemy persistence for append-only IRS source metadata and review history."""
+from __future__ import annotations
+from datetime import date
+from typing import Any
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, MetaData, String, Table, Column, create_engine, insert, select
+from sqlalchemy.engine import Engine
+from .models import SourceRecord, VerificationStatus
+from .sources import SourceReviewEvent, _ALLOWED_TRANSITIONS
+
+metadata = MetaData()
+source_records = Table(
+    "taxgram_source_records", metadata,
+    Column("source_id", String(200), primary_key=True),
+    Column("title", String(500), nullable=False),
+    Column("uri", String(2048), nullable=False),
+    Column("category", String(80), nullable=False),
+    Column("tax_years", JSON, nullable=False),
+    Column("publication_date", Date, nullable=True),
+    Column("revision_date", Date, nullable=True),
+    Column("retrieved_at", DateTime(timezone=True), nullable=True),
+    Column("content_sha256", String(64), nullable=True),
+    Column("extraction_status", String(80), nullable=False),
+    Column("verification_status", String(40), nullable=False),
+    Column("superseded_by", String(200), nullable=True),
+)
+source_review_events = Table(
+    "taxgram_source_review_events", metadata,
+    Column("sequence", Integer, primary_key=True, autoincrement=True),
+    Column("event_id", String(200), nullable=False, unique=True),
+    Column("source_id", String(200), ForeignKey("taxgram_source_records.source_id", ondelete="RESTRICT"), nullable=False),
+    Column("status", String(40), nullable=False),
+    Column("reviewer", String(200), nullable=False),
+    Column("rationale", String(4000), nullable=False),
+    Column("recorded_at", DateTime(timezone=True), nullable=False),
+)
+Index("ix_taxgram_source_review_source_time", source_review_events.c.source_id, source_review_events.c.sequence)
+
+
+def create_engine_from_url(database_url: str) -> Engine:
+    if not database_url.strip():
+        raise ValueError("DATABASE_URL must not be blank")
+    return create_engine(database_url, pool_pre_ping=True, future=True)
+
+
+def create_schema(engine: Engine) -> None:
+    """Create the initial schema for tests and local bootstrap; production uses Alembic."""
+    metadata.create_all(engine)
+
+
+class SQLAlchemySourceRepository:
+    """Transactional repository preserving source records and review events as append-only rows."""
+    def __init__(self, engine: Engine) -> None:
+        self.engine = engine
+
+    def register(self, source: SourceRecord) -> None:
+        if source.verification_status is not VerificationStatus.DISCOVERED:
+            raise ValueError("new sources must enter the repository as discovered")
+        with self.engine.begin() as connection:
+            connection.execute(insert(source_records).values(**self._source_values(source)))
+
+    def record_review(self, event: SourceReviewEvent) -> None:
+        with self.engine.begin() as connection:
+            row = connection.execute(
+                select(source_records).where(source_records.c.source_id == event.source_id).with_for_update()
+            ).mappings().one_or_none()
+            if row is None:
+                raise KeyError(f"unknown source: {event.source_id}")
+            latest = connection.execute(
+                select(source_review_events.c.status, source_review_events.c.recorded_at, source_review_events.c.sequence)
+                .where(source_review_events.c.source_id == event.source_id)
+                .order_by(source_review_events.c.sequence.desc()).limit(1)
+            ).one_or_none()
+            current = VerificationStatus(latest.status if latest else row["verification_status"])
+            if event.status not in _ALLOWED_TRANSITIONS[current]:
+                raise ValueError(f"invalid source status transition: {current.value} -> {event.status.value}")
+            if event.status is VerificationStatus.SOURCE_VERIFIED and not (row["content_sha256"] and row["retrieved_at"]):
+                raise ValueError("source verification requires retrieval timestamp and content SHA-256")
+            if latest:
+                prior_time = latest.recorded_at
+                if prior_time.tzinfo is None:
+                    prior_time = prior_time.replace(tzinfo=event.recorded_at.tzinfo)
+                if event.recorded_at < prior_time:
+                    raise ValueError("source review event timestamps must be append-only and non-decreasing")
+            connection.execute(insert(source_review_events).values(
+                event_id=event.event_id, source_id=event.source_id, status=event.status.value,
+                reviewer=event.reviewer, rationale=event.rationale, recorded_at=event.recorded_at,
+            ))
+
+    def current_status(self, source_id: str) -> VerificationStatus:
+        with self.engine.connect() as connection:
+            source = connection.execute(
+                select(source_records.c.verification_status).where(source_records.c.source_id == source_id)
+            ).scalar_one_or_none()
+            if source is None:
+                raise KeyError(f"unknown source: {source_id}")
+            latest = connection.execute(
+                select(source_review_events.c.status).where(source_review_events.c.source_id == source_id)
+                .order_by(source_review_events.c.sequence.desc()).limit(1)
+            ).scalar_one_or_none()
+            return VerificationStatus(latest or source)
+
+    def is_usable(self, source_id: str, tax_year: int) -> bool:
+        with self.engine.connect() as connection:
+            years = connection.execute(
+                select(source_records.c.tax_years).where(source_records.c.source_id == source_id)
+            ).scalar_one_or_none()
+        if years is None:
+            raise KeyError(f"unknown source: {source_id}")
+        return tax_year in years and self.current_status(source_id) is VerificationStatus.REVIEWED
+
+    @staticmethod
+    def _source_values(source: SourceRecord) -> dict[str, Any]:
+        return {
+            "source_id": source.source_id, "title": source.title, "uri": source.uri,
+            "category": source.category, "tax_years": list(source.tax_years),
+            "publication_date": source.publication_date, "revision_date": source.revision_date,
+            "retrieved_at": source.retrieved_at, "content_sha256": source.content_sha256,
+            "extraction_status": source.extraction_status,
+            "verification_status": source.verification_status.value, "superseded_by": source.superseded_by,
+        }

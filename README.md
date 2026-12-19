@@ -7,18 +7,18 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 ## Current implementation
 
 - Typed source, fact, node and relationship models.
-- HTTPS-only source URI validation and SHA-256 metadata validation.
 - Append-only source review events with controlled verification transitions.
-- Initial 2025 Form 1040 and instructions source candidates, explicitly marked discovered rather than verified.
-- Bounded official-source PDF retrieval with redirect host checks, content-type and size validation.
-- Content-addressed PDF storage with integrity re-checks and atomic writes.
+- Candidate 2025 Form 1040 and instructions metadata, explicitly marked discovered rather than verified.
+- Bounded official-source PDF retrieval with redirect host checks, content validation and content-addressed local storage.
+- SQLAlchemy source metadata and review-event repository.
+- Initial Alembic migration for source records and append-only review history.
 - Explicit fact states; missing and unknown are never silently converted to zero.
 - Tax-year-filtered graph traversal and provenance checks.
-- Decimal-based deterministic sum and subtract operations that require verified facts.
-- A minimal FastAPI health and graph traversal API.
-- Tests for source validation, source governance, safe retrieval, graph filtering, missing-input blocking and decimal arithmetic.
+- Decimal deterministic calculations that require verified facts.
+- FastAPI health and graph traversal API.
+- Tests for source governance, safe retrieval, SQL persistence and calculation blocking.
 
-**Important:** the initial graph and source registry are empty by design. Candidate IRS source metadata is not the same as a retrieved, verified source. No IRS rules or form mappings are silently seeded as verified.
+**Important:** candidate source metadata is not the same as a retrieved, verified source. The graph and active source registry remain empty until source documents are retrieved and reviewed.
 
 ## Quick start
 
@@ -30,7 +30,7 @@ pytest -q
 uvicorn taxgram.api:app --reload
 ```
 
-API: `GET /health`, `GET /v1/graph`, and `GET /v1/graph/{node_id}/upstream?tax_year=2025`.
+For database migrations, set `DATABASE_URL` and run `alembic upgrade head`.
 
 ## Trust boundaries
 
@@ -42,6 +42,7 @@ LLMs may propose extraction, ontology and relationship candidates. They do not a
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
 - [Source governance](docs/SOURCE_GOVERNANCE.md)
 - [IRS source coverage](docs/IRS_SOURCE_COVERAGE.md)
+- [Persistence and migrations](docs/PERSISTENCE_AND_MIGRATIONS.md)
 - [Reuse and migration plan](docs/REUSE_AND_MIGRATION_PLAN.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Current capabilities and gaps](docs/CURRENT_CAPABILITIES_AND_GAPS.md)
