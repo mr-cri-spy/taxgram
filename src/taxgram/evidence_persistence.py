@@ -3,9 +3,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Any, Mapping
 
 from sqlalchemy import insert, select
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from .evidence import (
     EvidenceDocument,
@@ -29,8 +30,7 @@ def _aware(value: datetime | None) -> datetime | None:
     return value
 
 
-def _candidate_from_row(row: object) -> FactCandidate:
-    values = row._mapping  # type: ignore[attr-defined]
+def _candidate_from_row(values: Mapping[str, Any]) -> FactCandidate:
     return FactCandidate(
         candidate_id=values["candidate_id"],
         tenant_id=values["tenant_id"],
@@ -76,13 +76,20 @@ class SQLAlchemyEvidenceRepository:
                 )
             ).mappings().one_or_none()
             if existing is not None:
-                immutable = ("tenant_id", "taxpayer_id", "tax_year", "sha256", "size_bytes", "storage_key")
                 if any(existing[key] != value for key, value in {
                     "tenant_id": tenant, "taxpayer_id": taxpayer, "tax_year": document.tax_year,
                     "sha256": document.sha256, "size_bytes": document.size_bytes,
                     "storage_key": document.storage_key,
                 }.items()):
                     raise ValueError("evidence ID already exists with different immutable metadata")
+                stored_pages = connection.execute(
+                    select(evidence_pages.c.page_number, evidence_pages.c.text)
+                    .where(evidence_pages.c.evidence_id == document.evidence_id)
+                    .order_by(evidence_pages.c.page_number)
+                ).all()
+                expected_pages = [(page.page_number, page.text) for page in pages]
+                if [(row.page_number, row.text) for row in stored_pages] != expected_pages:
+                    raise ValueError("existing evidence pages differ from immutable stored text")
                 return
             connection.execute(insert(evidence_documents).values(
                 evidence_id=document.evidence_id, tenant_id=tenant, taxpayer_id=taxpayer,
@@ -175,10 +182,6 @@ class SQLAlchemyEvidenceRepository:
                 probe = _candidate_from_row(candidate)
                 if self._conflicts(connection, probe):
                     raise ValueError("conflicting fact candidates must be reconciled before approval")
-            if latest is not None:
-                prior_time = _aware(latest.recorded_at)
-                if prior_time and event.recorded_at < prior_time:
-                    raise ValueError("review events must be append-only and non-decreasing")
             connection.execute(insert(fact_review_events).values(
                 event_id=event.event_id, candidate_id=event.candidate_id,
                 tenant_id=tenant, taxpayer_id=taxpayer, reviewer=event.reviewer,
@@ -225,11 +228,11 @@ class SQLAlchemyEvidenceRepository:
                     fact_candidates.c.taxpayer_id == taxpayer,
                     fact_candidates.c.tax_year == tax_year,
                 ).order_by(fact_candidates.c.concept_id, fact_candidates.c.candidate_id)
-            ).all()
+            ).mappings().all()
         return tuple(_candidate_from_row(row) for row in rows)
 
-    def _conflicts(self, connection: object, candidate: FactCandidate) -> tuple[FactConflict, ...]:
-        rows = connection.execute(  # type: ignore[attr-defined]
+    def _conflicts(self, connection: Connection, candidate: FactCandidate) -> tuple[FactConflict, ...]:
+        rows = connection.execute(
             select(fact_candidates).where(
                 fact_candidates.c.tenant_id == candidate.tenant_id,
                 fact_candidates.c.taxpayer_id == candidate.taxpayer_id,
@@ -241,7 +244,7 @@ class SQLAlchemyEvidenceRepository:
         active: list[FactCandidate] = []
         for row in rows:
             item = _candidate_from_row(row)
-            decision = connection.execute(  # type: ignore[attr-defined]
+            decision = connection.execute(
                 select(fact_review_events.c.decision)
                 .where(fact_review_events.c.candidate_id == item.candidate_id)
                 .order_by(fact_review_events.c.sequence.desc()).limit(1)
