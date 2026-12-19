@@ -216,6 +216,23 @@ class SQLAlchemyEvidenceRepository:
         return (FactCandidateStatus.APPROVED if decision == ReviewDecision.APPROVE.value
                 else FactCandidateStatus.REJECTED)
 
+    def conflicts_for(
+        self, candidate_id: str, tenant_id: str, taxpayer_id: str
+    ) -> tuple[FactConflict, ...]:
+        tenant = _safe_identity(tenant_id, "tenant_id")
+        taxpayer = _safe_identity(taxpayer_id, "taxpayer_id")
+        with self.engine.connect() as connection:
+            row = connection.execute(
+                select(fact_candidates).where(
+                    fact_candidates.c.candidate_id == candidate_id,
+                    fact_candidates.c.tenant_id == tenant,
+                    fact_candidates.c.taxpayer_id == taxpayer,
+                )
+            ).mappings().one_or_none()
+            if row is None:
+                raise KeyError("candidate not found in the authorized taxpayer scope")
+            return self._conflicts(connection, _candidate_from_row(row))
+
     def candidates_for_taxpayer(
         self, tenant_id: str, taxpayer_id: str, tax_year: int
     ) -> tuple[FactCandidate, ...]:
