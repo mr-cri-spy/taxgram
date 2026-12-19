@@ -21,24 +21,18 @@ TaxGram registers the following 2025 IRS documents as source candidates. The off
 
 The source candidate API returns all 12 records. Candidate status means TaxGram has not yet retrieved, hashed, extracted or reviewed the documents. A listed URL is not a verified source artifact.
 
-## Why these schedules
+## Retrieval and page-level extraction
 
-This first schedule set covers explicit Form 1040 references for additional income and adjustments (Schedule 1), additional deductions (Schedule 1-A), additional taxes (Schedule 2), additional credits/payments (Schedule 3), itemized deductions (Schedule A), interest/dividends (Schedule B), business income (Schedule C), capital gains (Schedule D), supplemental income/loss (Schedule E) and child/dependent credits (Schedule 8812).
-
-This is an initial source coverage set, not a claim that every possible supporting form is present.
-
-## Retrieval and review lifecycle
-
-- Only HTTPS sources on the official-authority host allowlist are accepted.
-- PDF magic bytes, MIME type and configurable maximum size are checked.
-- Redirects are revalidated against the allowlist.
+- Only HTTPS sources on the official-authority host allowlist are accepted; redirects are revalidated.
+- PDF MIME type, magic bytes and maximum size are checked.
 - Original bytes are stored under a content-addressed SHA-256 key.
-- Existing objects are re-hashed before reuse.
-- Writes use a temporary file, fsync and atomic replace; file permissions are restricted.
-- The batch command is `python -m taxgram.cli`; it continues after individual source failures and reports a per-source result.
-- Successful retrieval hashes and timestamps are persisted in the SQL source registry.
-- Retrieval does not transition a source to `source_verified` or `reviewed`. Human review remains a separate step.
+- Page-level text is extracted with pypdf and stored as a separate content-addressed JSON artifact.
+- Each page keeps its 1-based page number, extracted text, character count and text-presence flag.
+- Extraction status is text_extracted, partial_ocr_required or needs_ocr.
+- Empty/scanned pages are flagged. TaxGram does not invent OCR text.
+- Extraction runs retain source hash, extraction hash, storage key, page count, text count, extractor version and timestamp.
+- Retrieval/extraction does not transition a source to source_verified or reviewed.
 
 ## Current limitations
 
-The source-document store is a local filesystem adapter. The batch command is implemented but has not been executed against all twelve IRS URLs in this development run. Managed object storage, production PostgreSQL operations, extracted text storage and background extraction workers remain future work.
+The local batch command is implemented but has not been executed against all twelve IRS URLs in this development run. OCR, managed encrypted object storage, production PostgreSQL operations, semantic extraction, schedule field modeling and human source review remain future work.
