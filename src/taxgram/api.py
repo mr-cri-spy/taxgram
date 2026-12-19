@@ -2,37 +2,41 @@
 from fastapi import FastAPI, HTTPException
 
 from .forms import FORM1040_2025
-from .graph import TaxKnowledgeGraph
+from .graph_seed import build_form1040_candidate_graph
 from .source_catalog import candidate_irs_sources_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
-graph = TaxKnowledgeGraph()
+graph = build_form1040_candidate_graph()
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "taxgram", "scope": "synthetic_or_empty_until_sources_are_verified"}
+    return {"status": "ok", "service": "taxgram", "scope": "candidate_graph_is_extracted_but_unreviewed"}
 
 
 @app.get("/v1/graph")
 def graph_snapshot() -> dict[str, list[dict[str, object]]]:
     return {
-        "nodes": [{"id": n.node_id, "kind": n.kind, "label": n.label, "tax_year": n.tax_year,
-                   "source_ids": list(n.source_ids)} for n in graph.nodes],
-        "edges": [{"id": e.edge_id, "source": e.source, "target": e.target,
-                   "relationship": e.relationship, "tax_year": e.tax_year,
-                   "source_ids": list(e.source_ids)} for e in graph.edges],
+        "nodes": [{"id": node.node_id, "kind": node.kind, "label": node.label, "tax_year": node.tax_year,
+                   "source_ids": list(node.source_ids), "attributes": node.attributes} for node in graph.nodes],
+        "edges": [{"id": edge.edge_id, "source": edge.source, "target": edge.target,
+                   "relationship": edge.relationship, "tax_year": edge.tax_year,
+                   "source_ids": list(edge.source_ids),
+                   "verification_status": edge.verification_status.value} for edge in graph.edges],
     }
 
 
 @app.get("/v1/graph/{node_id}/upstream")
-def graph_upstream(node_id: str, tax_year: int | None = None) -> dict[str, object]:
+def graph_upstream(
+    node_id: str, tax_year: int | None = None, include_unreviewed: bool = False
+) -> dict[str, object]:
     try:
-        result = graph.upstream(node_id, tax_year=tax_year)
+        result = graph.upstream(node_id, tax_year=tax_year, include_unreviewed=include_unreviewed)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Graph node not found") from exc
-    return {"target": result.target, "nodes": [n.node_id for n in result.nodes],
-            "edges": [e.edge_id for e in result.edges], "missing_dependencies": list(result.missing_dependencies)}
+    return {"target": result.target, "nodes": [node.node_id for node in result.nodes],
+            "edges": [edge.edge_id for edge in result.edges],
+            "missing_dependencies": list(result.missing_dependencies)}
 
 
 @app.get("/v1/sources/candidates")
