@@ -26,9 +26,11 @@
 - [ ] Visual graph explorer backed by persisted graph data.
 
 ## M3 — Form intelligence
-- [ ] Form 1040 2025 field inventory from official PDF/instructions.
-- [ ] Schedule relationships and field dependencies.
-- [ ] Evidence requirements and field validation.
+- [x] Extract 71 line-level Form 1040 2025 fields from official PDF.
+- [x] Capture explicit on-form arithmetic dependencies and external schedule references.
+- [ ] Complete identity, filing status, dependent and signature field models.
+- [ ] Human-review and approve field inventory and dependency mappings.
+- [ ] Ingest and model referenced schedules, forms and their field dependencies.
 
 ## M4 — Execution
 - [ ] Evidence-to-fact mapping and conflict review.
@@ -38,7 +40,7 @@
 
 ## M5 — Product and governance
 - [x] Initial React/TypeScript TaxGram workspace shell.
-- [x] API-backed overview and source library.
+- [x] API-backed overview, source library and Form 1040 field explorer.
 - [ ] Full source library, ontology studio, graph explorer, evidence review and calculation workbench.
 - [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
 

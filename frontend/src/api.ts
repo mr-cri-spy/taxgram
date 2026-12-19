@@ -18,6 +18,27 @@ export interface SourceCandidatesResponse {
   sources: SourceCandidate[];
 }
 
+export interface FormField {
+  field_id: string;
+  line_code: string;
+  label: string;
+  page: number;
+  data_type: string;
+  external_references: string[];
+  dependencies: string[];
+  operation: string | null;
+  status: string;
+}
+
+export interface FormFieldsResponse {
+  form_id: string;
+  tax_year: number;
+  source_id: string;
+  source_url: string;
+  catalog_status: string;
+  fields: FormField[];
+}
+
 async function read<T>(path: string): Promise<T> {
   const response = await fetch(path, { headers: { Accept: "application/json" } });
   if (!response.ok) {
@@ -30,5 +51,6 @@ async function read<T>(path: string): Promise<T> {
 export const api = {
   health: () => read<{ status: string; service: string; scope: string }>("/health"),
   graph: () => read<GraphSnapshot>("/v1/graph"),
-  sources: (taxYear = 2025) => read<SourceCandidatesResponse>(`/v1/sources/candidates?tax_year=${taxYear}`)
+  sources: (taxYear = 2025) => read<SourceCandidatesResponse>(`/v1/sources/candidates?tax_year=${taxYear}`),
+  formFields: () => read<FormFieldsResponse>("/v1/forms/1040/2025/fields")
 };

@@ -4,14 +4,16 @@ import {
   FileText, GitBranch, Layers3, LockKeyhole, Network, RefreshCw,
   Search, ShieldCheck, Sigma, Sparkles
 } from "lucide-react";
-import { api, type GraphSnapshot, type SourceCandidate } from "./api";
+import { api, type FormField, type GraphSnapshot, type SourceCandidate } from "./api";
+import { FormExplorer } from "./FormExplorer";
 
-type Page = "overview" | "sources" | "graph" | "calculations" | "architecture";
+type Page = "overview" | "sources" | "form" | "graph" | "calculations" | "architecture";
 type LoadState = "loading" | "ready" | "error";
 
 const navigation: { id: Page; label: string; icon: typeof Activity; group: string }[] = [
   { id: "overview", label: "Overview", icon: Activity, group: "WORKSPACE" },
   { id: "sources", label: "IRS source library", icon: FileText, group: "TAX KNOWLEDGE" },
+  { id: "form", label: "Form 1040 explorer", icon: BookOpen, group: "TAX KNOWLEDGE" },
   { id: "graph", label: "Knowledge graph", icon: Network, group: "TAX KNOWLEDGE" },
   { id: "calculations", label: "Calculation workbench", icon: Sigma, group: "TAX EXECUTION" },
   { id: "architecture", label: "Architecture & trust", icon: ShieldCheck, group: "GOVERNANCE" }
@@ -23,6 +25,7 @@ export function App() {
   const [error, setError] = useState("");
   const [graph, setGraph] = useState<GraphSnapshot>({ nodes: [], edges: [] });
   const [sources, setSources] = useState<SourceCandidate[]>([]);
+  const [formFields, setFormFields] = useState<FormField[]>([]);
   const [service, setService] = useState("checking");
   const [query, setQuery] = useState("");
 
@@ -30,10 +33,13 @@ export function App() {
     setState("loading");
     setError("");
     try {
-      const [health, graphData, sourceData] = await Promise.all([api.health(), api.graph(), api.sources(2025)]);
+      const [health, graphData, sourceData, formData] = await Promise.all([
+        api.health(), api.graph(), api.sources(2025), api.formFields()
+      ]);
       setService(health.status);
       setGraph(graphData);
       setSources(sourceData.sources);
+      setFormFields(formData.fields);
       setState("ready");
     } catch (reason) {
       setService("unavailable");
@@ -47,6 +53,9 @@ export function App() {
   const filteredSources = useMemo(() => sources.filter((source) =>
     `${source.title} ${source.category} ${source.source_id}`.toLowerCase().includes(query.toLowerCase())
   ), [sources, query]);
+  const filteredFormFields = useMemo(() => formFields.filter((field) =>
+    `${field.line_code} ${field.label} ${field.data_type}`.toLowerCase().includes(query.toLowerCase())
+  ), [formFields, query]);
 
   const title = navigation.find((item) => item.id === page)?.label ?? "Overview";
   const groups = [...new Set(navigation.map((item) => item.group))];
@@ -89,6 +98,7 @@ export function App() {
           {state === "error" && <div className="error-banner" role="alert"><CircleHelp size={18}/><div><strong>TaxGram API is unavailable</strong><p>{error}. Start the FastAPI service and refresh.</p></div><button onClick={() => void refresh()}>Retry</button></div>}
           {page === "overview" && <Overview graph={graph} sources={sources} state={state} onNavigate={setPage}/>}
           {page === "sources" && <SourceLibrary sources={filteredSources} query={query} setQuery={setQuery} state={state}/>}
+          {page === "form" && <FormExplorer fields={filteredFormFields} query={query} setQuery={setQuery}/>}
           {page === "graph" && <GraphExplorer graph={graph} state={state}/>}
           {page === "calculations" && <CalculationWorkbench/>}
           {page === "architecture" && <Architecture/>}
@@ -126,7 +136,8 @@ function Overview({ graph, sources, state, onNavigate }: { graph: GraphSnapshot;
           <Milestone done label="Source governance" detail="Review states and provenance gates"/>
           <Milestone done label="IRS document pipeline" detail="Bounded retrieval and content-addressed storage"/>
           <Milestone done label="Source persistence" detail="SQLAlchemy repository and Alembic migration"/>
-          <Milestone active label="Tax ontology & Form 1040" detail="Versioned concepts, fields and dependencies"/>
+          <Milestone done label="Form 1040 field catalog" detail="71 extracted line fields and printed arithmetic"/>
+          <Milestone active label="Tax ontology & schedules" detail="Versioned concepts, rules and cross-form dependencies"/>
           <Milestone label="Graph-driven execution" detail="Evidence mapping, calculations and lineage"/>
         </div>
       </div>

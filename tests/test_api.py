@@ -32,3 +32,13 @@ def test_2025_source_candidates_endpoint_returns_unverified_candidates() -> None
 def test_unsupported_source_catalogue_tax_year_returns_404() -> None:
     response = TestClient(app).get("/v1/sources/candidates?tax_year=2024")
     assert response.status_code == 404
+
+
+def test_2025_form_1040_field_catalog_is_extracted_and_valid() -> None:
+    response = TestClient(app).get("/v1/forms/1040/2025/fields")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["catalog_status"] == "extracted_not_reviewed"
+    assert len(data["fields"]) == 71
+    line_9 = next(field for field in data["fields"] if field["line_code"] == "9")
+    assert set(line_9["dependencies"]) == {"1z", "2b", "3b", "4b", "5b", "6b", "7a", "8"}

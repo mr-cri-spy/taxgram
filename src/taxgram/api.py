@@ -1,6 +1,7 @@
 """Minimal API surface for the first TaxGram vertical slice."""
 from fastapi import FastAPI, HTTPException
 
+from .forms import FORM1040_2025
 from .graph import TaxKnowledgeGraph
 from .source_catalog import candidate_irs_sources_2025
 
@@ -52,5 +53,33 @@ def source_candidates(tax_year: int = 2025) -> dict[str, object]:
                 "content_sha256": source.content_sha256,
             }
             for source in sources
+        ],
+    }
+
+
+@app.get("/v1/forms/1040/2025/fields")
+def form_1040_2025_fields() -> dict[str, object]:
+    errors = FORM1040_2025.validate()
+    if errors:
+        raise HTTPException(status_code=500, detail={"catalog_validation_errors": errors})
+    return {
+        "form_id": FORM1040_2025.form_id,
+        "tax_year": FORM1040_2025.tax_year,
+        "source_id": FORM1040_2025.source_id,
+        "source_url": FORM1040_2025.source_url,
+        "catalog_status": "extracted_not_reviewed",
+        "fields": [
+            {
+                "field_id": field.field_id,
+                "line_code": field.line_code,
+                "label": field.label,
+                "page": field.page,
+                "data_type": field.data_type.value,
+                "external_references": list(field.external_references),
+                "dependencies": list(field.dependencies),
+                "operation": field.operation,
+                "status": field.status.value,
+            }
+            for field in FORM1040_2025.fields
         ],
     }
