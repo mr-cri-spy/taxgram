@@ -14,6 +14,7 @@ class CalculationStatus(StrEnum):
     BLOCKED_MISSING_INPUT = "blocked_missing_input"
     BLOCKED_UNKNOWN_INPUT = "blocked_unknown_input"
     BLOCKED_CONFLICT = "blocked_conflict"
+    BLOCKED_UNVERIFIED_INPUT = "blocked_unverified_input"
     UNSUPPORTED = "unsupported"
 
 
@@ -52,6 +53,8 @@ class DeterministicCalculationEngine:
                 return self._blocked(spec, CalculationStatus.BLOCKED_CONFLICT, f"Conflicting input: {concept}")
             if fact.status is FactStatus.NOT_APPLICABLE:
                 return self._blocked(spec, CalculationStatus.BLOCKED_UNKNOWN_INPUT, f"Applicability not resolved: {concept}")
+            if fact.status is not FactStatus.VERIFIED:
+                return self._blocked(spec, CalculationStatus.BLOCKED_UNVERIFIED_INPUT, f"Input is not verified: {concept}")
             if fact.tax_year != spec.tax_year:
                 return self._blocked(spec, CalculationStatus.UNSUPPORTED, f"Tax-year mismatch for {concept}")
             assert fact.value is not None
