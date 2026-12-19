@@ -9,11 +9,13 @@
 - [x] Append-only in-memory source registry and review transition workflow.
 - [x] Core and API tests plus CI workflow.
 
-## M1 — IRS source intelligence
-- [ ] Persistent source registry and immutable document storage.
-- [ ] IRS Form 1040 2025 and instructions ingestion with content hashes.
-- [ ] Extraction status, document version and human verification.
-- [ ] Coverage and stale-source reports.
+## M1 — IRS source intelligence (in progress)
+- [x] Candidate Form 1040 2025 and instructions metadata from the uploaded source register.
+- [x] Bounded official HTTPS PDF retrieval with redirect allowlist.
+- [x] Content-addressed local PDF artifact store with integrity checks.
+- [ ] Retrieve and independently verify the candidate documents in a controlled environment.
+- [ ] Persist source metadata and review events in PostgreSQL.
+- [ ] Add encrypted object storage, extraction workers and source coverage reports.
 
 ## M2 — Ontology and graph
 - [ ] Tax ontology import and versioned concepts.
