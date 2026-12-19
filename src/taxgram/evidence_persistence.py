@@ -39,6 +39,7 @@ def _candidate_from_row(values: Mapping[str, Any]) -> FactCandidate:
         concept_id=values["concept_id"],
         value=Decimal(values["value"]),
         unit=values["unit"],
+        source_key=values["source_key"],
         locator=EvidenceLocator(
             values["evidence_id"], values["page_number"], values["quote"],
             values["field_label"], values["source_value_text"],
@@ -144,7 +145,7 @@ class SQLAlchemyEvidenceRepository:
                     candidate_id=candidate.candidate_id, tenant_id=candidate.tenant_id,
                     taxpayer_id=candidate.taxpayer_id, tax_year=candidate.tax_year,
                     concept_id=candidate.concept_id, value=str(candidate.value), unit=candidate.unit,
-                    evidence_id=candidate.locator.evidence_id,
+                    source_key=candidate.source_key, evidence_id=candidate.locator.evidence_id,
                     page_number=candidate.locator.page_number, quote=candidate.locator.quote,
                     field_label=candidate.locator.field_label,
                     source_value_text=candidate.locator.source_value_text,
@@ -239,6 +240,7 @@ class SQLAlchemyEvidenceRepository:
                 fact_candidates.c.tax_year == candidate.tax_year,
                 fact_candidates.c.concept_id == candidate.concept_id,
                 fact_candidates.c.unit == candidate.unit,
+                fact_candidates.c.source_key == candidate.source_key,
             )
         ).mappings().all()
         active: list[FactCandidate] = []
@@ -257,6 +259,7 @@ class SQLAlchemyEvidenceRepository:
         return (FactConflict(
             tenant_id=candidate.tenant_id, taxpayer_id=candidate.taxpayer_id,
             tax_year=candidate.tax_year, concept_id=candidate.concept_id,
-            unit=candidate.unit, candidate_ids=tuple(sorted(item.candidate_id for item in active)),
+            unit=candidate.unit, source_key=candidate.source_key,
+            candidate_ids=tuple(sorted(item.candidate_id for item in active)),
             values=values,
         ),)
