@@ -26,7 +26,7 @@ It does not decide tax treatment, infer a filing position, or calculate a return
 3. `SQLAlchemyEvidenceRepository.register_document` persists immutable document metadata and page text.
 4. An extraction adapter (future model-assisted or deterministic document parser) proposes a `FactCandidate`. The adapter must preserve a page number, exact quotation, source-rendered amount, normalized value, concept ID, tax year, and extractor identity.
 5. `add_candidate` verifies scope, page existence, verbatim quotation, and exact numeric normalization before persisting the candidate.
-6. Conflict detection compares candidates within the same tenant, taxpayer, tax year, concept, and unit. It never chooses a winner.
+6. Conflict detection compares candidates within the same tenant, taxpayer, tax year, concept, unit, and source key. It never chooses a winner.
 7. An authorized reviewer records an approve/reject event with reviewer identity and rationale.
 8. Only approved, conflict-free facts may be adapted into the verified `FactValue` inputs used by the graph execution planner. That adapter is a subsequent milestone and must retain evidence IDs.
 
@@ -34,7 +34,7 @@ It does not decide tax treatment, infer a filing position, or calculate a return
 
 - **EvidenceDocument** — immutable document identity, scope, tax year, document type, file digest, size, storage key, receipt time, and extraction status.
 - **EvidencePage** — extracted text keyed by evidence ID and 1-based page number.
-- **FactCandidate** — proposed normalized fact and its source locator.
+- **FactCandidate** — proposed normalized fact and its source locator, including a source key (such as payer EIN, account, or property) so separate W-2 employers or accounts can be aggregated without being mislabeled as conflicts.
 - **FactConflict** — set of competing candidate IDs and values for a single fact key.
 - **FactReviewEvent** — append-only reviewer decision and rationale.
 
