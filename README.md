@@ -21,12 +21,13 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate Schedule D catalog with 49 fields for short-term/long-term capital gains, losses, carryovers and tax worksheet indicators.
 - Candidate Schedule E catalog with 147 fields for rental/royalty, partnership, S corporation, estate, trust and REMIC income/loss.
 - Candidate Schedule B catalog with 12 fields for interest, ordinary dividends and foreign account/trust disclosures.
+- Candidate Schedule 8812 catalog with 33 fields for child tax credit, other dependent credit and additional child tax credit.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 10 IRS source nodes, 715 form-field nodes and 21 concept nodes.
+- Candidate knowledge graph with 11 IRS source nodes, 748 form-field nodes and 21 concept nodes.
 - Explicit cross-form lineage connects Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C to their printed Form 1040/Schedule destinations.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
-- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D and Schedule E fields, ontology and graph snapshots/traversal.
-- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D and Schedule E explorers, graph dependency explorer and calculation guardrails.
+- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E and Schedule 8812 fields, ontology and graph snapshots/traversal.
+- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E and Schedule 8812 explorers, graph dependency explorer and calculation guardrails.
 
 ## Quick start
 
@@ -72,6 +73,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Schedule D (2025) field catalog](docs/SCHEDULED_2025_FIELD_CATALOG.md)
 - [Schedule E (2025) field catalog](docs/SCHEDULEE_2025_FIELD_CATALOG.md)
 - [Schedule B (2025) field catalog](docs/SCHEDULEB_2025_FIELD_CATALOG.md)
+- [Schedule 8812 (2025) field catalog](docs/SCHEDULE8812_2025_FIELD_CATALOG.md)
 - [Ontology starter](docs/ONTOLOGY_STARTER.md)
 - [Graph governance](docs/GRAPH_GOVERNANCE.md)
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
