@@ -135,3 +135,37 @@ def test_repository_rejects_extraction_for_different_source_pdf() -> None:
             extracted_at=datetime.now(UTC),
         )
     engine.dispose()
+
+
+def test_batch_ingestion_persists_page_extraction_without_source_approval(tmp_path) -> None:
+    from taxgram.ingestion import IRSBatchIngestion
+    from taxgram.source_store import FilesystemSourceDocumentStore
+
+    content = blank_pdf(2)
+    store = FilesystemSourceDocumentStore(tmp_path / "pdfs")
+
+    class LocalFetcher:
+        def __init__(self) -> None:
+            self.store = store
+
+        def fetch(self, source):
+            return self.store.store_pdf(source, content)
+
+    engine = create_engine("sqlite+pysqlite:///:memory:", future=True)
+    create_schema(engine)
+    repository = SQLAlchemySourceRepository(engine)
+    source = candidate_irs_sources_2025()[0]
+    result = IRSBatchIngestion(
+        repository,
+        LocalFetcher(),
+        PDFTextExtractor(),
+        FilesystemExtractionStore(tmp_path / "text"),
+    ).retrieve((source,))[0]
+
+    assert result.status == "retrieved"
+    assert result.extraction_status == "needs_ocr"
+    assert result.page_count == 2
+    assert result.text_character_count == 0
+    assert result.extraction_storage_key is not None
+    assert repository.current_status(source.source_id) is VerificationStatus.DISCOVERED
+    engine.dispose()
