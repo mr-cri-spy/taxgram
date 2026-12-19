@@ -17,13 +17,14 @@
 - 49 extracted Schedule D (2025) fields covering short-term and long-term capital gains/losses, transaction totals, carryovers and worksheet indicators.
 - 147 extracted Schedule E (2025) fields covering rental/royalty properties, partnerships, S corporations, estates, trusts and REMIC records.
 - 12 extracted Schedule B (2025) fields covering interest, ordinary dividends, foreign accounts and foreign trusts.
+- 33 extracted Schedule 8812 (2025) fields covering child tax credit, other dependent credit and additional child tax credit.
 - Explicit arithmetic dependencies printed on Form 1040 and Schedule 1.
 - Three extracted candidate output mappings: Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10; Schedule 1-A line 38 to Form 1040 line 13b. Form 1040 line 11b also feeds Schedule 1-A line 1.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
-- In-memory candidate graph with 10 source nodes, 715 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
+- In-memory candidate graph with 11 source nodes, 748 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
-- APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D and Schedule E fields, ontology, graph snapshots and candidate/reviewed traversal.
-- React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D and Schedule E Explorers and graph dependency/ontology lineage views.
+- APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E and Schedule 8812 fields, ontology, graph snapshots and candidate/reviewed traversal.
+- React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E and Schedule 8812 Explorers and graph dependency/ontology lineage views.
 - Deterministic Decimal calculation foundation with missing/unverified-input blocking tests.
 
 ## Not implemented yet
