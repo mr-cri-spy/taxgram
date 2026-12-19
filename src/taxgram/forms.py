@@ -109,7 +109,8 @@ _FIELDS = (
     _field("2b", "Taxable interest", 1),
     _field("3a", "Qualified dividends", 1),
     _field("3b", "Ordinary dividends", 1),
-    _field("3c", "Child's dividends included in line 3a or 3b", 1, FieldDataType.BOOLEAN),
+    _field("3c.1", "Child's dividends included in line 3a", 1, FieldDataType.BOOLEAN),
+    _field("3c.2", "Child's dividends included in line 3b", 1, FieldDataType.BOOLEAN),
     _field("4a", "IRA distributions", 1),
     _field("4b", "Taxable amount of IRA distributions", 1),
     _field("4c.1", "IRA distribution is a rollover", 1, FieldDataType.BOOLEAN),
@@ -186,6 +187,13 @@ _FIELDS = (
 
 
 _IDENTITY_FIELDS = (
+    _field("tax_year.begin_date", "Tax year beginning date for a non-calendar tax year", 1, FieldDataType.DATE),
+    _field("tax_year.end_date", "Tax year ending date for a non-calendar tax year", 1, FieldDataType.DATE),
+    _field("special_filing.section_3019100_2", "Filed pursuant to section 301.9100-2", 1, FieldDataType.BOOLEAN),
+    _field("special_filing.combat_zone", "Combat zone filing indicator", 1, FieldDataType.BOOLEAN),
+    _field("special_filing.deceased_taxpayer_date", "Deceased taxpayer date of death", 1, FieldDataType.DATE),
+    _field("special_filing.deceased_spouse_date", "Deceased spouse date of death", 1, FieldDataType.DATE),
+    _field("special_filing.other", "Other special filing indicator", 1, FieldDataType.TEXT),
     _field("identity.taxpayer.first_name", "Taxpayer first name and middle initial", 1, FieldDataType.TEXT),
     _field("identity.taxpayer.last_name", "Taxpayer last name", 1, FieldDataType.TEXT),
     _field("identity.taxpayer.ssn", "Taxpayer social security number", 1, FieldDataType.SSN),
