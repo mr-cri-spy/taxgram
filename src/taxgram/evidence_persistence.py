@@ -12,7 +12,6 @@ from .evidence import (
     EvidenceDocument,
     EvidenceLocator,
     EvidencePage,
-    EvidenceStatus,
     FactCandidate,
     FactCandidateStatus,
     FactConflict,
