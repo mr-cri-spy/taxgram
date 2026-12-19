@@ -35,10 +35,14 @@
 
 - Execution of the batch retrieval/extraction command against all fourteen IRS sources and human approval of the resulting artifacts.
 - OCR for scanned pages and semantic extraction of remaining schedules, instructions, tax rules and source locators.
-- Human review and approval of the extracted form catalogs, ontology and graph assertions.\n- OCR for scanned taxpayer documents and W-2/1099/K-1/broker/property document extraction adapters.
+- Human review and approval of the extracted form catalogs, ontology and graph assertions.
+- OCR for scanned taxpayer documents and W-2/1099/K-1/broker/property document extraction adapters.
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
-- PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.\n- SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.\n- Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.\n- In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
+- PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
+- SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.
+- Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.
+- In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
 - Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
 - Reviewed tax calculation specifications and graph-driven execution of schedule calculations and Form 1040.
 - Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.
