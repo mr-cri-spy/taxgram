@@ -31,6 +31,13 @@
 - Fail-closed graph execution planner: topological dependency ordering, reviewed-edge gating, field-catalog, IRS source-catalog and source-definition approval gates, verified-fact checks, tax-year checks and cycle detection.
 - Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
 
+- PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
+- Taxpayer evidence ingestion service that coordinates private PDF storage with durable evidence/page registration.
+- Approved-evidence materialization adapter that produces verified `FactValue` objects only from reviewed, conflict-free, single-source candidate groups, retaining every evidence ID.
+- SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.
+- Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.
+- In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
+
 ## Not implemented yet
 
 - Execution of the batch retrieval/extraction command against all fourteen IRS sources and human approval of the resulting artifacts.
@@ -39,13 +46,10 @@
 - OCR for scanned taxpayer documents and W-2/1099/K-1/broker/property document extraction adapters.
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
-- PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
-- Taxpayer evidence ingestion service that coordinates private PDF storage with durable evidence/page registration.
-- SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.
-- Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.
-- In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
 - Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
 - Reviewed tax calculation specifications and graph-driven execution of schedule calculations and Form 1040.
+- Reviewed aggregation-rule registry for combining multiple payer/account/property source keys; the materializer blocks these cases until such rules exist.
+- Persistent approved-fact ledger and complete evidence-concept-to-IRS-ontology mapping.
 - Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.
 
 ## Trust statement
