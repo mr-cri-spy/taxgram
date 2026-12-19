@@ -72,6 +72,13 @@ class ApprovedEvidenceFactAdapter:
             is not FactCandidateStatus.REJECTED
         )
         related_ids = tuple(sorted(item.candidate_id for item in related))
+        conflicts = self.repository.conflicts_for(candidate_id, tenant_id, taxpayer_id)
+        if conflicts:
+            return self._blocked(
+                FactMaterializationStatus.BLOCKED_CONFLICT, related_ids,
+                "Conflicting source values remain unresolved.",
+            )
+
         if any(
             self.repository.current_status(item.candidate_id, tenant_id, taxpayer_id)
             is not FactCandidateStatus.APPROVED
@@ -86,13 +93,6 @@ class ApprovedEvidenceFactAdapter:
             return self._blocked(
                 FactMaterializationStatus.BLOCKED_MULTIPLE_SOURCE_KEYS, related_ids,
                 "Multiple source components require an explicit reviewed aggregation rule; no automatic sum was applied.",
-            )
-
-        conflicts = self.repository.conflicts_for(candidate_id, tenant_id, taxpayer_id)
-        if conflicts:
-            return self._blocked(
-                FactMaterializationStatus.BLOCKED_CONFLICT, related_ids,
-                "Conflicting source values remain unresolved.",
             )
 
         values = {item.value for item in related}
