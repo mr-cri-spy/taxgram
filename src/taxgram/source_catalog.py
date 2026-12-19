@@ -31,9 +31,7 @@ def candidate_irs_sources_2025() -> tuple[SourceRecord, ...]:
             uri=f"https://www.irs.gov/pub/irs-prior/{filename}",
             category=category,
             tax_years=(2025,),
-            publication_date=date(2026, 1, 2) if category == "schedule" else (
-                date(2026, 2, 26) if category == "instructions" else None
-            ),
+            publication_date=date(2026, 2, 26) if category == "instructions" else None,
         )
         for source_id, title, filename, category in candidates
     )
