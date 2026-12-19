@@ -252,7 +252,7 @@ class FilesystemEvidenceVault:
             EvidencePage(
                 evidence_id=_evidence_identity(tenant, taxpayer, tax_year, document_type, digest),
                 page_number=index,
-                text=(page.extract_text(extraction_mode="layout") or "").replace("\\x00", "").strip(),
+                text=(page.extract_text(extraction_mode="layout") or "").replace("\x00", "").strip(),
             )
             for index, page in enumerate(reader.pages, start=1)
         )
