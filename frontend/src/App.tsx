@@ -7,7 +7,7 @@ import {
 import { api, type FormField, type GraphSnapshot, type SourceCandidate } from "./api";
 import { FormExplorer } from "./FormExplorer";
 
-type Page = "overview" | "sources" | "form" | "schedule1" | "schedule1a" | "schedule2" | "schedule3" | "schedulea" | "schedulec" | "scheduled" | "schedulee" | "scheduleb" | "graph" | "calculations" | "architecture";
+type Page = "overview" | "sources" | "form" | "schedule1" | "schedule1a" | "schedule2" | "schedule3" | "schedulea" | "schedulec" | "scheduled" | "schedulee" | "scheduleb" | "schedule8812" | "graph" | "calculations" | "architecture";
 type LoadState = "loading" | "ready" | "error";
 
 const navigation: { id: Page; label: string; icon: typeof Activity; group: string }[] = [
@@ -23,6 +23,7 @@ const navigation: { id: Page; label: string; icon: typeof Activity; group: strin
   { id: "scheduled", label: "Schedule D explorer", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "schedulee", label: "Schedule E explorer", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "scheduleb", label: "Schedule B explorer", icon: FileText, group: "TAX KNOWLEDGE" },
+  { id: "schedule8812", label: "Schedule 8812 explorer", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "graph", label: "Knowledge graph", icon: Network, group: "TAX KNOWLEDGE" },
   { id: "calculations", label: "Calculation workbench", icon: Sigma, group: "TAX EXECUTION" },
   { id: "architecture", label: "Architecture & trust", icon: ShieldCheck, group: "GOVERNANCE" }
@@ -44,6 +45,7 @@ export function App() {
   const [scheduleDFields, setScheduleDFields] = useState<FormField[]>([]);
   const [scheduleEFields, setScheduleEFields] = useState<FormField[]>([]);
   const [scheduleBFields, setScheduleBFields] = useState<FormField[]>([]);
+  const [schedule8812Fields, setSchedule8812Fields] = useState<FormField[]>([]);
   const [service, setService] = useState("checking");
   const [query, setQuery] = useState("");
 
@@ -51,8 +53,8 @@ export function App() {
     setState("loading");
     setError("");
     try {
-      const [health, graphData, sourceData, formData, schedule1Data, schedule1aData, schedule2Data, schedule3Data, scheduleAData, scheduleCData, scheduleDData, scheduleEData, scheduleBData] = await Promise.all([
-        api.health(), api.graph(), api.sources(2025), api.formFields(), api.schedule1Fields(), api.schedule1aFields(), api.schedule2Fields(), api.schedule3Fields(), api.scheduleAFields(), api.scheduleCFields(), api.scheduleDFields(), api.scheduleEFields(), api.scheduleBFields()
+      const [health, graphData, sourceData, formData, schedule1Data, schedule1aData, schedule2Data, schedule3Data, scheduleAData, scheduleCData, scheduleDData, scheduleEData, scheduleBData, schedule8812Data] = await Promise.all([
+        api.health(), api.graph(), api.sources(2025), api.formFields(), api.schedule1Fields(), api.schedule1aFields(), api.schedule2Fields(), api.schedule3Fields(), api.scheduleAFields(), api.scheduleCFields(), api.scheduleDFields(), api.scheduleEFields(), api.scheduleBFields(), api.schedule8812Fields()
       ]);
       setService(health.status);
       setGraph(graphData);
@@ -67,6 +69,7 @@ export function App() {
       setScheduleDFields(scheduleDData.fields);
       setScheduleEFields(scheduleEData.fields);
       setScheduleBFields(scheduleBData.fields);
+      setSchedule8812Fields(schedule8812Data.fields);
       setState("ready");
     } catch (reason) {
       setService("unavailable");
@@ -120,6 +123,10 @@ export function App() {
     (field.line_code + " " + field.label + " " + field.data_type).toLowerCase().includes(query.toLowerCase())
   ), [scheduleBFields, query]);
 
+  const filteredSchedule8812Fields = useMemo(() => schedule8812Fields.filter((field) =>
+    (field.line_code + " " + field.label + " " + field.data_type).toLowerCase().includes(query.toLowerCase())
+  ), [schedule8812Fields, query]);
+
   const title = navigation.find((item) => item.id === page)?.label ?? "Overview";
   const groups = [...new Set(navigation.map((item) => item.group))];
 
@@ -171,6 +178,7 @@ export function App() {
           {page === "scheduled" && <FormExplorer fields={filteredScheduleDFields} query={query} setQuery={setQuery} formTitle="Schedule D (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf" formDescription="An extracted inventory of 2025 short-term and long-term capital gains/losses, carryovers, worksheets and Form 1040 line 7a outputs."/>}
           {page === "schedulee" && <FormExplorer fields={filteredScheduleEFields} query={query} setQuery={setQuery} formTitle="Schedule E (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf" formDescription="An extracted inventory of rental real estate, royalties, partnerships, S corporations, estates, trusts and REMIC supplemental income feeding Schedule 1 line 5."/>}
           {page === "scheduleb" && <FormExplorer fields={filteredScheduleBFields} query={query} setQuery={setQuery} formTitle="Schedule B (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040sb--2025.pdf" formDescription="An extracted inventory of interest and ordinary dividends, payer entries and foreign account/trust disclosures feeding Form 1040 lines 2b and 3b."/>}
+          {page === "schedule8812" && <FormExplorer fields={filteredSchedule8812Fields} query={query} setQuery={setQuery} formTitle="Schedule 8812 (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf" formDescription="An extracted inventory of the child tax credit, credit for other dependents and additional child tax credit feeding Form 1040 lines 19 and 28."/>}
           {page === "graph" && <GraphExplorer graph={graph}/>}
           {page === "calculations" && <CalculationWorkbench/>}
           {page === "architecture" && <Architecture/>}
@@ -255,6 +263,7 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
   const scheduleDCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("scheduled:")).length;
   const scheduleECount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedulee:")).length;
   const scheduleBCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("scheduleb:")).length;
+  const schedule8812Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule8812:")).length;
   const conceptCount = graph.nodes.filter((node) => node.kind === "TaxConcept").length;
   const conceptLinks = graph.edges.filter((edge) => edge.relationship === "REPORTED_ON");
   const crossFormMappings = graph.edges.filter((edge) => edge.relationship === "POPULATES_FIELD");
@@ -269,6 +278,7 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
     "source:irs:schedule-d:2025:v1": { x: 24, y: 1060, w: 210, h: 48 },
     "source:irs:schedule-e:2025:v1": { x: 24, y: 1210, w: 210, h: 48 },
     "source:irs:schedule-b:2025:v1": { x: 24, y: 1360, w: 210, h: 48 },
+    "source:irs:schedule-8812:2025:v1": { x: 24, y: 1510, w: 210, h: 48 },
     "schedule1:2025:line:10": { x: 330, y: 190, w: 210, h: 48 },
     "schedule1:2025:line:26": { x: 330, y: 330, w: 210, h: 48 },
     "schedule1a:2025:line:1": { x: 610, y: 58, w: 210, h: 48 },
@@ -302,10 +312,16 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
     "form1040:2025:line:7a": { x: 950, y: 1090, w: 220, h: 48 },
     "form1040:2025:line:2b": { x: 950, y: 1300, w: 220, h: 48 },
     "form1040:2025:line:3b": { x: 950, y: 1360, w: 220, h: 48 },
+    "form1040:2025:line:11a": { x: 950, y: 1450, w: 220, h: 48 },
+    "form1040:2025:line:19": { x: 950, y: 1510, w: 220, h: 48 },
+    "form1040:2025:line:28": { x: 950, y: 1570, w: 220, h: 48 },
     "schedulee:2025:line:41": { x: 610, y: 1210, w: 210, h: 48 },
     "schedule1:2025:line:5": { x: 330, y: 1210, w: 210, h: 48 },
     "scheduleb:2025:line:4": { x: 610, y: 1360, w: 210, h: 48 },
-    "scheduleb:2025:line:6": { x: 610, y: 1420, w: 210, h: 48 }
+    "scheduleb:2025:line:6": { x: 610, y: 1420, w: 210, h: 48 },
+    "schedule8812:2025:line:1": { x: 610, y: 1450, w: 210, h: 48 },
+    "schedule8812:2025:line:14": { x: 610, y: 1510, w: 210, h: 48 },
+    "schedule8812:2025:line:27": { x: 610, y: 1570, w: 210, h: 48 }
   };
   const visibleNodes = graph.nodes.filter((node) => Object.prototype.hasOwnProperty.call(layout, node.id));
   const visibleEdges = graph.edges.filter((edge) =>
@@ -314,14 +330,14 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
   );
   const selectedNode = graph.nodes.find((node) => node.id === selectedNodeId);
   const shortLabel = (value: string) => value.length > 31 ? value.slice(0, 28) + "..." : value;
-  const nodeColor = (id: string) => id.startsWith("source:") ? "#e5f3ef" : id.startsWith("schedule1a:") ? "#f1ebfb" : id.startsWith("schedule2:") ? "#e5f3f5" : id.startsWith("schedule3:") ? "#edf4e8" : id.startsWith("schedulea:") ? "#e9edf6" : id.startsWith("schedulec:") ? "#f8eaea" : id.startsWith("scheduled:") ? "#f2eafa" : id.startsWith("schedulee:") ? "#e6f2f2" : id.startsWith("scheduleb:") ? "#fff6e6" : id.startsWith("schedule1:") ? "#fff2df" : "#eaf0fb";
-  const nodeStroke = (id: string) => id.startsWith("source:") ? "#398d7c" : id.startsWith("schedule1a:") ? "#9474bd" : id.startsWith("schedule2:") ? "#398c9a" : id.startsWith("schedule3:") ? "#789a59" : id.startsWith("schedulea:") ? "#6678a5" : id.startsWith("schedulec:") ? "#bf7777" : id.startsWith("scheduled:") ? "#8f6ba8" : id.startsWith("schedulee:") ? "#568d8c" : id.startsWith("scheduleb:") ? "#b58a44" : id.startsWith("schedule1:") ? "#bf8b3d" : "#6c83b5";
+  const nodeColor = (id: string) => id.startsWith("source:") ? "#e5f3ef" : id.startsWith("schedule1a:") ? "#f1ebfb" : id.startsWith("schedule2:") ? "#e5f3f5" : id.startsWith("schedule3:") ? "#edf4e8" : id.startsWith("schedulea:") ? "#e9edf6" : id.startsWith("schedulec:") ? "#f8eaea" : id.startsWith("scheduled:") ? "#f2eafa" : id.startsWith("schedulee:") ? "#e6f2f2" : id.startsWith("scheduleb:") ? "#fff6e6" : id.startsWith("schedule8812:") ? "#e8f2e9" : id.startsWith("schedule1:") ? "#fff2df" : "#eaf0fb";
+  const nodeStroke = (id: string) => id.startsWith("source:") ? "#398d7c" : id.startsWith("schedule1a:") ? "#9474bd" : id.startsWith("schedule2:") ? "#398c9a" : id.startsWith("schedule3:") ? "#789a59" : id.startsWith("schedulea:") ? "#6678a5" : id.startsWith("schedulec:") ? "#bf7777" : id.startsWith("scheduled:") ? "#8f6ba8" : id.startsWith("schedulee:") ? "#568d8c" : id.startsWith("scheduleb:") ? "#b58a44" : id.startsWith("schedule8812:") ? "#6f9c72" : id.startsWith("schedule1:") ? "#bf8b3d" : "#6c83b5";
   return <>
     <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Trace IRS source documents through form fields, calculations and cross-form destinations."/>
     <div className="notice-bar"><ShieldCheck size={17}/><span>All displayed relationships are extracted candidates, not reviewed tax rules. They remain excluded from default execution traversal.</span></div>
-    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{form1040Count} fields</strong></span><span className="filter-chip">Schedule 1 <strong>{schedule1Count} fields</strong></span><span className="filter-chip">Schedule 1-A <strong>{schedule1aCount} fields</strong></span><span className="filter-chip">Schedule 2 <strong>{schedule2Count} fields</strong></span><span className="filter-chip">Schedule 3 <strong>{schedule3Count} fields</strong></span><span className="filter-chip">Schedule A <strong>{scheduleACount} fields</strong></span><span className="filter-chip">Schedule C <strong>{scheduleCCount} fields</strong></span><span className="filter-chip">Schedule D <strong>{scheduleDCount} fields</strong></span><span className="filter-chip">Schedule E <strong>{scheduleECount} fields</strong></span><span className="filter-chip">Schedule B <strong>{scheduleBCount} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
+    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{form1040Count} fields</strong></span><span className="filter-chip">Schedule 1 <strong>{schedule1Count} fields</strong></span><span className="filter-chip">Schedule 1-A <strong>{schedule1aCount} fields</strong></span><span className="filter-chip">Schedule 2 <strong>{schedule2Count} fields</strong></span><span className="filter-chip">Schedule 3 <strong>{schedule3Count} fields</strong></span><span className="filter-chip">Schedule A <strong>{scheduleACount} fields</strong></span><span className="filter-chip">Schedule C <strong>{scheduleCCount} fields</strong></span><span className="filter-chip">Schedule D <strong>{scheduleDCount} fields</strong></span><span className="filter-chip">Schedule E <strong>{scheduleECount} fields</strong></span><span className="filter-chip">Schedule B <strong>{scheduleBCount} fields</strong></span><span className="filter-chip">Schedule 8812 <strong>{schedule8812Count} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
     <div className="graph-stage"><div className="graph-grid-bg"/>
-      <svg className="taxgram-graph-svg" viewBox="0 0 1200 1500" role="img" aria-label="Source-to-form lineage graph for Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule C, Schedule D, Schedule E and Schedule B">
+      <svg className="taxgram-graph-svg" viewBox="0 0 1200 1680" role="img" aria-label="Source-to-form lineage graph for Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule C, Schedule D, Schedule E, Schedule B and Schedule 8812">
         <defs><marker id="taxgram-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#8b98aa"/></marker></defs>
         {visibleEdges.map((edge) => {
           const source = layout[edge.source];
@@ -344,7 +360,7 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
           </g>;
         })}
       </svg>
-      <div className="graph-legend"><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form 1040</span><span><i className="dot" style={{background:"#bf8b3d"}}/> Schedule 1</span><span><i className="dot" style={{background:"#9474bd"}}/> Schedule 1-A</span><span><i className="dot" style={{background:"#398c9a"}}/> Schedule 2</span><span><i className="dot" style={{background:"#789a59"}}/> Schedule 3</span><span><i className="dot" style={{background:"#6678a5"}}/> Schedule A</span><span><i className="dot" style={{background:"#bf7777"}}/> Schedule C</span><span><i className="dot" style={{background:"#8f6ba8"}}/> Schedule D</span><span><i className="dot" style={{background:"#568d8c"}}/> Schedule E</span><span><i className="dot" style={{background:"#b58a44"}}/> Schedule B</span><span><i className="dot" style={{background:"#278b79"}}/> Output mapping</span></div>
+      <div className="graph-legend"><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form 1040</span><span><i className="dot" style={{background:"#bf8b3d"}}/> Schedule 1</span><span><i className="dot" style={{background:"#9474bd"}}/> Schedule 1-A</span><span><i className="dot" style={{background:"#398c9a"}}/> Schedule 2</span><span><i className="dot" style={{background:"#789a59"}}/> Schedule 3</span><span><i className="dot" style={{background:"#6678a5"}}/> Schedule A</span><span><i className="dot" style={{background:"#bf7777"}}/> Schedule C</span><span><i className="dot" style={{background:"#8f6ba8"}}/> Schedule D</span><span><i className="dot" style={{background:"#568d8c"}}/> Schedule E</span><span><i className="dot" style={{background:"#b58a44"}}/> Schedule B</span><span><i className="dot" style={{background:"#6f9c72"}}/> Schedule 8812</span><span><i className="dot" style={{background:"#278b79"}}/> Output mapping</span></div>
     </div>
     {selectedNode && <div className="panel graph-selection-panel"><div className="panel-heading"><div><div className="eyebrow">SELECTED GRAPH NODE</div><h2>{selectedNode.label}</h2></div><button className="text-button" onClick={() => setSelectedNodeId(null)}>Clear selection</button></div><div className="graph-selection-meta"><span>Kind: {selectedNode.kind}</span><span>Tax year: {selectedNode.tax_year ?? "Not specified"}</span><span>Source IDs: {selectedNode.source_ids.join(", ") || "None"}</span></div><div className="graph-selection-meta"><span>Node ID: <code>{selectedNode.id}</code></span></div></div>}
     <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">SCHEDULE-TO-FORM LINEAGE</div><h2>Output mappings</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
