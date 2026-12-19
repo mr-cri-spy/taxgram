@@ -2,38 +2,40 @@
 
 ## Source lifecycle
 
-A source is registered in the `discovered` state. Its original document bytes are stored separately from metadata. The registry records the canonical URI, document category, applicable tax years, publication/revision dates, retrieval timestamp, content SHA-256 and extraction/verification state.
+A source is registered in the discovered state. Its original document bytes are stored separately from metadata. The registry records canonical URI, category, tax-year applicability, publication/revision dates, retrieval timestamp, content SHA-256, extraction status and verification status.
 
-Review events are append-only. The supported path is:
+Review events and extraction runs are append-only. The source approval path is:
 
-`discovered → extracted → source_verified → reviewed`
+discovered → extracted → source_verified → reviewed
 
-A source may also be marked unavailable or rejected. A source can be used as an approved source for a tax year only after it has a `reviewed` event and that year is explicitly in its applicability set.
+Retrieval and text extraction do not automatically approve a source. A source is usable for a tax year only after a reviewed event and explicit tax-year applicability.
 
 ## Verification gates
 
-- `source_verified` requires a retrieval timestamp and SHA-256 content digest.
-- `reviewed` requires a named reviewer and written rationale.
+- source_verified requires a retrieval timestamp and SHA-256 content digest.
+- reviewed requires a named reviewer and written rationale.
 - Invalid state transitions are rejected.
 - Review event IDs are unique and event timestamps cannot move backwards.
-- A source cannot be registered directly as reviewed; it must pass the lifecycle.
-- A repeated retrieval must match the stored digest. A changed PDF requires a new versioned source ID instead of silently overwriting the original artifact.
+- A repeated retrieval must match the stored digest. A changed PDF requires a new versioned source ID.
+- Extraction requires the source PDF hash to match the retrieved artifact.
+- Extraction history records source hash, extraction hash, page count, character count, storage key, extractor version and timestamp.
+- OCR-required pages remain explicitly flagged; blank text is never replaced with guessed content.
 
 ## Implemented
 
 - In-memory append-only source registry.
 - SQLAlchemy source metadata and review-event repository.
 - Idempotent candidate registration with source-identity drift checks.
-- Persisted retrieval timestamp, SHA-256 and retrieval state.
-- Alembic source-registry migration.
-- Candidate IRS source registry for the 2025 Form 1040 family.
-- Bounded HTTPS PDF fetcher with official-host redirect validation, MIME/PDF checks and maximum-size limits.
-- Content-addressed local PDF store with SHA-256 integrity checks and atomic writes.
-- Batch ingestion orchestrator and CLI that records retrieval but never auto-approves source authority.
+- Persisted retrieval timestamp and SHA-256.
+- Bounded HTTPS PDF fetcher and content-addressed local PDF store.
+- Page-level pypdf extraction and content-addressed JSON sidecar store.
+- Append-only extraction-run table and current extraction-status metadata.
+- Batch ingestion CLI that retrieves and extracts documents without approving source authority.
 
 ## Not yet implemented
 
+- OCR for scanned pages.
+- Semantic document parsing, form field extraction and confidence scoring.
 - Human approval of retrieved documents and extracted contents.
-- Durable extracted text, page-level source locators and extraction confidence.
-- Managed encrypted object storage, production PostgreSQL operations and background extraction workers.
+- Managed encrypted object storage, production PostgreSQL operations and background workers.
 - Legal/tax authority review. A technically valid IRS PDF and matching hash do not by themselves approve an interpretation or calculation rule.
