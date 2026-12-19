@@ -11,9 +11,10 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate 2025 Form 1040 and instructions metadata, explicitly marked discovered rather than verified.
 - Bounded official-source PDF retrieval with redirect host checks, content validation and content-addressed local storage.
 - SQLAlchemy source metadata and review-event repository with an Alembic migration.
-- FastAPI health, graph and 2025 source-candidate APIs.
-- Responsive React/TypeScript workspace with overview, IRS source library, graph explorer, calculation workbench and trust architecture views.
-- Dashboard and source library consume live API responses; unimplemented tax capabilities are clearly shown as empty or planned.
+- FastAPI health, graph, 2025 source-candidate and Form 1040 field-catalog APIs.
+- Extracted 71-line-field Form 1040 (2025) catalog with only explicit on-form arithmetic dependencies.
+- Responsive React/TypeScript workspace with overview, IRS source library, Form 1040 Explorer, graph explorer, calculation workbench and trust architecture views.
+- Dashboard, source library and Form 1040 Explorer consume live API responses; unimplemented tax capabilities are clearly shown as empty or planned.
 
 ## Quick start
 
@@ -42,6 +43,7 @@ LLMs may propose extraction, ontology and relationship candidates. They do not a
 
 ## Project documents
 
+- [Form 1040 (2025) field catalog](docs/FORM1040_2025_FIELD_CATALOG.md)
 - [Existing project audit](docs/EXISTING_PROJECT_AUDIT.md)
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
 - [Source governance](docs/SOURCE_GOVERNANCE.md)
