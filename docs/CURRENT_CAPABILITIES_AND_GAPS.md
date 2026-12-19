@@ -7,7 +7,8 @@
 - Official-host bounded PDF retrieval and content-addressed local storage.
 - Batch IRS source ingestion orchestration and CLI with per-document outcomes.
 - Idempotent source registration and persisted retrieval timestamp/SHA-256 metadata; changed bytes require a new source version.
-- Initial Alembic source registry migration.
+- Page-level pypdf extraction with one-based page provenance, text counts and explicit OCR-needed states.
+- Content-addressed JSON extraction artifacts and append-only SQL extraction-run history.
 - Twelve discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
 - 189 extracted Form 1040 (2025) fields covering tax period, special filing indicators, taxpayer/spouse identity and address, filing status, digital assets, four dependent columns, return lines, third-party designee, signatures and paid preparer.
 - Explicit arithmetic dependencies printed on Form 1040; cross-form references remain external.
@@ -20,9 +21,8 @@
 
 ## Not implemented yet
 
-- Execution of the batch retrieval command against all twelve IRS sources and human approval of the resulting artifacts.
-- Durable extracted text, page/line spans and extraction confidence.
-- Extraction and field modeling for supporting schedules and their instructions.
+- Execution of the batch retrieval/extraction command against all twelve IRS sources and human approval of the resulting artifacts.
+- OCR for scanned pages and semantic extraction of schedules, instructions, tax rules and source locators.
 - Human review and approval of the extracted form catalog, ontology and graph assertions.
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
