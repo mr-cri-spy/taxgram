@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException
 
 from .forms import FORM1040_2025
+from .execution import GraphExecutionPlanner
 from .graph_seed import build_form1040_candidate_graph
 from .ontology import build_2025_form1040_ontology
 from .source_catalog import candidate_irs_sources_2025
