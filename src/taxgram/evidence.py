@@ -16,8 +16,6 @@ from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from io import BytesIO
 from pathlib import Path
-from typing import Mapping
-from urllib.parse import quote
 
 from pypdf import PdfReader
 
@@ -181,7 +179,7 @@ def _safe_identity(value: str, label: str) -> str:
 
 
 def _safe_filename(filename: str) -> str:
-    name = Path(filename.replace("\\\\", "/")).name.strip()
+    name = Path(filename.replace("\\", "/")).name.strip()
     name = re.sub(r"[^A-Za-z0-9._-]+", "_", name)[:180]
     if not name or name in {".", ".."}:
         raise ValueError("invalid evidence filename")
@@ -216,6 +214,12 @@ class FilesystemEvidenceVault:
         if not content or len(content) > self.max_bytes:
             raise ValueError("taxpayer evidence is empty or exceeds the configured size limit")
 
+        reader = PdfReader(BytesIO(content), strict=False)
+        if reader.is_encrypted:
+            raise ValueError("encrypted taxpayer evidence is not supported")
+        if not reader.pages or len(reader.pages) > self.max_pages:
+            raise ValueError("PDF page count is empty or exceeds the configured limit")
+
         digest = hashlib.sha256(content).hexdigest()
         tenant_partition = hashlib.sha256(tenant.encode()).hexdigest()[:24]
         taxpayer_partition = hashlib.sha256(taxpayer.encode()).hexdigest()[:24]
@@ -241,11 +245,6 @@ class FilesystemEvidenceVault:
                 if os.path.exists(temporary):
                     os.unlink(temporary)
 
-        reader = PdfReader(BytesIO(content), strict=False)
-        if reader.is_encrypted:
-            raise ValueError("encrypted taxpayer evidence is not supported")
-        if not reader.pages or len(reader.pages) > self.max_pages:
-            raise ValueError("PDF page count is empty or exceeds the configured limit")
         pages = tuple(
             EvidencePage(
                 evidence_id=hashlib.sha256(f"{tenant}:{taxpayer}:{digest}".encode()).hexdigest(),
@@ -385,7 +384,7 @@ class EvidenceWorkspace:
         events = [item for item in self._reviews if item.candidate_id == candidate_id]
         if not events:
             return FactCandidateStatus.PENDING
-        latest = max(events, key=lambda item: item.recorded_at)
+        latest = events[-1]
         return (FactCandidateStatus.APPROVED if latest.decision is ReviewDecision.APPROVE
                 else FactCandidateStatus.REJECTED)
 
