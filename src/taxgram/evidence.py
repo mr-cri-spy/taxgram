@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from io import BytesIO
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from pypdf import PdfReader
 
@@ -75,6 +75,9 @@ class EvidenceDocument:
             raise ValueError("sha256 must be a lowercase SHA-256 digest")
         if self.size_bytes <= 0:
             raise ValueError("evidence document must not be empty")
+        storage_path = PurePosixPath(self.storage_key)
+        if storage_path.is_absolute() or ".." in storage_path.parts or storage_path.suffix.lower() != ".pdf":
+            raise ValueError("storage_key must be a safe relative PDF path")
         if self.received_at.tzinfo is None or self.received_at.utcoffset() is None:
             raise ValueError("received_at must be timezone-aware")
 
@@ -162,15 +165,6 @@ class FactConflict:
     values: tuple[Decimal, ...]
 
 
-@dataclass(frozen=True, slots=True)
-class StoredEvidence:
-    evidence_id: str
-    sha256: str
-    size_bytes: int
-    storage_key: str
-    stored_at: datetime
-
-
 def _safe_identity(value: str, label: str) -> str:
     normalized = value.strip()
     if not normalized or len(normalized) > 128 or not re.fullmatch(r"[A-Za-z0-9_.-]+", normalized):
@@ -247,7 +241,9 @@ class FilesystemEvidenceVault:
 
         pages = tuple(
             EvidencePage(
-                evidence_id=hashlib.sha256(f"{tenant}:{taxpayer}:{digest}".encode()).hexdigest(),
+                evidence_id=hashlib.sha256(
+                    f"{tenant}:{taxpayer}:{tax_year}:{document_type}:{digest}".encode()
+                ).hexdigest(),
                 page_number=index,
                 text=(page.extract_text(extraction_mode="layout") or "").replace("\\x00", "").strip(),
             )
