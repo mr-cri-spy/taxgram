@@ -14,6 +14,7 @@ from .schedule_c import SCHEDULEC_2025
 from .schedule_d import SCHEDULED_2025
 from .schedule_e import SCHEDULEE_2025
 from .schedule_b import SCHEDULEB_2025
+from .schedule_8812 import SCHEDULE8812_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
 graph = build_form1040_candidate_graph()
@@ -383,5 +384,33 @@ def schedule_b_2025_fields() -> dict[str, object]:
                 "status": field.status.value,
             }
             for field in SCHEDULEB_2025.fields
+        ],
+    }
+
+
+@app.get("/v1/forms/schedule-8812/2025/fields")
+def schedule_8812_2025_fields() -> dict[str, object]:
+    errors = SCHEDULE8812_2025.validate()
+    if errors:
+        raise HTTPException(status_code=500, detail={"catalog_validation_errors": errors})
+    return {
+        "form_id": SCHEDULE8812_2025.form_id,
+        "tax_year": SCHEDULE8812_2025.tax_year,
+        "source_id": SCHEDULE8812_2025.source_id,
+        "source_url": SCHEDULE8812_2025.source_url,
+        "catalog_status": "extracted_not_reviewed",
+        "fields": [
+            {
+                "field_id": field.field_id,
+                "line_code": field.line_code,
+                "label": field.label,
+                "page": field.page,
+                "data_type": field.data_type.value,
+                "external_references": list(field.external_references),
+                "dependencies": list(field.dependencies),
+                "operation": field.operation,
+                "status": field.status.value,
+            }
+            for field in SCHEDULE8812_2025.fields
         ],
     }
