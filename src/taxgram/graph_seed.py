@@ -11,6 +11,7 @@ from .schedule_a import SCHEDULEA_2025, SCHEDULEA_SOURCE_ID
 from .schedule_c import SCHEDULEC_2025, SCHEDULEC_SOURCE_ID
 from .schedule_d import SCHEDULED_2025, SCHEDULED_SOURCE_ID
 from .schedule_e import SCHEDULEE_2025, SCHEDULEE_SOURCE_ID
+from .schedule_b import SCHEDULEB_2025, SCHEDULEB_SOURCE_ID
 
 
 def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
@@ -51,6 +52,10 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
     schedule_e_errors = schedule_e.validate()
     if schedule_e_errors:
         raise ValueError(f"cannot build candidate graph from invalid Schedule E catalog: {schedule_e_errors}")
+    schedule_b = SCHEDULEB_2025
+    schedule_b_errors = schedule_b.validate()
+    if schedule_b_errors:
+        raise ValueError(f"cannot build candidate graph from invalid Schedule B catalog: {schedule_b_errors}")
 
     graph = TaxKnowledgeGraph()
     source_node_id = f"source:{catalog.source_id}"
@@ -141,6 +146,16 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
         tax_year=2025,
         source_ids=(SCHEDULEE_SOURCE_ID,),
         attributes={"url": schedule_e.source_url, "catalog_status": "extracted_not_reviewed"},
+    ))
+
+    schedule_b_source_node_id = f"source:{SCHEDULEB_SOURCE_ID}"
+    graph.add_node(TaxNode(
+        node_id=schedule_b_source_node_id,
+        kind="IRS_Source",
+        label="Schedule B (Form 1040), 2025",
+        tax_year=2025,
+        source_ids=(SCHEDULEB_SOURCE_ID,),
+        attributes={"url": schedule_b.source_url, "catalog_status": "extracted_not_reviewed"},
     ))
 
     for field in catalog.fields:
@@ -592,6 +607,56 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
         source_ids=(SCHEDULEE_SOURCE_ID, SCHEDULE1_SOURCE_ID),
         verification_status=VerificationStatus.EXTRACTED,
     ))
+
+    for field in schedule_b.fields:
+        graph.add_node(TaxNode(
+            node_id=field.field_id,
+            kind="FormField",
+            label=f"Schedule B line {field.line_code}: {field.label}",
+            tax_year=field.tax_year,
+            source_ids=(field.source_id,),
+            attributes={
+                "form_id": field.form_id,
+                "line_code": field.line_code,
+                "page": field.page,
+                "data_type": field.data_type.value,
+                "catalog_status": field.status.value,
+                "external_references": list(field.external_references),
+                "operation": field.operation,
+            },
+        ))
+        graph.add_edge(TaxEdge(
+            edge_id=f"edge:scheduleb:source-defines:{field.line_code}",
+            source=schedule_b_source_node_id,
+            target=field.field_id,
+            relationship="DEFINES_FIELD",
+            tax_year=field.tax_year,
+            source_ids=(SCHEDULEB_SOURCE_ID,),
+            verification_status=VerificationStatus.EXTRACTED,
+        ))
+
+    for field in schedule_b.fields:
+        for dependency in field.dependencies:
+            graph.add_edge(TaxEdge(
+                edge_id=f"edge:scheduleb:dependency:{dependency}-to-{field.line_code}",
+                source=schedule_b.field(dependency).field_id,
+                target=field.field_id,
+                relationship="CALCULATED_FROM",
+                tax_year=field.tax_year,
+                source_ids=(SCHEDULEB_SOURCE_ID,),
+                verification_status=VerificationStatus.EXTRACTED,
+            ))
+
+    for source_line, target_line in (("4", "2b"), ("6", "3b")):
+        graph.add_edge(TaxEdge(
+            edge_id=f"edge:scheduleb:output:line-{source_line}-to-1040-{target_line}",
+            source=schedule_b.field(source_line).field_id,
+            target=catalog.field(target_line).field_id,
+            relationship="POPULATES_FIELD",
+            tax_year=2025,
+            source_ids=(SCHEDULEB_SOURCE_ID, catalog.source_id),
+            verification_status=VerificationStatus.EXTRACTED,
+        ))
 
     for concept in ontology.concepts:
         graph.add_node(TaxNode(

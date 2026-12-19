@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 733
+    assert len(graph.nodes) == 746
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
@@ -34,7 +34,7 @@ def test_schedule1_candidate_fields_and_cross_form_edges_are_provenance_backed()
     schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule1:2025:")]
     assert len(schedule_fields) == 71
     mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
-    assert len(mappings) == 12
+    assert len(mappings) == 14
     assert all(edge.source_ids for edge in mappings)
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
 
@@ -128,4 +128,16 @@ def test_schedule_e_candidate_fields_and_schedule1_mapping_are_provenance_backed
     assert ("schedulee:2025:line:41", "schedule1:2025:line:5") in {
         (edge.source, edge.target) for edge in mappings
     }
+    assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
+
+
+def test_schedule_b_candidate_fields_and_form1040_mappings_are_provenance_backed() -> None:
+    graph = build_form1040_candidate_graph()
+    schedule_fields = [node for node in graph.nodes if node.node_id.startswith("scheduleb:2025:")]
+    assert len(schedule_fields) == 12
+    mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
+    assert {
+        ("scheduleb:2025:line:4", "form1040:2025:line:2b"),
+        ("scheduleb:2025:line:6", "form1040:2025:line:3b"),
+    }.issubset({(edge.source, edge.target) for edge in mappings})
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
