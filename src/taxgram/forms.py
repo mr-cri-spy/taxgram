@@ -1,9 +1,7 @@
 """Extracted Form 1040 (2025) field inventory with explicit on-form dependencies.
 
 Source: IRS Form 1040 (2025), https://www.irs.gov/pub/irs-prior/f1040--2025.pdf
-The field inventory is extracted from the official two-page form. It is not yet
-reviewed or approved for tax calculation; dependency labels are transcribed only
-where the form itself states an arithmetic relationship.
+The catalog is extracted from the official two-page form and remains unreviewed.
 """
 from __future__ import annotations
 
@@ -60,6 +58,8 @@ class FormCatalog:
         line_codes = {field.line_code for field in self.fields}
         if len(ids) != len(self.fields):
             errors.append("duplicate form field identifier")
+        if len(line_codes) != len(self.fields):
+            errors.append("duplicate form line/subfield code")
         for field in self.fields:
             if field.tax_year != self.tax_year:
                 errors.append(f"tax-year mismatch: {field.field_id}")
@@ -109,33 +109,46 @@ _FIELDS = (
     _field("2b", "Taxable interest", 1),
     _field("3a", "Qualified dividends", 1),
     _field("3b", "Ordinary dividends", 1),
+    _field("3c", "Child's dividends included in line 3a or 3b", 1, FieldDataType.BOOLEAN),
     _field("4a", "IRA distributions", 1),
     _field("4b", "Taxable amount of IRA distributions", 1),
-    _field("4c", "IRA distribution exception code", 1, FieldDataType.TEXT),
+    _field("4c.1", "IRA distribution is a rollover", 1, FieldDataType.BOOLEAN),
+    _field("4c.2", "IRA distribution is a qualified charitable distribution", 1, FieldDataType.BOOLEAN),
+    _field("4c.3", "Line 4c option 3", 1, FieldDataType.BOOLEAN),
     _field("5a", "Pensions and annuities", 1),
     _field("5b", "Taxable amount of pensions and annuities", 1),
-    _field("5c", "Pension or annuity exception code", 1, FieldDataType.TEXT),
+    _field("5c.1", "Pension or annuity is a rollover", 1, FieldDataType.BOOLEAN),
+    _field("5c.2", "Pension or annuity is a public safety officer distribution", 1, FieldDataType.BOOLEAN),
+    _field("5c.3", "Line 5c option 3", 1, FieldDataType.BOOLEAN),
     _field("6a", "Social security benefits", 1),
     _field("6b", "Taxable amount of social security benefits", 1),
     _field("6c", "Lump-sum election method", 1, FieldDataType.BOOLEAN),
     _field("6d", "Married filing separately and lived apart entire year", 1, FieldDataType.BOOLEAN),
     _field("7a", "Capital gain or (loss)", 1, external=("Schedule D, if required",)),
-    _field("7b", "Schedule D not required / includes child's gain or loss", 1, FieldDataType.BOOLEAN),
+    _field("7b.1", "Schedule D is not required", 1, FieldDataType.BOOLEAN),
+    _field("7b.2", "Includes child's capital gain or loss", 1, FieldDataType.BOOLEAN),
     _field("8", "Additional income from Schedule 1, line 10", 1, external=("Schedule 1, line 10",)),
     _field("9", "Total income", 1, dependencies=("1z", "2b", "3b", "4b", "5b", "6b", "7a", "8"), operation="sum"),
     _field("10", "Adjustments to income from Schedule 1, line 26", 1, external=("Schedule 1, line 26",)),
     _field("11a", "Adjusted gross income", 1, dependencies=("9", "10"), operation="subtract"),
     _field("11b", "Amount from line 11a", 2, dependencies=("11a",), operation="copy"),
-    _field("12a", "Someone can claim you or your spouse as a dependent", 2, FieldDataType.BOOLEAN),
+    _field("12a-you", "Someone can claim you as a dependent", 2, FieldDataType.BOOLEAN),
+    _field("12a-spouse", "Someone can claim your spouse as a dependent", 2, FieldDataType.BOOLEAN),
     _field("12b", "Spouse itemizes on a separate return", 2, FieldDataType.BOOLEAN),
     _field("12c", "You were a dual-status alien", 2, FieldDataType.BOOLEAN),
-    _field("12d", "You or spouse born before January 2, 1961 or blind", 2, FieldDataType.BOOLEAN),
+    _field("12d-you-born", "You were born before January 2, 1961", 2, FieldDataType.BOOLEAN),
+    _field("12d-you-blind", "You are blind", 2, FieldDataType.BOOLEAN),
+    _field("12d-spouse-born", "Spouse was born before January 2, 1961", 2, FieldDataType.BOOLEAN),
+    _field("12d-spouse-blind", "Spouse is blind", 2, FieldDataType.BOOLEAN),
     _field("12e", "Standard deduction or itemized deductions", 2, external=("Schedule A",)),
     _field("13a", "Qualified business income deduction", 2, external=("Form 8995 or Form 8995-A",)),
     _field("13b", "Additional deductions from Schedule 1-A, line 38", 2, external=("Schedule 1-A, line 38",)),
     _field("14", "Add lines 12e, 13a, and 13b", 2, dependencies=("12e", "13a", "13b"), operation="sum"),
     _field("15", "Taxable income", 2, dependencies=("11b", "14"), operation="subtract_floor_zero"),
     _field("16", "Tax", 2),
+    _field("16-8814", "Tax includes Form 8814", 2, FieldDataType.BOOLEAN),
+    _field("16-4972", "Tax includes Form 4972", 2, FieldDataType.BOOLEAN),
+    _field("16-other", "Tax includes another listed form", 2, FieldDataType.BOOLEAN),
     _field("17", "Amount from Schedule 2, line 3", 2, external=("Schedule 2, line 3",)),
     _field("18", "Add lines 16 and 17", 2, dependencies=("16", "17"), operation="sum"),
     _field("19", "Child tax credit or credit for other dependents", 2, external=("Schedule 8812",)),
@@ -153,6 +166,7 @@ _FIELDS = (
     _field("27b", "Clergy filing Schedule SE", 2, FieldDataType.BOOLEAN),
     _field("27c", "Do not want to claim the EIC", 2, FieldDataType.BOOLEAN),
     _field("28", "Additional child tax credit", 2, external=("Schedule 8812",)),
+    _field("28-no-claim", "Do not want to claim the additional child tax credit", 2, FieldDataType.BOOLEAN),
     _field("29", "American opportunity credit", 2, external=("Form 8863, line 8",)),
     _field("30", "Refundable adoption credit", 2, external=("Form 8839, line 13",)),
     _field("31", "Amount from Schedule 3, line 15", 2, external=("Schedule 3, line 15",)),
@@ -160,8 +174,10 @@ _FIELDS = (
     _field("33", "Total payments", 2, dependencies=("25d", "26", "32"), operation="sum"),
     _field("34", "Amount overpaid", 2, dependencies=("33", "24"), operation="positive_difference"),
     _field("35a", "Amount of line 34 to be refunded", 2),
+    _field("35a-form8888", "Form 8888 is attached", 2, FieldDataType.BOOLEAN),
     _field("35b", "Direct deposit routing number", 2, FieldDataType.ROUTING_NUMBER),
-    _field("35c", "Direct deposit account type", 2, FieldDataType.TEXT),
+    _field("35c-checking", "Direct deposit account is checking", 2, FieldDataType.BOOLEAN),
+    _field("35c-savings", "Direct deposit account is savings", 2, FieldDataType.BOOLEAN),
     _field("35d", "Direct deposit account number", 2, FieldDataType.ACCOUNT_NUMBER),
     _field("36", "Amount of line 34 applied to 2026 estimated tax", 2),
     _field("37", "Amount you owe", 2, dependencies=("24", "33"), operation="subtract"),
