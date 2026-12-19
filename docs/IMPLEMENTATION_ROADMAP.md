@@ -5,18 +5,20 @@
 - [x] Typed source, fact, graph node and edge models.
 - [x] Tax-year-filtered traversal with reviewed-edge gate.
 - [x] Decimal deterministic calculation foundation.
-- [x] Source governance, bounded PDF retrieval, content-addressed storage and initial source persistence.
+- [x] Source governance, bounded PDF retrieval, content-addressed storage and source persistence.
 
 ## M1 — IRS source intelligence (in progress)
 - [x] Register Form 1040 and instructions as 2025 source candidates.
 - [x] Add ten core 2025 supporting schedules to the source registry.
 - [x] Bounded official HTTPS PDF retrieval and content-addressed local artifact store.
-- [x] SQLAlchemy source repository and first Alembic migration.
+- [x] SQLAlchemy source repository and Alembic source/extraction migrations.
 - [x] Batch ingestion CLI and retrieval hash/timestamp persistence.
-- [ ] Execute retrieval against all 12 candidates and reconcile failures.
-- [ ] Independently review source version, completeness and tax-year applicability.
-- [ ] Managed PostgreSQL, encrypted object storage and extraction workers.
-- [ ] Extract document text with page-level locators and source coverage reports.
+- [x] Page-level pypdf extraction and content-addressed text sidecars.
+- [x] Append-only extraction-run metadata with explicit OCR-needed states.
+- [ ] Execute retrieval/extraction against all 12 candidates and reconcile failures.
+- [ ] OCR scanned pages and independently review source versions and completeness.
+- [ ] Managed PostgreSQL, encrypted object storage and background extraction workers.
+- [ ] Semantic extraction and source coverage/freshness reports.
 
 ## M2 — Ontology and graph (in progress)
 - [x] Candidate Form 1040 source node and 189 field nodes.
