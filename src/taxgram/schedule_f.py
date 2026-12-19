@@ -96,10 +96,11 @@ for line, label in _EXPENSE_LABELS.items():
     _FIELDS.append(_field(str(line), label, 1))
 
 for suffix in "abcdef":
-    _FIELDS.append(_field(f"32{suffix}", f"Other farm expense {suffix.upper()} description and amount", 1, external=("Specify other farm expense description and amount",)))
+    _FIELDS.append(_field(f"32{suffix}.description", f"Other farm expense {suffix.upper()} description", 1, FieldDataType.TEXT))
+    _FIELDS.append(_field(f"32{suffix}.amount", f"Other farm expense {suffix.upper()} amount", 1))
 
 _FIELDS.extend((
-    _field("33", "Total farm expenses; add lines 10 through 32f", 1, dependencies=tuple(str(line) for line in _EXPENSE_LABELS) + tuple(f"32{x}" for x in "abcdef"), operation="sum"),
+    _field("33", "Total farm expenses; add lines 10 through 32f", 1, dependencies=tuple(str(line) for line in _EXPENSE_LABELS) + tuple(f"32{x}.amount" for x in "abcdef"), operation="sum"),
     _field("34", "Net farm profit or loss; subtract line 33 from line 9", 1, dependencies=("9", "33"), operation="subtract", external=("Schedule 1 line 6; Schedule SE line 1a when applicable",)),
     _field("35", "Reserved for future use", 1, FieldDataType.TEXT),
     _field("36a", "All investment in this farming activity is at risk", 1, FieldDataType.BOOLEAN),
