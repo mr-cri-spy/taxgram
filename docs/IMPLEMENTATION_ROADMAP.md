@@ -26,7 +26,7 @@
 - [x] Candidate Schedule 1-A source node and 52 field nodes.
 - [x] Candidate Schedule 2 source node and 59 field nodes.
 - [x] Candidate Schedule 3 source node and 35 field nodes.
-- [x] Candidate Schedule A source node and 29 field nodes.
+- [x] Candidate Schedule A source node and 30 field nodes.
 - [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Candidate mappings from Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10.
@@ -46,7 +46,7 @@
 - [x] Extract 52 Schedule 1-A (2025) fields across both pages.
 - [x] Extract 59 Schedule 2 (2025) fields across both pages.
 - [x] Extract 35 Schedule 3 (2025) fields across its page.
-- [x] Extract 29 Schedule A (2025) fields across its page.
+- [x] Extract 30 Schedule A (2025) fields across its page.
 - [x] Capture printed arithmetic and cross-form output references.
 - [ ] Retrieve, extract and model remaining supporting schedules and their fields.
 - [ ] Review and approve form/schedule field inventories and dependencies.
