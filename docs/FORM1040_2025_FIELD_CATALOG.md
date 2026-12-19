@@ -6,7 +6,7 @@ Primary source: [IRS Form 1040 (2025), PDF](https://www.irs.gov/pub/irs-prior/f1
 
 TaxGram extracted 87 line-level fields from the form's income, AGI, deduction, tax, credit, payment, refund and amount-owed sections. Each field retains its tax year, page, official line code, label, data type and source identifier.
 
-The 87-field line inventory also splits visible checkbox/option subfields where the form presents separate choices (including lines 3c, 4c, 5c, 7b, 12a, 12d, 16, 28 and 35). It is not the entire taxpayer identity, address, filing-status, dependent-grid, third-party-designee, signature or paid-preparer data model. Those sections require separate field modeling and validation.
+The 181-field inventory now includes identity, address, filing status, digital-asset responses, four dependent columns, third-party designee, signature and paid-preparer fields, and it splits visible checkbox/option subfields where the form presents separate choices (including lines 3c, 4c, 5c, 7b, 12a, 12d, 16, 28 and 35). It is not the entire taxpayer identity, address, filing-status, dependent-grid, third-party-designee, signature or paid-preparer data model. Those sections require separate field modeling and validation.
 
 ## On-form dependencies extracted
 
