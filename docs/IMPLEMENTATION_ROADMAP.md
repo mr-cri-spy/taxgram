@@ -23,6 +23,7 @@
 - [ ] Relationship provenance and temporal assertions.
 - [ ] Duplicate/entity resolution and graph validation.
 - [ ] Query and traversal API with lineage explanations.
+- [ ] Visual graph explorer backed by persisted graph data.
 
 ## M3 — Form intelligence
 - [ ] Form 1040 2025 field inventory from official PDF/instructions.
@@ -36,8 +37,9 @@
 - [ ] Graph-driven dependency execution, blocked reasons and output lineage.
 
 ## M5 — Product and governance
-- [ ] React/TypeScript TaxGram workspace.
-- [ ] Source library, ontology studio, graph explorer, evidence review and calculation workbench.
+- [x] Initial React/TypeScript TaxGram workspace shell.
+- [x] API-backed overview and source library.
+- [ ] Full source library, ontology studio, graph explorer, evidence review and calculation workbench.
 - [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
 
 ## M6 — Demonstration and deployment
