@@ -115,7 +115,7 @@ export function App() {
           {page === "form" && <FormExplorer fields={filteredFormFields} query={query} setQuery={setQuery}/>}
           {page === "schedule1" && <FormExplorer fields={filteredSchedule1Fields} query={query} setQuery={setQuery} formTitle="Schedule 1 (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf" formDescription="An extracted inventory of 2025 Schedule 1 additional income and adjustments, including printed subtotal dependencies and Form 1040 output mappings."/>}
           {page === "schedule1a" && <FormExplorer fields={filteredSchedule1aFields} query={query} setQuery={setQuery} formTitle="Schedule 1-A (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf" formDescription="An extracted inventory of 2025 Schedule 1-A additional deductions, including MAGI, tips, overtime, vehicle loan interest, senior deduction and Form 1040 output mapping."/>}
-          {page === "graph" && <GraphExplorer graph={graph} state={state}/>}
+          {page === "graph" && <GraphExplorer graph={graph}/>}
           {page === "calculations" && <CalculationWorkbench/>}
           {page === "architecture" && <Architecture/>}
         </div>
@@ -182,7 +182,7 @@ function SourceLibrary({ sources, query, setQuery, state }: { sources: SourceCan
   </>;
 }
 
-function GraphExplorer({ graph, state }: { graph: GraphSnapshot; state: LoadState }) {
+function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const labels = new Map(graph.nodes.map((node) => [node.id, node.label]));
   const dependencies = graph.edges.filter((edge) => edge.relationship === "CALCULATED_FROM");
