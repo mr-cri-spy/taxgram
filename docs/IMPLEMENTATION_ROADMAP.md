@@ -28,6 +28,7 @@
 - [x] Candidate Schedule 3 source node and 35 field nodes.
 - [x] Candidate Schedule A source node and 30 field nodes.
 - [x] Candidate Schedule C source node and 71 field nodes.
+- [x] Candidate Schedule D source node and 49 field nodes.
 - [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Candidate mappings from Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10.
@@ -36,6 +37,7 @@
 - [x] Candidate mappings from Schedule 3 lines 8 and 15 to Form 1040 lines 20 and 31.
 - [x] Candidate mapping from Schedule A line 17 to Form 1040 line 12e and input lineage from Form 1040 line 11b.
 - [x] Candidate mapping from Schedule C line 31 to Schedule 1 line 3, with at-risk caveat.
+- [x] Candidate mappings from Schedule D lines 16/21 to Form 1040 line 7a, with gain/loss conditions.
 - [x] Reviewed-edge gate for default graph traversal.
 - [ ] Expand ontology with reviewed statutory definitions, rules, eligibility conditions and exceptions.
 - [ ] Persist graph assertions and add governed approval workflow.
@@ -50,6 +52,7 @@
 - [x] Extract 35 Schedule 3 (2025) fields across its page.
 - [x] Extract 30 Schedule A (2025) fields across its page.
 - [x] Extract 71 Schedule C (2025) fields across both pages.
+- [x] Extract 49 Schedule D (2025) fields across both pages.
 - [x] Capture printed arithmetic and cross-form output references.
 - [ ] Retrieve, extract and model remaining supporting schedules and their fields.
 - [ ] Review and approve form/schedule field inventories and dependencies.
@@ -62,7 +65,7 @@
 
 ## M5 — Product and governance
 - [x] React/TypeScript workspace and API-backed source/form/graph pages.
-- [x] Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C field explorer pages.
+- [x] Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule C and Schedule D field explorer pages.
 - [ ] Evidence review, ontology studio and calculation workbench.
 - [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
 
