@@ -3,7 +3,7 @@ from taxgram.forms import FORM1040_2025, CatalogStatus
 
 def test_2025_form1040_catalog_has_unique_source_backed_fields() -> None:
     assert FORM1040_2025.validate() == []
-    assert len(FORM1040_2025.fields) == 71
+    assert len(FORM1040_2025.fields) == 87
     assert all(field.tax_year == 2025 for field in FORM1040_2025.fields)
     assert all(field.source_id == FORM1040_2025.source_id for field in FORM1040_2025.fields)
     assert all(field.status is CatalogStatus.EXTRACTED for field in FORM1040_2025.fields)
