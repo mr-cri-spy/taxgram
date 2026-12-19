@@ -2,6 +2,7 @@
 from .forms import FORM1040_2025
 from .graph import TaxKnowledgeGraph
 from .models import TaxEdge, TaxNode, VerificationStatus
+from .ontology import build_2025_form1040_ontology
 
 
 def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
@@ -9,6 +10,7 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
     errors = catalog.validate()
     if errors:
         raise ValueError(f"cannot build candidate graph from invalid form catalog: {errors}")
+    ontology = build_2025_form1040_ontology()
 
     graph = TaxKnowledgeGraph()
     source_node_id = f"source:{catalog.source_id}"
@@ -45,6 +47,32 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
             tax_year=field.tax_year,
             source_ids=(field.source_id,),
             verification_status=VerificationStatus.EXTRACTED,
+        ))
+
+    for concept in ontology.concepts:
+        graph.add_node(TaxNode(
+            node_id=concept.concept_id,
+            kind="TaxConcept",
+            label=concept.canonical_name,
+            tax_year=2025,
+            source_ids=concept.source_ids,
+            attributes={
+                "definition": concept.definition,
+                "aliases": list(concept.aliases),
+                "category": concept.category.value,
+                "status": concept.status.value,
+            },
+        ))
+
+    for relationship in ontology.relationships:
+        graph.add_edge(TaxEdge(
+            edge_id=relationship.relationship_id,
+            source=relationship.concept_id,
+            target=relationship.field_id,
+            relationship=relationship.predicate,
+            tax_year=relationship.tax_year,
+            source_ids=relationship.source_ids,
+            verification_status=relationship.status,
         ))
 
     for field in catalog.fields:
