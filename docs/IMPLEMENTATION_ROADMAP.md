@@ -19,7 +19,7 @@
 - [ ] Extract document text with page-level locators and source coverage reports.
 
 ## M2 — Ontology and graph (in progress)
-- [x] Candidate Form 1040 source node and 87 line/option field nodes.
+- [x] Candidate Form 1040 source node and 181 field nodes.
 - [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Reviewed-edge gate for default graph traversal.
@@ -29,7 +29,7 @@
 - [ ] Duplicate/entity resolution and graph validation expansion.
 
 ## M3 — Form and schedule intelligence
-- [x] Extract 87 Form 1040 (2025) line/option fields.
+- [x] Extract 181 Form 1040 (2025) fields.
 - [x] Capture printed arithmetic and external schedule references.
 - [ ] Complete identity, address, filing status, dependent, designee and signature field models.
 - [ ] Retrieve, extract and model supporting schedules and their fields.
