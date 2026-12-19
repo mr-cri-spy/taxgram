@@ -87,6 +87,7 @@ def test_schedule1_output_lines_are_connected_to_form1040_fields() -> None:
     assert {(edge["source"], edge["target"]) for edge in mappings} == {
         ("schedule1:2025:line:10", "form1040:2025:line:8"),
         ("schedule1:2025:line:26", "form1040:2025:line:10"),
+        ("schedule1a:2025:line:38", "form1040:2025:line:13b"),
     }
 
 
