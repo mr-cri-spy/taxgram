@@ -6,7 +6,6 @@ Field definitions and printed arithmetic are extracted candidates, not reviewed 
 from __future__ import annotations
 
 from .forms import CatalogStatus, FieldDataType, FormCatalog, FormFieldDefinition
-from .forms import FORM1040_2025_SOURCE_ID
 
 
 SCHEDULE1_SOURCE_ID = "irs:schedule1:2025:v1"
