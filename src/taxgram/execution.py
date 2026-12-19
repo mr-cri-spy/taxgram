@@ -92,12 +92,24 @@ class GraphExecutionPlanner:
                     f"Field catalog is not approved for execution (status: {catalog_status or 'unspecified'}).",
                 ))
 
-            # A field's source definition is a separate approval gate from its
-            # calculation relationships.
-            for source_edge in (
+            # A field requires an explicit, reviewed source definition. Absence
+            # of an approval edge is a blocker, never an implicit approval.
+            source_edges = [
                 edge for edge in graph.edges
                 if edge.target == node_id and edge.relationship == "DEFINES_FIELD"
-            ):
+            ]
+            if node.kind == "FormField" and not source_edges:
+                blockers.append(ExecutionBlocker(
+                    "missing_source_definition", node_id,
+                    "No source-to-field definition is recorded for this field.",
+                ))
+            for source_edge in source_edges:
+                if source_edge.tax_year is not None and source_edge.tax_year != tax_year:
+                    blockers.append(ExecutionBlocker(
+                        "edge_tax_year_mismatch", node_id,
+                        f"Source-definition edge tax year {source_edge.tax_year} does not match {tax_year}.",
+                        source_edge.edge_id,
+                    ))
                 if source_edge.verification_status is not VerificationStatus.REVIEWED:
                     blockers.append(ExecutionBlocker(
                         "unreviewed_source_definition", node_id,
@@ -105,6 +117,12 @@ class GraphExecutionPlanner:
                         source_edge.edge_id,
                     ))
                 source_node = nodes[source_edge.source]
+                if source_node.tax_year is not None and source_node.tax_year != tax_year:
+                    blockers.append(ExecutionBlocker(
+                        "source_tax_year_mismatch", source_node.node_id,
+                        f"IRS source tax year {source_node.tax_year} does not match {tax_year}.",
+                        source_edge.edge_id,
+                    ))
                 if source_node.attributes.get("catalog_status") != "reviewed":
                     blockers.append(ExecutionBlocker(
                         "unreviewed_source_catalog", source_node.node_id,
@@ -121,6 +139,20 @@ class GraphExecutionPlanner:
                 edge for edge in candidates
                 if edge.verification_status is not VerificationStatus.REVIEWED
             ]
+            for edge in candidates:
+                if edge.tax_year is not None and edge.tax_year != tax_year:
+                    blockers.append(ExecutionBlocker(
+                        "edge_tax_year_mismatch", node_id,
+                        f"Calculation edge tax year {edge.tax_year} does not match {tax_year}.",
+                        edge.edge_id,
+                    ))
+                source_node = nodes[edge.source]
+                if source_node.tax_year is not None and source_node.tax_year != tax_year:
+                    blockers.append(ExecutionBlocker(
+                        "dependency_tax_year_mismatch", source_node.node_id,
+                        f"Dependency node tax year {source_node.tax_year} does not match {tax_year}.",
+                        edge.edge_id,
+                    ))
             for edge in unreviewed:
                 blockers.append(ExecutionBlocker(
                     "unreviewed_calculation_edge", node_id,
