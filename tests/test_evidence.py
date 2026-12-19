@@ -39,13 +39,17 @@ def _document(evidence_id: str, taxpayer: str, digest: str) -> EvidenceDocument:
     )
 
 
-def _candidate(candidate_id: str, evidence_id: str, taxpayer: str, source_amount: str) -> FactCandidate:
+def _candidate(
+    candidate_id: str, evidence_id: str, taxpayer: str, source_amount: str,
+    source_key: str = "default",
+) -> FactCandidate:
     quote = f"Wages, tips, other compensation {source_amount}"
     return FactCandidate(
         candidate_id=candidate_id, tenant_id="tenant-a", taxpayer_id=taxpayer, tax_year=2025,
         concept_id="income.wages", value=parse_source_decimal(source_amount), unit="USD",
         locator=EvidenceLocator(evidence_id, 1, quote, "W-2 Box 1 wages", source_amount),
-        extractor="test-extractor-v1", confidence=Decimal("0.99"), created_at=datetime.now(UTC),
+        extractor="test-extractor-v1", source_key=source_key,
+        confidence=Decimal("0.99"), created_at=datetime.now(UTC),
     )
 
 
@@ -173,3 +177,19 @@ def test_review_and_candidate_listing_enforce_tenant_taxpayer_scope() -> None:
         workspace.review_candidate(event, "tenant-b", "taxpayer-1")
     assert workspace.candidates_for_taxpayer("tenant-b", "taxpayer-1", 2025) == ()
     assert len(workspace.candidates_for_taxpayer("tenant-a", "taxpayer-1", 2025)) == 1
+
+
+def test_distinct_w2_payers_are_separate_components_not_conflicts() -> None:
+    workspace = EvidenceWorkspace()
+    for evidence_id, digest, amount, payer in (
+        ("evidence-1", "a" * 64, "$85,000.00", "employer-ein-1"),
+        ("evidence-2", "b" * 64, "$42,000.00", "employer-ein-2"),
+    ):
+        workspace.register_document(
+            _document(evidence_id, "taxpayer-1", digest),
+            (EvidencePage(evidence_id, 1, f"Wages, tips, other compensation {amount}"),),
+        )
+        _, conflicts = workspace.submit_candidate(
+            _candidate(f"candidate-{evidence_id}", evidence_id, "taxpayer-1", amount, payer)
+        )
+        assert conflicts == ()
