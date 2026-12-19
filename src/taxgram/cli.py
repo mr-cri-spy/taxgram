@@ -1,4 +1,4 @@
-"""Command-line entry point for retrieving the registered 2025 IRS source set."""
+"""Command-line entry point for retrieving and extracting the 2025 IRS source set."""
 from __future__ import annotations
 
 import json
@@ -7,6 +7,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from .extraction import FilesystemExtractionStore, PDFTextExtractor
 from .ingestion import IRSBatchIngestion
 from .persistence import SQLAlchemySourceRepository, create_engine_from_url
 from .source_catalog import candidate_irs_sources_2025
@@ -19,16 +20,29 @@ def main() -> int:
     if not database_url:
         print("DATABASE_URL is required. Run Alembic migrations before ingestion.", file=sys.stderr)
         return 2
-    store_root = Path(os.environ.get("TAXGRAM_SOURCE_STORE", "./data/irs-source-documents"))
+    source_root = Path(os.environ.get("TAXGRAM_SOURCE_STORE", "./data/irs-source-documents"))
+    extraction_root = Path(os.environ.get("TAXGRAM_EXTRACTION_STORE", "./data/irs-extractions"))
     engine = create_engine_from_url(database_url)
     repository = SQLAlchemySourceRepository(engine)
-    fetcher = OfficialSourceFetcher(FilesystemSourceDocumentStore(store_root))
-    results = IRSBatchIngestion(repository, fetcher).retrieve(candidate_irs_sources_2025())
+    fetcher = OfficialSourceFetcher(FilesystemSourceDocumentStore(source_root))
+    ingestion = IRSBatchIngestion(
+        repository,
+        fetcher,
+        PDFTextExtractor(),
+        FilesystemExtractionStore(extraction_root),
+    )
+    results = ingestion.retrieve(candidate_irs_sources_2025())
     print(json.dumps([asdict(result) for result in results], indent=2))
-    failures = sum(result.status != "retrieved" for result in results)
-    print(f"Retrieved {len(results) - failures}/{len(results)} candidate IRS PDFs; none were approved.")
+    retrieval_failures = sum(result.status != "retrieved" for result in results)
+    extraction_failures = sum(result.extraction_status == "failed" for result in results)
+    ocr_required = sum(result.extraction_status in {"needs_ocr", "partial_ocr_required"} for result in results)
+    print(
+        f"Retrieved {len(results) - retrieval_failures}/{len(results)} PDFs; "
+        f"{len(results) - retrieval_failures - extraction_failures}/{len(results)} extraction attempts completed; "
+        f"{ocr_required} require OCR review. No source was approved."
+    )
     engine.dispose()
-    return 1 if failures else 0
+    return 1 if retrieval_failures or extraction_failures else 0
 
 
 if __name__ == "__main__":

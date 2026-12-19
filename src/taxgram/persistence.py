@@ -35,6 +35,21 @@ source_review_events = Table(
 )
 Index("ix_taxgram_source_review_source_time", source_review_events.c.source_id, source_review_events.c.sequence)
 
+source_extraction_runs = Table(
+    "taxgram_source_extraction_runs", metadata,
+    Column("extraction_id", String(64), primary_key=True),
+    Column("source_id", String(200), ForeignKey("taxgram_source_records.source_id", ondelete="RESTRICT"), nullable=False),
+    Column("source_sha256", String(64), nullable=False),
+    Column("extraction_sha256", String(64), nullable=False),
+    Column("storage_key", String(1024), nullable=False),
+    Column("page_count", Integer, nullable=False),
+    Column("text_character_count", Integer, nullable=False),
+    Column("status", String(40), nullable=False),
+    Column("extractor_version", String(100), nullable=False),
+    Column("extracted_at", DateTime(timezone=True), nullable=False),
+)
+Index("ix_taxgram_source_extraction_source_time", source_extraction_runs.c.source_id, source_extraction_runs.c.extracted_at)
+
 
 def create_engine_from_url(database_url: str) -> Engine:
     if not database_url.strip():
@@ -101,6 +116,57 @@ class SQLAlchemySourceRepository:
                         extraction_status=extraction_status,
                     )
                 )
+
+
+    def record_extraction(
+        self, source_id: str, source_sha256: str, extraction_sha256: str, storage_key: str,
+        page_count: int, text_character_count: int, status: str, extractor_version: str,
+        extracted_at: Any,
+    ) -> None:
+        """Persist an immutable page-level extraction artifact and update its current status."""
+        import hashlib
+        import re
+        from datetime import datetime
+
+        for digest in (source_sha256, extraction_sha256):
+            if not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
+                raise ValueError("source and extraction digests must be SHA-256 hex values")
+        if page_count <= 0 or text_character_count < 0:
+            raise ValueError("page_count must be positive and text_character_count non-negative")
+        if status not in {"text_extracted", "partial_ocr_required", "needs_ocr"}:
+            raise ValueError("unsupported extraction status")
+        if not storage_key.strip() or not extractor_version.strip():
+            raise ValueError("storage_key and extractor_version must not be blank")
+        if not isinstance(extracted_at, datetime) or extracted_at.tzinfo is None or extracted_at.utcoffset() is None:
+            raise ValueError("extracted_at must be a timezone-aware datetime")
+        extraction_id = hashlib.sha256(
+            f"{source_id}:{source_sha256.lower()}:{extraction_sha256.lower()}".encode("utf-8")
+        ).hexdigest()
+        with self.engine.begin() as connection:
+            source = connection.execute(
+                select(source_records.c.content_sha256).where(source_records.c.source_id == source_id).with_for_update()
+            ).scalar_one_or_none()
+            if source is None:
+                raise KeyError(f"unknown source: {source_id}")
+            if not source or source.lower() != source_sha256.lower():
+                raise ValueError("extraction source hash does not match the retrieved IRS PDF")
+            existing = connection.execute(
+                select(source_extraction_runs).where(source_extraction_runs.c.extraction_id == extraction_id)
+            ).mappings().one_or_none()
+            values = {
+                "extraction_id": extraction_id, "source_id": source_id,
+                "source_sha256": source_sha256.lower(), "extraction_sha256": extraction_sha256.lower(),
+                "storage_key": storage_key, "page_count": page_count,
+                "text_character_count": text_character_count, "status": status,
+                "extractor_version": extractor_version, "extracted_at": extracted_at,
+            }
+            if existing is None:
+                connection.execute(insert(source_extraction_runs).values(**values))
+            elif any(existing[key] != value for key, value in values.items() if key != "extracted_at"):
+                raise ValueError("extraction artifact metadata conflicts with an existing immutable record")
+            connection.execute(
+                update(source_records).where(source_records.c.source_id == source_id).values(extraction_status=status)
+            )
 
     def record_review(self, event: SourceReviewEvent) -> None:
         with self.engine.begin() as connection:

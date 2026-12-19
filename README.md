@@ -8,9 +8,10 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 
 - Typed source, fact, node and relationship models.
 - Governed source review lifecycle, official-source PDF retrieval and content-addressed storage.
-- SQLAlchemy source metadata repository and Alembic migration, including persisted retrieval hashes.
-- 2025 IRS source candidate registry for Form 1040, instructions and 10 core supporting schedules.
-- Batch IRS PDF ingestion CLI with per-source outcomes; retrieval does not auto-approve authority.
+- SQLAlchemy source metadata, append-only review history and append-only extraction-run history.
+- Twelve 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
+- Batch retrieval plus page-level PDF text extraction with OCR-needed states.
+- SHA-256 content-addressed PDF and extracted-text artifacts.
 - Candidate 2025 Form 1040 catalog with 189 fields across identity, filing status, dependents, return lines, third-party designee, signature and paid-preparer sections.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
 - Candidate knowledge graph with 1 source node, 189 form-field nodes and 21 concept nodes.
@@ -37,14 +38,14 @@ npm install
 npm run dev
 ```
 
-Apply the source-registry migration before running ingestion:
+Apply all migrations before running the batch ingestion/extraction command:
 
 ```bash
 DATABASE_URL=sqlite+pysqlite:///./taxgram.db alembic upgrade head
 DATABASE_URL=sqlite+pysqlite:///./taxgram.db python -m taxgram.cli
 ```
 
-The command stores official IRS PDFs under `TAXGRAM_SOURCE_STORE` (default `./data/irs-source-documents`) and persists retrieval timestamps and SHA-256 hashes. It does not mark documents source-verified or reviewed.
+The command stores original PDFs under TAXGRAM_SOURCE_STORE (default ./data/irs-source-documents) and page-level extracted JSON under TAXGRAM_EXTRACTION_STORE (default ./data/irs-extractions). It persists retrieval and extraction metadata but does not mark documents source-verified or reviewed. Pages without extractable text are flagged for OCR; OCR is not fabricated.
 
 ## Trust boundaries
 
