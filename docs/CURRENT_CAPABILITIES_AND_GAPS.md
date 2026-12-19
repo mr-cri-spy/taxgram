@@ -8,12 +8,12 @@
 - Append-only SQL extraction-run history with OCR-needed states.
 - Twelve discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
 - 189 extracted Form 1040 (2025) fields covering tax period, special filing indicators, taxpayer/spouse identity and address, filing status, digital assets, four dependent columns, return lines, third-party designee, signatures and paid preparer.
-- 71 extracted Schedule 1 (2025) fields covering additional income and adjustments.
-- 60 extracted Schedule 2 (2025) fields covering additional taxes.
+- 73 extracted Schedule 1 (2025) fields covering additional income and adjustments.
+- 62 extracted Schedule 2 (2025) fields covering additional taxes.
 - Explicit arithmetic dependencies printed on Form 1040, Schedule 1 and Schedule 2.
 - Four extracted candidate cross-form mappings: Schedule 1 lines 10/26 to Form 1040 lines 8/10; Schedule 2 lines 3/21 to Form 1040 lines 17/23.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
-- In-memory candidate graph with 3 source nodes, 320 field nodes, 21 concept nodes and provenance-bearing extracted edges.
+- In-memory candidate graph with 3 source nodes, 324 field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
 - APIs for source candidates, Form 1040 fields, Schedule 1 fields, Schedule 2 fields, ontology, graph snapshots and candidate/reviewed traversal.
 - React workspace with source library, Form 1040 Explorer, Schedule 1 Explorer, Schedule 2 Explorer and graph dependency/ontology lineage views.
