@@ -85,7 +85,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [IRS source coverage](docs/IRS_SOURCE_COVERAGE.md)
 - [Persistence and migrations](docs/PERSISTENCE_AND_MIGRATIONS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
-- [Current capabilities and gaps](docs/CURRENT_CAPABILITIES_AND_GAPS.md)
+- [Current capabilities and gaps](docs/CURRENT_CAPABILITIES_AND_GAPS.md)\n- [Approved evidence fact materialization](docs/FACT_MATERIALIZATION.md)
 
 
 ## Taxpayer evidence intelligence
