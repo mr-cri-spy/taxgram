@@ -6,7 +6,7 @@ Primary source: [IRS Schedule 1 (Form 1040), 2025 PDF](https://www.irs.gov/pub/i
 
 ## Coverage
 
-TaxGram models 71 fields across the schedule:
+TaxGram models 73 fields across the schedule:
 
 - Header: 2025 Form 1099-K amounts included in error or personal items sold at a loss.
 - Part I — Additional Income: lines 1–10, including alimony date metadata, business/rental/farm references, unemployment repayment indicators, other income sublines 8a–8v and 8z description/amount.
@@ -25,7 +25,7 @@ The graph contains extracted candidate mappings from Schedule 1 line 10 to Form 
 
 ## Review state
 
-All 71 fields and their relationships are extracted/unreviewed. The source PDF has not yet been retrieved into TaxGram's content-addressed store, hashed and approved through the source-review lifecycle. External forms such as Schedule C, Schedule E, Schedule F, Form 2555, Form 2106, Form 8889, Form 3903 and Schedule SE remain references rather than modeled dependencies.
+All 73 fields and their relationships are extracted/unreviewed. The source PDF has not yet been retrieved into TaxGram's content-addressed store, hashed and approved through the source-review lifecycle. External forms such as Schedule C, Schedule E, Schedule F, Form 2555, Form 2106, Form 8889, Form 3903 and Schedule SE remain references rather than modeled dependencies.
 
 ## Implementation
 
