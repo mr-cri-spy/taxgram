@@ -32,6 +32,7 @@
 - [x] Candidate Schedule E source node and 147 field nodes.
 - [x] Candidate Schedule B source node and 12 field nodes.
 - [x] Candidate Schedule 8812 source node and 33 field nodes.
+- [x] Candidate Schedule SE source node and 25 field nodes.
 - [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Candidate mappings from Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10.
@@ -44,6 +45,7 @@
 - [x] Candidate mapping from Schedule E line 41 to Schedule 1 line 5.
 - [x] Candidate mappings from Schedule B lines 4 and 6 to Form 1040 lines 2b and 3b.
 - [x] Candidate mappings from Schedule 8812 lines 14 and 27 to Form 1040 lines 19 and 28, with upstream source edges.
+- [x] Candidate mappings from Schedule SE lines 12 and 13 to Schedule 2 line 4 and Schedule 1 line 15.
 - [x] Reviewed-edge gate for default graph traversal.
 - [ ] Expand ontology with reviewed statutory definitions, rules, eligibility conditions and exceptions.
 - [ ] Persist graph assertions and add governed approval workflow.
@@ -62,6 +64,7 @@
 - [x] Extract 147 Schedule E (2025) fields across both pages.
 - [x] Extract 12 Schedule B (2025) fields.
 - [x] Extract 33 Schedule 8812 (2025) fields across both pages.
+- [x] Extract 25 Schedule SE (2025) fields across both pages.
 - [x] Capture printed arithmetic and cross-form output references.
 - [ ] Retrieve, extract and model remaining supporting schedules and their fields.
 - [ ] Review and approve form/schedule field inventories and dependencies.
@@ -74,7 +77,7 @@
 
 ## M5 — Product and governance
 - [x] React/TypeScript workspace and API-backed source/form/graph pages.
-- [x] Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E and Schedule 8812 field explorer pages.
+- [x] Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule SE and Schedule 8812 field explorer pages.
 - [ ] Evidence review, ontology studio and calculation workbench.
 - [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
 
