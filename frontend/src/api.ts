@@ -56,5 +56,6 @@ export const api = {
   schedule1Fields: () => read<FormFieldsResponse>("/v1/forms/schedule-1/2025/fields"),
   schedule1aFields: () => read<FormFieldsResponse>("/v1/forms/schedule-1a/2025/fields"),
   schedule2Fields: () => read<FormFieldsResponse>("/v1/forms/schedule-2/2025/fields"),
-  schedule3Fields: () => read<FormFieldsResponse>("/v1/forms/schedule-3/2025/fields")
+  schedule3Fields: () => read<FormFieldsResponse>("/v1/forms/schedule-3/2025/fields"),
+  scheduleAFields: () => read<FormFieldsResponse>("/v1/forms/schedule-a/2025/fields")
 };
