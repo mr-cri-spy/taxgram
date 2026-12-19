@@ -22,6 +22,7 @@ def candidate_irs_sources_2025() -> tuple[SourceRecord, ...]:
         ("irs:schedule-c:2025:v1", "Schedule C (Form 1040), Profit or Loss From Business (2025)", "f1040sc--2025.pdf", "schedule"),
         ("irs:schedule-d:2025:v1", "Schedule D (Form 1040), Capital Gains and Losses (2025)", "f1040sd--2025.pdf", "schedule"),
         ("irs:schedule-e:2025:v1", "Schedule E (Form 1040), Supplemental Income and Loss (2025)", "f1040se--2025.pdf", "schedule"),
+        ("irs:schedule-se:2025:v1", "Schedule SE (Form 1040), Self-Employment Tax (2025)", "f1040sse--2025.pdf", "schedule"),
         ("irs:schedule-8812:2025:v1", "Schedule 8812 (Form 1040), Credits for Qualifying Children and Other Dependents (2025)", "f1040s8--2025.pdf", "schedule"),
     )
     return tuple(

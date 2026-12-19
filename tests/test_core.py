@@ -92,7 +92,7 @@ def test_2025_source_catalog_is_candidate_not_verified() -> None:
 
     sources = candidate_irs_sources_2025()
     assert {source.category for source in sources} == {"form", "instructions", "schedule"}
-    assert len(sources) == 12
+    assert len(sources) == 13
     assert all(source.uri.startswith("https://www.irs.gov/pub/irs-prior/") for source in sources)
     assert all(source.tax_years == (2025,) for source in sources)
     assert all(source.content_sha256 is None for source in sources)
