@@ -319,18 +319,6 @@ def test_schedule_f_profit_flows_to_schedule1_and_schedule_se() -> None:
     assert ("schedulef:2025:line:34", "schedule-se:2025:line:1a") in pairs
 
 
-def test_graph_execution_plan_reports_unreviewed_candidate_blockers() -> None:
-    response = TestClient(app).get("/v1/execution/plan/form1040:2025:line:9?tax_year=2025")
-    assert response.status_code == 200
-    data = response.json()
-    assert data["status"] == "blocked"
-    assert data["execution_performed"] is False
-    codes = {blocker["code"] for blocker in data["blockers"]}
-    assert "unreviewed_field_catalog" in codes
-    assert "unreviewed_source_definition" in codes
-    assert "unreviewed_calculation_edge" in codes
-
-
 def test_graph_execution_plan_returns_blockers_for_known_candidate() -> None:
     response = TestClient(app).get("/v1/execution/plan/form1040:2025:line:9?tax_year=2025")
     assert response.status_code == 200
