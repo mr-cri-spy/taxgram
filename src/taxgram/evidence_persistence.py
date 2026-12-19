@@ -240,7 +240,7 @@ class SQLAlchemyEvidenceRepository:
                 fact_candidates.c.concept_id == candidate.concept_id,
                 fact_candidates.c.unit == candidate.unit,
             )
-        ).all()
+        ).mappings().all()
         active: list[FactCandidate] = []
         for row in rows:
             item = _candidate_from_row(row)
