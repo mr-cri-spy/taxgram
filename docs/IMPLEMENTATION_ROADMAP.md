@@ -12,10 +12,11 @@
 - [x] Add ten core 2025 supporting schedules to the source registry.
 - [x] Bounded official HTTPS PDF retrieval and content-addressed local artifact store.
 - [x] SQLAlchemy source repository and first Alembic migration.
-- [ ] Batch retrieve all 12 candidate documents and persist their artifact metadata.
+- [x] Batch ingestion CLI and retrieval hash/timestamp persistence.
+- [ ] Execute retrieval against all 12 candidates and reconcile failures.
 - [ ] Independently review source version, completeness and tax-year applicability.
 - [ ] Managed PostgreSQL, encrypted object storage and extraction workers.
-- [ ] Source coverage and freshness reports.
+- [ ] Extract document text with page-level locators and source coverage reports.
 
 ## M2 — Ontology and graph (in progress)
 - [x] Candidate Form 1040 source node and 87 line/option field nodes.
