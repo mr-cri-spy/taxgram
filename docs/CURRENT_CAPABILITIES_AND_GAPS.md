@@ -6,7 +6,7 @@
 - Append-only in-memory and SQLAlchemy source registry/review history.
 - Official-host bounded PDF retrieval, content-addressed PDF storage and page-level extraction sidecars.
 - Append-only SQL extraction-run history with OCR-needed states.
-- Fourteen discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
+- Fourteen discovered 2025 IRS source candidates: Form 1040, instructions and twelve core supporting schedules.
 - 189 extracted Form 1040 (2025) fields covering tax period, special filing indicators, taxpayer/spouse identity and address, filing status, digital assets, four dependent columns, return lines, third-party designee, signatures and paid preparer.
 - 71 extracted Schedule 1 (2025) fields covering additional income and adjustments.
 - 52 extracted Schedule 1-A (2025) fields covering MAGI, qualified tips, overtime, passenger vehicle loan interest and enhanced senior deductions.
