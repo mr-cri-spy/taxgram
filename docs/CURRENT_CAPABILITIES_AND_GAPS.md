@@ -27,7 +27,9 @@
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
 - APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 fields, ontology, graph snapshots and candidate/reviewed traversal.
 - React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 Explorers and graph dependency/ontology lineage views.
-- Deterministic Decimal calculation foundation with missing/unverified-input blocking tests.\n- Fail-closed graph execution planner: topological dependency ordering, reviewed-edge gating, field-catalog, IRS source-catalog and source-definition approval gates, verified-fact checks, tax-year checks and cycle detection.\n- Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
+- Deterministic Decimal calculation foundation with missing/unverified-input blocking tests.
+- Fail-closed graph execution planner: topological dependency ordering, reviewed-edge gating, field-catalog, IRS source-catalog and source-definition approval gates, verified-fact checks, tax-year checks and cycle detection.
+- Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
 
 ## Not implemented yet
 
@@ -37,7 +39,8 @@
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
 - Evidence upload, extraction, taxpayer workspace or human-review UI.
-- Persisted taxpayer fact submission/reconciliation API and evidence-to-fact approval workflow required to supply verified facts to the execution planner.\n- Reviewed tax calculation specifications and graph-driven execution of schedule calculations and Form 1040.
+- Persisted taxpayer fact submission/reconciliation API and evidence-to-fact approval workflow required to supply verified facts to the execution planner.
+- Reviewed tax calculation specifications and graph-driven execution of schedule calculations and Form 1040.
 - Production authentication, RBAC, tenant isolation, security review and deployment.
 
 ## Trust statement
