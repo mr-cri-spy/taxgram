@@ -40,6 +40,7 @@
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
 - PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
+- Taxpayer evidence ingestion service that coordinates private PDF storage with durable evidence/page registration.
 - SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.
 - Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.
 - In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
