@@ -11,7 +11,7 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - SQLAlchemy source metadata repository and Alembic migration, including persisted retrieval hashes.
 - 2025 IRS source candidate registry for Form 1040, instructions and 10 core supporting schedules.
 - Batch IRS PDF ingestion CLI with per-source outcomes; retrieval does not auto-approve authority.
-- Candidate 2025 Form 1040 field catalog with 188 extracted fields covering identity, dependents, return lines and signature/preparer sections.
+- Candidate 2025 Form 1040 catalog with 188 fields across identity, filing status, dependents, return lines, third-party designee, signature and paid-preparer sections.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
 - Candidate knowledge graph with 1 source node, 188 form-field nodes and 21 concept nodes.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
