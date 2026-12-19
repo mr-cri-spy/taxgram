@@ -44,3 +44,16 @@ def test_calculation_uses_decimal_arithmetic() -> None:
     result = DeterministicCalculationEngine().execute(spec, facts)
     assert result.status is CalculationStatus.COMPLETE
     assert result.value == Decimal("300.30")
+
+
+def test_calculation_blocks_unverified_or_inferred_facts() -> None:
+    spec = CalculationSpec("calc:wages", 2025, "sum", ("w2:wages",), "concept:wages")
+    facts = {"w2:wages": FactValue("f1", "w2:wages", Decimal("50000"), 2025, FactStatus.UNVERIFIED)}
+    result = DeterministicCalculationEngine().execute(spec, facts)
+    assert result.status is CalculationStatus.BLOCKED_UNVERIFIED_INPUT
+    assert result.value is None
+
+
+def test_conflicting_fact_cannot_carry_single_numeric_value() -> None:
+    fact = FactValue("f1", "w2:wages", None, 2025, FactStatus.CONFLICTING)
+    assert fact.value is None
