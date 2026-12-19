@@ -21,7 +21,7 @@
 - 25 extracted Schedule SE (2025) fields covering net earnings, Social Security/Medicare tax and the half-SE-tax deduction.
 - 84 extracted Schedule F (2025) fields covering farm income, expenses, inventory/accrual method and net farm profit/loss.
 - Explicit arithmetic dependencies printed on Form 1040 and Schedule 1.
-- Three extracted candidate output mappings: Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10; Schedule 1-A line 38 to Form 1040 line 13b. Form 1040 line 11b also feeds Schedule 1-A line 1.
+- Provenance-bearing candidate cross-form mappings connect Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 to their printed destination fields and source inputs.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
 - In-memory candidate graph with 13 source nodes, 857 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
