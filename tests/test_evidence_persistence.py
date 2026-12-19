@@ -28,13 +28,13 @@ def _document(evidence_id: str, digest: str, taxpayer: str = "taxpayer-1") -> Ev
 
 
 def _candidate(candidate_id: str, evidence_id: str, amount: str,
-               taxpayer: str = "taxpayer-1") -> FactCandidate:
+               taxpayer: str = "taxpayer-1", source_key: str = "default") -> FactCandidate:
     quote = f"Wages, tips, other compensation {amount}"
     return FactCandidate(
         candidate_id=candidate_id, tenant_id="tenant-a", taxpayer_id=taxpayer,
         tax_year=2025, concept_id="income.wages", value=Decimal(amount.replace("$", "").replace(",", "")),
         unit="USD", locator=EvidenceLocator(evidence_id, 1, quote, "W-2 Box 1 wages", amount),
-        extractor="test-extractor-v1", created_at=datetime.now(UTC),
+        extractor="test-extractor-v1", source_key=source_key, created_at=datetime.now(UTC),
     )
 
 
@@ -111,3 +111,16 @@ def test_evidence_registration_is_idempotent_but_page_text_is_immutable(reposito
     repository.register_document(document, (page,))
     with pytest.raises(ValueError, match="immutable stored text"):
         repository.register_document(document, (EvidencePage("evidence-1", 1, "changed text"),))
+
+
+def test_repository_keeps_multiple_employer_wages_as_distinct_components(repository) -> None:
+    _register(repository, "evidence-1", "a" * 64, "$85,000.00")
+    _register(repository, "evidence-2", "b" * 64, "$42,000.00")
+    _, first_conflicts = repository.add_candidate(
+        _candidate("candidate-1", "evidence-1", "$85,000.00", source_key="employer-ein-1")
+    )
+    _, second_conflicts = repository.add_candidate(
+        _candidate("candidate-2", "evidence-2", "$42,000.00", source_key="employer-ein-2")
+    )
+    assert first_conflicts == ()
+    assert second_conflicts == ()
