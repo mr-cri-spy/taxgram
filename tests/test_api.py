@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 211
+    assert len(data["nodes"]) == 283
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -67,3 +67,24 @@ def test_2025_tax_ontology_exposes_source_scoped_extracted_concepts() -> None:
     assert data["status"] == "extracted_not_reviewed"
     assert len(data["concepts"]) == 21
     assert all(concept["source_ids"] for concept in data["concepts"])
+
+
+def test_2025_schedule1_field_catalog_is_extracted_and_valid() -> None:
+    response = TestClient(app).get("/v1/forms/schedule-1/2025/fields")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["catalog_status"] == "extracted_not_reviewed"
+    assert len(data["fields"]) == 71
+    line_10 = next(field for field in data["fields"] if field["line_code"] == "10")
+    assert set(line_10["dependencies"]) == {"1", "2a", "3", "4", "5", "6", "7", "9"}
+
+
+def test_schedule1_output_lines_are_connected_to_form1040_fields() -> None:
+    response = TestClient(app).get("/v1/graph")
+    assert response.status_code == 200
+    edges = response.json()["edges"]
+    mappings = [edge for edge in edges if edge["relationship"] == "POPULATES_FIELD"]
+    assert {(edge["source"], edge["target"]) for edge in mappings} == {
+        ("schedule1:2025:line:10", "form1040:2025:line:8"),
+        ("schedule1:2025:line:26", "form1040:2025:line:10"),
+    }
