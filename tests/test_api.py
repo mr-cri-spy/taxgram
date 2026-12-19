@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 733
+    assert len(data["nodes"]) == 746
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -97,6 +97,8 @@ def test_schedule1_output_lines_are_connected_to_form1040_fields() -> None:
         ("scheduled:2025:line:16", "form1040:2025:line:7a"),
         ("scheduled:2025:line:21", "form1040:2025:line:7a"),
         ("schedulee:2025:line:41", "schedule1:2025:line:5"),
+        ("scheduleb:2025:line:4", "form1040:2025:line:2b"),
+        ("scheduleb:2025:line:6", "form1040:2025:line:3b"),
     }
 
 
@@ -233,3 +235,22 @@ def test_schedule_e_total_is_connected_to_schedule1_line_5() -> None:
     assert ("schedulee:2025:line:41", "schedule1:2025:line:5") in {
         (edge["source"], edge["target"]) for edge in mappings
     }
+
+
+def test_2025_schedule_b_field_catalog_is_extracted_and_valid() -> None:
+    response = TestClient(app).get("/v1/forms/schedule-b/2025/fields")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["catalog_status"] == "extracted_not_reviewed"
+    assert len(data["fields"]) == 12
+    line_4 = next(field for field in data["fields"] if field["line_code"] == "4")
+    assert set(line_4["dependencies"]) == {"2", "3"}
+
+
+def test_schedule_b_interest_and_dividend_totals_feed_form1040() -> None:
+    response = TestClient(app).get("/v1/graph")
+    assert response.status_code == 200
+    mappings = [edge for edge in response.json()["edges"] if edge["relationship"] == "POPULATES_FIELD"]
+    pairs = {(edge["source"], edge["target"]) for edge in mappings}
+    assert ("scheduleb:2025:line:4", "form1040:2025:line:2b") in pairs
+    assert ("scheduleb:2025:line:6", "form1040:2025:line:3b") in pairs
