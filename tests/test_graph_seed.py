@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 806
+    assert len(graph.nodes) == 891
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
@@ -34,7 +34,7 @@ def test_schedule1_candidate_fields_and_cross_form_edges_are_provenance_backed()
     schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule1:2025:")]
     assert len(schedule_fields) == 71
     mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
-    assert len(mappings) == 18
+    assert len(mappings) == 20
     assert all(edge.source_ids for edge in mappings)
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
 
@@ -173,4 +173,20 @@ def test_schedule_se_fields_and_schedule_outputs_are_provenance_backed() -> None
         ("schedulec:2025:line:31", "schedule-se:2025:line:2"),
         ("schedulec:2025:line:7", "schedule-se:2025:line:17"),
     }.issubset({(edge.source, edge.target) for edge in inputs})
+    assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings + inputs)
+
+
+def test_schedule_f_fields_and_downstream_edges_are_provenance_backed() -> None:
+    graph = build_form1040_candidate_graph()
+    schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedulef:2025:")]
+    assert len(schedule_fields) == 84
+    mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
+    assert {
+        ("schedulef:2025:line:34", "schedule1:2025:line:6"),
+        ("schedulef:2025:line:34", "schedule-se:2025:line:1a"),
+    }.issubset({(edge.source, edge.target) for edge in mappings})
+    inputs = [edge for edge in graph.edges if edge.relationship == "INPUTS_FROM"]
+    assert ("schedulef:2025:line:9", "schedule-se:2025:line:15") in {
+        (edge.source, edge.target) for edge in inputs
+    }
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings + inputs)

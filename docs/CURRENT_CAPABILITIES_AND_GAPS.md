@@ -6,7 +6,7 @@
 - Append-only in-memory and SQLAlchemy source registry/review history.
 - Official-host bounded PDF retrieval, content-addressed PDF storage and page-level extraction sidecars.
 - Append-only SQL extraction-run history with OCR-needed states.
-- Thirteen discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
+- Fourteen discovered 2025 IRS source candidates: Form 1040, instructions and twelve core supporting schedules.
 - 189 extracted Form 1040 (2025) fields covering tax period, special filing indicators, taxpayer/spouse identity and address, filing status, digital assets, four dependent columns, return lines, third-party designee, signatures and paid preparer.
 - 71 extracted Schedule 1 (2025) fields covering additional income and adjustments.
 - 52 extracted Schedule 1-A (2025) fields covering MAGI, qualified tips, overtime, passenger vehicle loan interest and enhanced senior deductions.
@@ -19,18 +19,19 @@
 - 12 extracted Schedule B (2025) fields covering interest, ordinary dividends, foreign accounts and foreign trusts.
 - 33 extracted Schedule 8812 (2025) fields covering child tax credit, other dependent credit and additional child tax credit.
 - 25 extracted Schedule SE (2025) fields covering net earnings, Social Security/Medicare tax and the half-SE-tax deduction.
+- 84 extracted Schedule F (2025) fields covering farm income, expenses, inventory/accrual method and net farm profit/loss.
 - Explicit arithmetic dependencies printed on Form 1040 and Schedule 1.
-- Three extracted candidate output mappings: Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10; Schedule 1-A line 38 to Form 1040 line 13b. Form 1040 line 11b also feeds Schedule 1-A line 1.
+- Provenance-bearing candidate cross-form mappings connect Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 to their printed destination fields and source inputs.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
-- In-memory candidate graph with 12 source nodes, 773 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
+- In-memory candidate graph with 13 source nodes, 857 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
-- APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule SE and Schedule 8812 fields, ontology, graph snapshots and candidate/reviewed traversal.
-- React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule SE and Schedule 8812 Explorers and graph dependency/ontology lineage views.
+- APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 fields, ontology, graph snapshots and candidate/reviewed traversal.
+- React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 Explorers and graph dependency/ontology lineage views.
 - Deterministic Decimal calculation foundation with missing/unverified-input blocking tests.
 
 ## Not implemented yet
 
-- Execution of the batch retrieval/extraction command against all thirteen IRS sources and human approval of the resulting artifacts.
+- Execution of the batch retrieval/extraction command against all fourteen IRS sources and human approval of the resulting artifacts.
 - OCR for scanned pages and semantic extraction of remaining schedules, instructions, tax rules and source locators.
 - Human review and approval of the extracted form catalogs, ontology and graph assertions.
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.

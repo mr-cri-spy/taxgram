@@ -59,3 +59,6 @@
 
 .graph-stage{height:min(1900px,98vh);min-height:1740px}
 @media(max-width:760px){.graph-stage{height:1500px;min-height:1500px;overflow-x:auto;overflow-y:hidden}.taxgram-graph-svg{min-width:1200px}}
+
+.graph-stage{height:min(2200px,98vh);min-height:1980px}
+@media(max-width:760px){.graph-stage{height:1720px;min-height:1720px;overflow-x:auto;overflow-y:hidden}.taxgram-graph-svg{min-width:1200px}}
