@@ -9,7 +9,7 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Typed source, fact, node and relationship models.
 - Governed source review lifecycle, official-source PDF retrieval and content-addressed storage.
 - SQLAlchemy source metadata, append-only review history and append-only extraction-run history.
-- Fourteen 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
+- Fourteen 2025 IRS source candidates: Form 1040, instructions and twelve core supporting schedules.
 - Batch retrieval plus page-level PDF text extraction with OCR-needed states.
 - Candidate Form 1040 catalog with 189 fields across identity, filing status, dependents, return lines, third-party designee, signature and paid-preparer sections.
 - Candidate Schedule 1 catalog with 71 additional-income and adjustment fields.
