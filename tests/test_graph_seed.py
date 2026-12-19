@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 210
+    assert len(graph.nodes) == 211
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
