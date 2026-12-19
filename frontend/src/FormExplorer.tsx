@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, LockKeyhole, Search, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Search, ShieldCheck } from "lucide-react";
 import type { FormField } from "./api";
 
 export function FormExplorer({ fields, query, setQuery }: {
