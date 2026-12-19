@@ -4,7 +4,7 @@
 
 Primary source: [IRS Form 1040 (2025), PDF](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf), a two-page official form. Supplemental line instructions: [IRS Instructions for Form 1040 (2025)](https://www.irs.gov/instructions/i1040gi).
 
-TaxGram currently models **188 extracted fields** across both pages:
+TaxGram currently models **189 extracted fields** across both pages:
 
 - Tax period and special filing markers.
 - Taxpayer and spouse names, SSNs and address.
