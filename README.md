@@ -9,7 +9,7 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Typed source, fact, node and relationship models.
 - Governed source review lifecycle, official-source PDF retrieval and content-addressed storage.
 - SQLAlchemy source metadata, append-only review history and append-only extraction-run history.
-- Thirteen 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
+- Fourteen 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
 - Batch retrieval plus page-level PDF text extraction with OCR-needed states.
 - Candidate Form 1040 catalog with 189 fields across identity, filing status, dependents, return lines, third-party designee, signature and paid-preparer sections.
 - Candidate Schedule 1 catalog with 71 additional-income and adjustment fields.
@@ -23,12 +23,13 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate Schedule B catalog with 12 fields for interest, ordinary dividends and foreign account/trust disclosures.
 - Candidate Schedule 8812 catalog with 33 fields for child tax credit, other dependent credit and additional child tax credit.
 - Candidate Schedule SE catalog with 25 fields for self-employment tax and the half-SE-tax deduction.
+- Candidate Schedule F catalog with 84 fields for cash/accrual farm income, expenses and net farm profit/loss.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 12 IRS source nodes, 773 form-field nodes and 21 concept nodes.
+- Candidate knowledge graph with 13 IRS source nodes, 857 form-field nodes and 21 concept nodes.
 - Explicit cross-form lineage connects Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C to their printed Form 1040/Schedule destinations.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
-- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule SE and Schedule 8812 fields, ontology and graph snapshots/traversal.
-- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule SE and Schedule 8812 explorers, graph dependency explorer and calculation guardrails.
+- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 fields, ontology and graph snapshots/traversal.
+- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 explorers, graph dependency explorer and calculation guardrails.
 
 ## Quick start
 
@@ -76,6 +77,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Schedule B (2025) field catalog](docs/SCHEDULEB_2025_FIELD_CATALOG.md)
 - [Schedule 8812 (2025) field catalog](docs/SCHEDULE8812_2025_FIELD_CATALOG.md)
 - [Schedule SE (2025) field catalog](docs/SCHEDULESE_2025_FIELD_CATALOG.md)
+- [Schedule F (2025) field catalog](docs/SCHEDULEF_2025_FIELD_CATALOG.md)
 - [Ontology starter](docs/ONTOLOGY_STARTER.md)
 - [Graph governance](docs/GRAPH_GOVERNANCE.md)
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
