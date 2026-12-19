@@ -37,6 +37,6 @@ export function FormExplorer({ fields, query, setQuery, formTitle = "Form 1040",
       </table>
       {fields.length === 0 && <div className="table-empty">No fields match this search.</div>}
     </div>
-    <div className="footnote"><LockKeyhole size={14}/> Only arithmetic printed on Form 1040 is represented as an internal dependency. Cross-form references remain external until their official forms and instructions are modeled.</div>
+    <div className="footnote"><LockKeyhole size={14}/> Only arithmetic explicitly printed on this form is represented as an internal dependency. Cross-form mappings are included only where the source explicitly supports them; no tax rule is inferred.</div>
   </>;
 }
