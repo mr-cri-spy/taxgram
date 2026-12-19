@@ -29,9 +29,8 @@
 - [ ] Duplicate/entity resolution and graph validation expansion.
 
 ## M3 — Form and schedule intelligence
-- [x] Extract 181 Form 1040 (2025) fields.
+- [x] Extract 188 Form 1040 (2025) fields across both pages.
 - [x] Capture printed arithmetic and external schedule references.
-- [ ] Complete identity, address, filing status, dependent, designee and signature field models.
 - [ ] Retrieve, extract and model supporting schedules and their fields.
 - [ ] Review and approve form/schedule field inventories and dependencies.
 
