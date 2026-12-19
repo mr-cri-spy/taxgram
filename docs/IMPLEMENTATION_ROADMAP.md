@@ -1,0 +1,43 @@
+# TaxGram Implementation Roadmap
+
+## M0 — Repository foundation (started)
+- [x] Independent TaxGram package and API namespace.
+- [x] Typed source, fact, graph node and edge models.
+- [x] Tax-year-filtered upstream traversal.
+- [x] Provenance validation for rule/form/calculation nodes and graph edges.
+- [x] Decimal deterministic sum/subtract execution with explicit blocked states.
+- [x] Initial tests and architecture audit.
+- [ ] CI green run in a fully provisioned environment.
+
+## M1 — IRS source intelligence
+- Source registry persistence and immutable document storage.
+- IRS Form 1040 2025 and instructions ingestion with content hashes.
+- Extraction status, document version and human verification.
+- Coverage and stale-source reports.
+
+## M2 — Ontology and graph
+- Tax ontology import and versioned concepts.
+- Relationship provenance and temporal assertions.
+- Duplicate/entity resolution and graph validation.
+- Query and traversal API with lineage explanations.
+
+## M3 — Form intelligence
+- Form 1040 2025 field inventory from official PDF/instructions.
+- Schedule relationships and field dependencies.
+- Evidence requirements and field validation.
+
+## M4 — Execution
+- Evidence-to-fact mapping and conflict review.
+- Approved rule registry and tax-year selection.
+- Calculation catalogue migration and regression tests.
+- Graph-driven dependency execution, blocked reasons and output lineage.
+
+## M5 — Product and governance
+- React/TypeScript TaxGram workspace.
+- Source library, ontology studio, graph explorer, evidence review and calculation workbench.
+- Authentication, RBAC, tenant isolation, audit and secure storage.
+
+## M6 — Demonstration and deployment
+- Synthetic scenarios and end-to-end acceptance.
+- Security/privacy tests, CI and deployment runbook.
+- Tax-professional review before any filing-oriented claims.
