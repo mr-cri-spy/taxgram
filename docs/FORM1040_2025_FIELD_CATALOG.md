@@ -16,7 +16,7 @@ TaxGram currently models **188 extracted fields** across both pages:
 - Taxpayer/spouse signatures, dates, occupations, IP PINs, phone and email.
 - Paid-preparer and firm fields.
 
-Each field retains its tax year, page, stable form locator, label, data type and source identifier. The four dependent columns are the four columns printed on the form; this does not create additional dependent columns beyond the official layout.
+Each field retains its tax year, page, stable form locator, label, data type and source identifier. The page-1 identity, filing-status and dependent blocks are modeled separately from the page-1 income lines and page-2 tax, payment, signature and preparer blocks. The four dependent columns are the four columns printed on the form; this does not create additional dependent columns beyond the official layout.
 
 ## On-form dependencies extracted
 
