@@ -86,3 +86,10 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Persistence and migrations](docs/PERSISTENCE_AND_MIGRATIONS.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Current capabilities and gaps](docs/CURRENT_CAPABILITIES_AND_GAPS.md)
+
+
+## Taxpayer evidence intelligence
+
+TaxGram also has a backend foundation for taxpayer-provided evidence: a tenant/taxpayer-partitioned PDF vault, page-level text provenance, durable fact-candidate storage, conflicting-value detection, and append-only human review decisions. This layer is intentionally separate from public IRS source ingestion. It does not yet expose an authenticated upload workflow or automatic W-2/1099/K-1 extraction, and it does not promote unreviewed candidates into verified tax facts.
+
+See [Evidence Intelligence](docs/EVIDENCE_INTELLIGENCE.md) for the data flow, review model, and production security gaps.
