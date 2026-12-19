@@ -26,7 +26,7 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate Schedule F catalog with 84 fields for cash/accrual farm income, expenses and net farm profit/loss.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
 - Candidate knowledge graph with 13 IRS source nodes, 857 form-field nodes and 21 concept nodes.
-- Explicit cross-form lineage connects Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C to their printed Form 1040/Schedule destinations.
+- Explicit cross-form lineage connects Form 1040, Schedules 1, 1-A, 2, 3, A, B, C, D, E, F, SE and 8812 using printed tax-year-specific destinations.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
 - FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 fields, ontology and graph snapshots/traversal.
 - React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 explorers, graph dependency explorer and calculation guardrails.
