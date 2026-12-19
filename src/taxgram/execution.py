@@ -104,6 +104,13 @@ class GraphExecutionPlanner:
                         "The source-to-field definition has not been reviewed.",
                         source_edge.edge_id,
                     ))
+                source_node = nodes[source_edge.source]
+                if source_node.attributes.get("catalog_status") != "reviewed":
+                    blockers.append(ExecutionBlocker(
+                        "unreviewed_source_catalog", source_node.node_id,
+                        "The IRS source catalog has not been approved for execution.",
+                        source_edge.edge_id,
+                    ))
 
             candidates = incoming.get(node_id, [])
             reviewed = [
