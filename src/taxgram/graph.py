@@ -5,7 +5,7 @@ from collections import deque
 from dataclasses import dataclass
 from datetime import date
 
-from .models import TaxEdge, TaxNode
+from .models import TaxEdge, TaxNode, VerificationStatus
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,12 +43,19 @@ class TaxKnowledgeGraph:
             raise ValueError("both edge endpoints must exist before adding an edge")
         self._edges[edge.edge_id] = edge
 
-    def upstream(self, target: str, tax_year: int | None = None, as_of: date | None = None) -> TraversalResult:
+    def upstream(
+        self,
+        target: str,
+        tax_year: int | None = None,
+        as_of: date | None = None,
+        include_unreviewed: bool = False,
+    ) -> TraversalResult:
         if target not in self._nodes:
             raise KeyError(target)
         active = [
             edge for edge in self._edges.values()
-            if (edge.tax_year is None or tax_year is None or edge.tax_year == tax_year)
+            if (include_unreviewed or edge.verification_status is VerificationStatus.REVIEWED)
+            and (edge.tax_year is None or tax_year is None or edge.tax_year == tax_year)
             and (as_of is None or edge.valid_from is None or edge.valid_from <= as_of)
             and (as_of is None or edge.valid_to is None or as_of <= edge.valid_to)
         ]
@@ -67,7 +74,8 @@ class TaxKnowledgeGraph:
                 if edge.source not in visited:
                     visited.add(edge.source)
                     queue.append(edge.source)
-        return TraversalResult(target, tuple(self._nodes[n] for n in ordered_nodes), tuple(ordered_edges), ())
+        node_values = tuple(self._nodes[node_id] for node_id in ordered_nodes)
+        return TraversalResult(target, node_values, tuple(ordered_edges), ())
 
     def validate(self) -> list[str]:
         errors: list[str] = []

@@ -21,8 +21,8 @@ def test_graph_traversal_is_tax_year_filtered_and_provenance_aware() -> None:
     graph.add_node(TaxNode("concept:wages", "TaxConcept", "Wages", 2025, ("irs:1040-2025",)))
     graph.add_node(TaxNode("field:1040:1a", "FormField", "Line 1a", 2025, ("irs:1040-2025",)))
     graph.add_node(TaxNode("field:1040:1z", "FormField", "Line 1z", 2024, ("irs:1040-2024",)))
-    graph.add_edge(TaxEdge("e1", "concept:wages", "field:1040:1a", "POPULATES_FIELD", 2025, ("irs:1040-2025",)))
-    graph.add_edge(TaxEdge("e2", "concept:wages", "field:1040:1z", "POPULATES_FIELD", 2024, ("irs:1040-2024",)))
+    graph.add_edge(TaxEdge("e1", "concept:wages", "field:1040:1a", "POPULATES_FIELD", 2025, ("irs:1040-2025",), verification_status=VerificationStatus.REVIEWED))
+    graph.add_edge(TaxEdge("e2", "concept:wages", "field:1040:1z", "POPULATES_FIELD", 2024, ("irs:1040-2024",), verification_status=VerificationStatus.REVIEWED))
     result = graph.upstream("field:1040:1a", tax_year=2025, as_of=date(2025, 12, 31))
     assert {node.node_id for node in result.nodes} == {"concept:wages", "field:1040:1a"}
     assert not graph.validate()

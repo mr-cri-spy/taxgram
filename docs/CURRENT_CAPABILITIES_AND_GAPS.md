@@ -4,30 +4,28 @@
 
 - Domain models for source records, graph nodes/edges and taxpayer facts.
 - Append-only in-memory and SQLAlchemy source registry/review history.
-- Source lifecycle transition validation, including retrieval hash and reviewer rationale gates.
-- Candidate 2025 Form 1040 and instructions metadata from the uploaded source register; candidates remain unverified.
-- Bounded HTTPS PDF fetcher with official-host redirect validation, content-type checks and byte limits.
-- Content-addressed local PDF storage with SHA-256 integrity checks and atomic writes.
-- Initial Alembic migration and SQLite-tested SQLAlchemy source repository.
-- FastAPI health, graph snapshot, graph traversal, source-candidate and Form 1040 field-catalog APIs.
-- Extracted 71 line-level Form 1040 (2025) fields with source/page/line provenance and explicitly printed on-form arithmetic dependencies.
-- Form 1040 Explorer UI with field search and external-reference visibility.
-- Responsive workspace with API-backed overview/source library, loading/error states and honest empty states for unimplemented graph/calculation features.
-- Unit and API tests.
+- Official-host bounded PDF retrieval and content-addressed local storage.
+- Initial Alembic source registry migration.
+- Candidate 2025 Form 1040 source metadata and 71 extracted line-level fields.
+- Form 1040 on-form arithmetic dependencies with external schedule references kept unresolved.
+- In-memory candidate graph with 1 source node, 71 field nodes and provenance-bearing extracted edges.
+- Graph validation and tax-year-aware traversal; unreviewed edges are excluded by default.
+- API endpoints for source candidates, form fields, graph snapshots and reviewed/candidate upstream traversal.
+- React workspace with source library, Form 1040 Explorer and graph dependency lineage view.
+- Deterministic Decimal calculation foundation and tests.
 
 ## Not implemented yet
 
-- A completed TaxGram retrieval and independent review of the candidate IRS documents.
-- Managed encrypted object storage and extraction workers.
-- Complete Form 1040 field model, including taxpayer identity, filing status, dependents and signature sections.
-- Human review and approval of the extracted Form 1040 field catalog and dependency map.
-- Full ontology, referenced schedule ingestion and reviewed cross-form relationships.
-- Visual graph rendering and persisted graph repository.
+- Retrieval, hashing and human approval of the actual IRS PDF source documents.
+- Managed encrypted object storage and background ingestion workers.
+- Full Form 1040 identity, filing status, dependent and signature fields.
+- Human review and approval of the extracted form catalog and graph assertions.
+- Full tax ontology, referenced schedule ingestion and reviewed cross-form relationships.
+- Persisted graph repository and interactive spatial graph canvas.
 - Evidence upload, extraction, taxpayer workspace or human-review UI.
 - Full schedule calculations and complete Form 1040 automation.
-- Multi-tenant authentication, authorization and production-grade security.
-- Hosted deployment and acceptance.
+- Multi-tenant authentication, authorization, production security and hosted deployment.
 
 ## Trust statement
 
-The graph and active source registry are empty by design. Candidate URLs are not represented as retrieved or verified documents. The extracted field catalog is not reviewed or calculation-ready. No IRS authority, tax threshold, tax calculation or cross-form dependency is fabricated or represented as verified. The current implementation is a foundation slice, not a tax preparation product or filing-ready engine.
+The graph is an extracted candidate snapshot, not an approved tax ontology. All current graph edges are unreviewed and excluded from default execution traversal. No tax threshold, tax calculation or cross-form dependency is fabricated or represented as verified.

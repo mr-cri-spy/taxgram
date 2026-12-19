@@ -1,6 +1,6 @@
 export interface GraphSnapshot {
-  nodes: { id: string; kind: string; label: string; tax_year: number | null; source_ids: string[] }[];
-  edges: { id: string; source: string; target: string; relationship: string; tax_year: number | null; source_ids: string[] }[];
+  nodes: { id: string; kind: string; label: string; tax_year: number | null; source_ids: string[]; attributes: Record<string, unknown> }[];
+  edges: { id: string; source: string; target: string; relationship: string; tax_year: number | null; source_ids: string[]; verification_status: string }[];
 }
 
 export interface SourceCandidate {
