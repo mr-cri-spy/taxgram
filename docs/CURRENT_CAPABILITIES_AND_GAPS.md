@@ -12,11 +12,11 @@
 - 52 extracted Schedule 1-A (2025) fields covering MAGI, qualified tips, overtime, passenger vehicle loan interest and enhanced senior deductions.
 - 59 extracted Schedule 2 (2025) fields covering additional taxes, recaptures, checkboxes and tax totals.
 - 35 extracted Schedule 3 (2025) fields covering nonrefundable credits, refundable credits and payments.
-- 29 extracted Schedule A (2025) fields covering medical, SALT, mortgage interest, charitable contributions and other itemized deductions.
+- 30 extracted Schedule A (2025) fields covering medical, SALT, mortgage interest, charitable contributions and other itemized deductions.
 - Explicit arithmetic dependencies printed on Form 1040 and Schedule 1.
 - Three extracted candidate output mappings: Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10; Schedule 1-A line 38 to Form 1040 line 13b. Form 1040 line 11b also feeds Schedule 1-A line 1.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
-- In-memory candidate graph with 6 source nodes, 435 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
+- In-memory candidate graph with 6 source nodes, 436 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
 - APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3 and Schedule A fields, ontology, graph snapshots and candidate/reviewed traversal.
 - React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3 and Schedule A Explorers and graph dependency/ontology lineage views.
