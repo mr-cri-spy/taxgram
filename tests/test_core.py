@@ -85,3 +85,41 @@ def test_source_registry_rejects_skipped_review_state() -> None:
     event = SourceReviewEvent("e-review", "s2", VerificationStatus.REVIEWED, "reviewer", "not yet source verified", datetime(2026, 12, 19, tzinfo=UTC))
     with pytest.raises(ValueError, match="invalid source status transition"):
         registry.record_review(event)
+
+
+def test_2025_source_catalog_is_candidate_not_verified() -> None:
+    from taxgram.source_catalog import candidate_irs_sources_2025
+
+    sources = candidate_irs_sources_2025()
+    assert {source.category for source in sources} == {"form", "instructions"}
+    assert all(source.tax_years == (2025,) for source in sources)
+    assert all(source.content_sha256 is None for source in sources)
+    assert all(source.verification_status is VerificationStatus.DISCOVERED for source in sources)
+
+
+def test_pdf_store_is_content_addressed_and_rejects_untrusted_source(tmp_path) -> None:
+    from taxgram.source_catalog import candidate_irs_sources_2025
+    from taxgram.source_store import FilesystemSourceDocumentStore
+
+    source = candidate_irs_sources_2025()[0]
+    store = FilesystemSourceDocumentStore(tmp_path)
+    artifact = store.store_pdf(source, b"%PDF-1.7\nsynthetic test bytes")
+    assert artifact.size_bytes == len(b"%PDF-1.7\nsynthetic test bytes")
+    assert (tmp_path / artifact.storage_key).read_bytes() == b"%PDF-1.7\nsynthetic test bytes"
+    assert store.store_pdf(source, b"%PDF-1.7\nsynthetic test bytes").sha256 == artifact.sha256
+
+    untrusted = SourceRecord("third-party", "Third-party PDF", "https://example.com/file.pdf", "other")
+    with pytest.raises(ValueError, match="official authority allowlist"):
+        store.store_pdf(untrusted, b"%PDF-1.7\nbytes")
+
+
+def test_pdf_store_rejects_bad_pdf_and_size_limit(tmp_path) -> None:
+    from taxgram.source_catalog import candidate_irs_sources_2025
+    from taxgram.source_store import FilesystemSourceDocumentStore
+
+    source = candidate_irs_sources_2025()[0]
+    store = FilesystemSourceDocumentStore(tmp_path, max_bytes=10)
+    with pytest.raises(ValueError, match="PDF bytes"):
+        store.store_pdf(source, b"not a pdf")
+    with pytest.raises(ValueError, match="size limit"):
+        store.store_pdf(source, b"%PDF-1.7\nthis is too long")
