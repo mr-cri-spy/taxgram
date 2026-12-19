@@ -18,3 +18,17 @@ def test_empty_graph_endpoint_is_explicitly_empty() -> None:
 def test_unknown_graph_node_returns_404() -> None:
     response = TestClient(app).get("/v1/graph/not-present/upstream")
     assert response.status_code == 404
+
+
+def test_2025_source_candidates_endpoint_returns_unverified_candidates() -> None:
+    response = TestClient(app).get("/v1/sources/candidates?tax_year=2025")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["tax_year"] == 2025
+    assert len(data["sources"]) == 2
+    assert all(item["verification_status"] == "discovered" for item in data["sources"])
+
+
+def test_unsupported_source_catalogue_tax_year_returns_404() -> None:
+    response = TestClient(app).get("/v1/sources/candidates?tax_year=2024")
+    assert response.status_code == 404
