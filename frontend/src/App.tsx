@@ -7,7 +7,7 @@ import {
 import { api, type FormField, type GraphSnapshot, type SourceCandidate } from "./api";
 import { FormExplorer } from "./FormExplorer";
 
-type Page = "overview" | "sources" | "form" | "schedule1" | "schedule1a" | "graph" | "calculations" | "architecture";
+type Page = "overview" | "sources" | "form" | "schedule1" | "schedule1a" | "schedule2" | "graph" | "calculations" | "architecture";
 type LoadState = "loading" | "ready" | "error";
 
 const navigation: { id: Page; label: string; icon: typeof Activity; group: string }[] = [
@@ -16,6 +16,7 @@ const navigation: { id: Page; label: string; icon: typeof Activity; group: strin
   { id: "form", label: "Form 1040 explorer", icon: BookOpen, group: "TAX KNOWLEDGE" },
   { id: "schedule1", label: "Schedule 1 explorer", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "schedule1a", label: "Schedule 1-A explorer", icon: FileText, group: "TAX KNOWLEDGE" },
+  { id: "schedule2", label: "Schedule 2 explorer", icon: FileText, group: "TAX KNOWLEDGE" },
   { id: "graph", label: "Knowledge graph", icon: Network, group: "TAX KNOWLEDGE" },
   { id: "calculations", label: "Calculation workbench", icon: Sigma, group: "TAX EXECUTION" },
   { id: "architecture", label: "Architecture & trust", icon: ShieldCheck, group: "GOVERNANCE" }
@@ -30,6 +31,7 @@ export function App() {
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [schedule1Fields, setSchedule1Fields] = useState<FormField[]>([]);
   const [schedule1aFields, setSchedule1aFields] = useState<FormField[]>([]);
+  const [schedule2Fields, setSchedule2Fields] = useState<FormField[]>([]);
   const [service, setService] = useState("checking");
   const [query, setQuery] = useState("");
 
@@ -37,8 +39,8 @@ export function App() {
     setState("loading");
     setError("");
     try {
-      const [health, graphData, sourceData, formData, schedule1Data, schedule1aData] = await Promise.all([
-        api.health(), api.graph(), api.sources(2025), api.formFields(), api.schedule1Fields(), api.schedule1aFields()
+      const [health, graphData, sourceData, formData, schedule1Data, schedule1aData, schedule2Data] = await Promise.all([
+        api.health(), api.graph(), api.sources(2025), api.formFields(), api.schedule1Fields(), api.schedule1aFields(), api.schedule2Fields()
       ]);
       setService(health.status);
       setGraph(graphData);
@@ -46,6 +48,7 @@ export function App() {
       setFormFields(formData.fields);
       setSchedule1Fields(schedule1Data.fields);
       setSchedule1aFields(schedule1aData.fields);
+      setSchedule2Fields(schedule2Data.fields);
       setState("ready");
     } catch (reason) {
       setService("unavailable");
@@ -70,6 +73,10 @@ export function App() {
   const filteredSchedule1aFields = useMemo(() => schedule1aFields.filter((field) =>
     (field.line_code + " " + field.label + " " + field.data_type).toLowerCase().includes(query.toLowerCase())
   ), [schedule1aFields, query]);
+
+  const filteredSchedule2Fields = useMemo(() => schedule2Fields.filter((field) =>
+    (field.line_code + " " + field.label + " " + field.data_type).toLowerCase().includes(query.toLowerCase())
+  ), [schedule2Fields, query]);
 
   const title = navigation.find((item) => item.id === page)?.label ?? "Overview";
   const groups = [...new Set(navigation.map((item) => item.group))];
@@ -115,6 +122,7 @@ export function App() {
           {page === "form" && <FormExplorer fields={filteredFormFields} query={query} setQuery={setQuery}/>}
           {page === "schedule1" && <FormExplorer fields={filteredSchedule1Fields} query={query} setQuery={setQuery} formTitle="Schedule 1 (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf" formDescription="An extracted inventory of 2025 Schedule 1 additional income and adjustments, including printed subtotal dependencies and Form 1040 output mappings."/>}
           {page === "schedule1a" && <FormExplorer fields={filteredSchedule1aFields} query={query} setQuery={setQuery} formTitle="Schedule 1-A (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s1a--2025.pdf" formDescription="An extracted inventory of 2025 Schedule 1-A additional deductions, including MAGI, tips, overtime, vehicle loan interest, senior deduction and Form 1040 output mapping."/>}
+          {page === "schedule2" && <FormExplorer fields={filteredSchedule2Fields} query={query} setQuery={setQuery} formTitle="Schedule 2 (Form 1040)" pdfUrl="https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf" formDescription="An extracted inventory of 2025 additional taxes, including alternative minimum tax, payroll-related taxes, recaptures and other tax items that feed Form 1040 lines 17 and 23."/>}
           {page === "graph" && <GraphExplorer graph={graph}/>}
           {page === "calculations" && <CalculationWorkbench/>}
           {page === "architecture" && <Architecture/>}
@@ -155,6 +163,7 @@ function Overview({ graph, sources, state, onNavigate }: { graph: GraphSnapshot;
           <Milestone done label="Form 1040 field catalog" detail="189 extracted fields across both pages"/>
           <Milestone done label="Schedule 1 field catalog" detail="71 extracted fields with Form 1040 line 8 and 10 mappings"/>
           <Milestone done label="Schedule 1-A field catalog" detail="52 extracted fields with Form 1040 line 13b mapping"/>
+          <Milestone done label="Schedule 2 field catalog" detail="59 extracted additional-tax fields with Form 1040 line 17 and 23 mappings"/>
           <Milestone active label="Tax ontology & schedules" detail="Versioned concepts, rules and cross-form dependencies"/>
           <Milestone label="Graph-driven execution" detail="Evidence mapping, calculations and lineage"/>
         </div>
