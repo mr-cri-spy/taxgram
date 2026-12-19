@@ -15,12 +15,13 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate Schedule 1 catalog with 71 additional-income and adjustment fields.
 - Candidate Schedule 1-A catalog with 52 fields for tips, overtime, passenger-vehicle loan interest and the enhanced senior deduction.
 - Candidate Schedule 2 catalog with 59 fields for additional taxes, recaptures and tax totals.
+- Candidate Schedule 3 catalog with 35 fields for nonrefundable credits, refundable credits and other payments.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 4 IRS source nodes, 371 form-field nodes and 21 concept nodes.
+- Candidate knowledge graph with 5 IRS source nodes, 406 form-field nodes and 21 concept nodes.
 - Explicit Schedule 1 line 10 → Form 1040 line 8 and Schedule 1 line 26 → Form 1040 line 10 mappings.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
-- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A and Schedule 2 fields, ontology and graph snapshots/traversal.
-- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A and Schedule 2 explorers, graph dependency explorer and calculation guardrails.
+- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2 and Schedule 3 fields, ontology and graph snapshots/traversal.
+- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2 and Schedule 3 explorers, graph dependency explorer and calculation guardrails.
 
 ## Quick start
 
@@ -60,6 +61,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Schedule 1 (2025) field catalog](docs/SCHEDULE1_2025_FIELD_CATALOG.md)
 - [Schedule 1-A (2025) field catalog](docs/SCHEDULE1A_2025_FIELD_CATALOG.md)
 - [Schedule 2 (2025) field catalog](docs/SCHEDULE2_2025_FIELD_CATALOG.md)
+- [Schedule 3 (2025) field catalog](docs/SCHEDULE3_2025_FIELD_CATALOG.md)
 - [Ontology starter](docs/ONTOLOGY_STARTER.md)
 - [Graph governance](docs/GRAPH_GOVERNANCE.md)
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
