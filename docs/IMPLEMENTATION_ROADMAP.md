@@ -22,8 +22,8 @@
 
 ## M2 — Ontology and graph (in progress)
 - [x] Candidate Form 1040 source node and 189 field nodes.
-- [x] Candidate Schedule 1 source node and 71 field nodes.
-- [x] Candidate Schedule 2 source node and 60 field nodes.
+- [x] Candidate Schedule 1 source node and 73 field nodes.
+- [x] Candidate Schedule 2 source node and 62 field nodes.
 - [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Candidate mappings from Schedule 1 and Schedule 2 to Form 1040 output lines.
@@ -35,8 +35,8 @@
 
 ## M3 — Form and schedule intelligence
 - [x] Extract 189 Form 1040 (2025) fields across both pages.
-- [x] Extract 71 Schedule 1 (2025) fields across both pages.
-- [x] Extract 60 Schedule 2 (2025) fields across both pages.
+- [x] Extract 73 Schedule 1 (2025) fields across both pages.
+- [x] Extract 62 Schedule 2 (2025) fields across both pages.
 - [x] Capture printed arithmetic and cross-form output references.
 - [ ] Retrieve, extract and model remaining supporting schedules and their fields.
 - [ ] Review and approve form/schedule field inventories and dependencies.
