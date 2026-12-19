@@ -266,6 +266,7 @@ fact_candidates = Table(
     Column("concept_id", String(256), nullable=False),
     Column("value", String(100), nullable=False),
     Column("unit", String(40), nullable=False),
+    Column("source_key", String(256), nullable=False, default="default"),
     Column("evidence_id", String(64), ForeignKey("taxgram_evidence_documents.evidence_id", ondelete="RESTRICT"),
            nullable=False),
     Column("page_number", Integer, nullable=False),
@@ -277,7 +278,8 @@ fact_candidates = Table(
     Column("created_at", DateTime(timezone=True), nullable=True),
 )
 Index("ix_taxgram_fact_candidate_scope", fact_candidates.c.tenant_id,
-      fact_candidates.c.taxpayer_id, fact_candidates.c.tax_year, fact_candidates.c.concept_id)
+      fact_candidates.c.taxpayer_id, fact_candidates.c.tax_year, fact_candidates.c.concept_id,
+      fact_candidates.c.source_key)
 
 fact_review_events = Table(
     "taxgram_fact_review_events", metadata,
