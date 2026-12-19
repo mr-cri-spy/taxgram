@@ -69,7 +69,7 @@ class SQLAlchemySourceRepository:
             if row is None:
                 connection.execute(insert(source_records).values(**self._source_values(source)))
                 return
-            if row["uri"] != source.uri or row["category"] != source.category or tuple(row["tax_years"]) != source.tax_years:
+            if row["title"] != source.title or row["uri"] != source.uri or row["category"] != source.category or tuple(row["tax_years"]) != source.tax_years:
                 raise ValueError(f"registered source identity changed: {source.source_id}")
 
     def record_retrieval(
