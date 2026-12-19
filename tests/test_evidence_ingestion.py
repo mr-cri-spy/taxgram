@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 import io
 
 from pypdf import PdfWriter
