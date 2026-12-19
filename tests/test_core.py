@@ -91,7 +91,9 @@ def test_2025_source_catalog_is_candidate_not_verified() -> None:
     from taxgram.source_catalog import candidate_irs_sources_2025
 
     sources = candidate_irs_sources_2025()
-    assert {source.category for source in sources} == {"form", "instructions"}
+    assert {source.category for source in sources} == {"form", "instructions", "schedule"}
+    assert len(sources) == 12
+    assert all(source.uri.startswith("https://www.irs.gov/pub/irs-prior/") for source in sources)
     assert all(source.tax_years == (2025,) for source in sources)
     assert all(source.content_sha256 is None for source in sources)
     assert all(source.verification_status is VerificationStatus.DISCOVERED for source in sources)
@@ -169,3 +171,23 @@ def test_sqlalchemy_source_repository_persists_append_only_review_history() -> N
     assert repository.current_status(source.source_id) is VerificationStatus.REVIEWED
     assert repository.is_usable(source.source_id, 2025)
     assert not repository.is_usable(source.source_id, 2024)
+
+
+def test_sqlalchemy_repository_persists_retrieval_hash_without_auto_approval() -> None:
+    from sqlalchemy import create_engine
+    from taxgram.persistence import SQLAlchemySourceRepository, create_schema
+    from taxgram.source_catalog import candidate_irs_sources_2025
+
+    engine = create_engine("sqlite+pysqlite:///:memory:", future=True)
+    create_schema(engine)
+    repository = SQLAlchemySourceRepository(engine)
+    source = candidate_irs_sources_2025()[0]
+    repository.ensure_registered(source)
+    repository.ensure_registered(source)
+    retrieved_at = datetime(2026, 12, 19, tzinfo=UTC)
+    repository.record_retrieval(source.source_id, retrieved_at, "d" * 64)
+    assert repository.current_status(source.source_id) is VerificationStatus.DISCOVERED
+    assert repository.is_usable(source.source_id, 2025) is False
+    with pytest.raises(ValueError, match="new source version"):
+        repository.record_retrieval(source.source_id, retrieved_at, "e" * 64)
+    engine.dispose()
