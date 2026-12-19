@@ -10,7 +10,7 @@ from enum import StrEnum
 from typing import Mapping
 
 from .graph import TaxKnowledgeGraph
-from .models import FactStatus, FactValue, TaxEdge, TaxNode, VerificationStatus
+from .models import FactStatus, FactValue, TaxEdge, VerificationStatus
 
 
 class ExecutionPlanStatus(StrEnum):
