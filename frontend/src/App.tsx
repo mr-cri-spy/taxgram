@@ -198,13 +198,15 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
   const form1040Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("form1040:")).length;
   const schedule1Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule1:")).length;
   const schedule1aCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule1a:")).length;
+  const schedule2Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule2:")).length;
   const conceptCount = graph.nodes.filter((node) => node.kind === "TaxConcept").length;
   const conceptLinks = graph.edges.filter((edge) => edge.relationship === "REPORTED_ON");
   const crossFormMappings = graph.edges.filter((edge) => edge.relationship === "POPULATES_FIELD");
   const layout: Record<string, { x: number; y: number; w: number; h: number }> = {
-    "source:irs:form1040:2025:v1": { x: 24, y: 58, w: 210, h: 48 },
-    "source:irs:schedule1:2025:v1": { x: 24, y: 232, w: 210, h: 48 },
-    "source:irs:schedule1a:2025:v1": { x: 24, y: 406, w: 210, h: 48 },
+    "source:irs:form1040:2025:v1": { x: 24, y: 45, w: 210, h: 48 },
+    "source:irs:schedule1:2025:v1": { x: 24, y: 190, w: 210, h: 48 },
+    "source:irs:schedule1a:2025:v1": { x: 24, y: 335, w: 210, h: 48 },
+    "source:irs:schedule2:2025:v1": { x: 24, y: 480, w: 210, h: 48 },
     "schedule1:2025:line:10": { x: 330, y: 190, w: 210, h: 48 },
     "schedule1:2025:line:26": { x: 330, y: 330, w: 210, h: 48 },
     "schedule1a:2025:line:1": { x: 610, y: 58, w: 210, h: 48 },
@@ -214,10 +216,14 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
     "schedule1a:2025:line:30": { x: 610, y: 298, w: 210, h: 48 },
     "schedule1a:2025:line:37": { x: 610, y: 358, w: 210, h: 48 },
     "schedule1a:2025:line:38": { x: 610, y: 418, w: 210, h: 48 },
-    "form1040:2025:line:8": { x: 950, y: 108, w: 220, h: 48 },
-    "form1040:2025:line:10": { x: 950, y: 218, w: 220, h: 48 },
-    "form1040:2025:line:11b": { x: 950, y: 328, w: 220, h: 48 },
-    "form1040:2025:line:13b": { x: 950, y: 438, w: 220, h: 48 }
+    "schedule2:2025:line:3": { x: 610, y: 490, w: 210, h: 48 },
+    "schedule2:2025:line:21": { x: 610, y: 550, w: 210, h: 48 },
+    "form1040:2025:line:8": { x: 950, y: 100, w: 220, h: 48 },
+    "form1040:2025:line:10": { x: 950, y: 200, w: 220, h: 48 },
+    "form1040:2025:line:11b": { x: 950, y: 300, w: 220, h: 48 },
+    "form1040:2025:line:13b": { x: 950, y: 400, w: 220, h: 48 },
+    "form1040:2025:line:17": { x: 950, y: 500, w: 220, h: 48 },
+    "form1040:2025:line:23": { x: 950, y: 570, w: 220, h: 48 }
   };
   const visibleNodes = graph.nodes.filter((node) => Object.prototype.hasOwnProperty.call(layout, node.id));
   const visibleEdges = graph.edges.filter((edge) =>
@@ -226,14 +232,14 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
   );
   const selectedNode = graph.nodes.find((node) => node.id === selectedNodeId);
   const shortLabel = (value: string) => value.length > 31 ? value.slice(0, 28) + "..." : value;
-  const nodeColor = (id: string) => id.startsWith("source:") ? "#e5f3ef" : id.startsWith("schedule1a:") ? "#f1ebfb" : id.startsWith("schedule1:") ? "#fff2df" : "#eaf0fb";
-  const nodeStroke = (id: string) => id.startsWith("source:") ? "#398d7c" : id.startsWith("schedule1a:") ? "#9474bd" : id.startsWith("schedule1:") ? "#bf8b3d" : "#6c83b5";
+  const nodeColor = (id: string) => id.startsWith("source:") ? "#e5f3ef" : id.startsWith("schedule1a:") ? "#f1ebfb" : id.startsWith("schedule2:") ? "#e5f3f5" : id.startsWith("schedule1:") ? "#fff2df" : "#eaf0fb";
+  const nodeStroke = (id: string) => id.startsWith("source:") ? "#398d7c" : id.startsWith("schedule1a:") ? "#9474bd" : id.startsWith("schedule2:") ? "#398c9a" : id.startsWith("schedule1:") ? "#bf8b3d" : "#6c83b5";
   return <>
     <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Trace IRS source documents through form fields, calculations and cross-form destinations."/>
     <div className="notice-bar"><ShieldCheck size={17}/><span>All displayed relationships are extracted candidates, not reviewed tax rules. They remain excluded from default execution traversal.</span></div>
-    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{form1040Count} fields</strong></span><span className="filter-chip">Schedule 1 <strong>{schedule1Count} fields</strong></span><span className="filter-chip">Schedule 1-A <strong>{schedule1aCount} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
+    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{form1040Count} fields</strong></span><span className="filter-chip">Schedule 1 <strong>{schedule1Count} fields</strong></span><span className="filter-chip">Schedule 1-A <strong>{schedule1aCount} fields</strong></span><span className="filter-chip">Schedule 2 <strong>{schedule2Count} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
     <div className="graph-stage"><div className="graph-grid-bg"/>
-      <svg className="taxgram-graph-svg" viewBox="0 0 1200 520" role="img" aria-label="Source-to-form lineage graph for Form 1040, Schedule 1 and Schedule 1-A">
+      <svg className="taxgram-graph-svg" viewBox="0 0 1200 640" role="img" aria-label="Source-to-form lineage graph for Form 1040, Schedule 1, Schedule 1-A and Schedule 2">
         <defs><marker id="taxgram-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#8b98aa"/></marker></defs>
         {visibleEdges.map((edge) => {
           const source = layout[edge.source];
@@ -256,7 +262,7 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
           </g>;
         })}
       </svg>
-      <div className="graph-legend"><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form 1040</span><span><i className="dot" style={{background:"#bf8b3d"}}/> Schedule 1</span><span><i className="dot" style={{background:"#9474bd"}}/> Schedule 1-A</span><span><i className="dot" style={{background:"#278b79"}}/> Output mapping</span></div>
+      <div className="graph-legend"><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form 1040</span><span><i className="dot" style={{background:"#bf8b3d"}}/> Schedule 1</span><span><i className="dot" style={{background:"#9474bd"}}/> Schedule 1-A</span><span><i className="dot" style={{background:"#398c9a"}}/> Schedule 2</span><span><i className="dot" style={{background:"#278b79"}}/> Output mapping</span></div>
     </div>
     {selectedNode && <div className="panel graph-selection-panel"><div className="panel-heading"><div><div className="eyebrow">SELECTED GRAPH NODE</div><h2>{selectedNode.label}</h2></div><button className="text-button" onClick={() => setSelectedNodeId(null)}>Clear selection</button></div><div className="graph-selection-meta"><span>Kind: {selectedNode.kind}</span><span>Tax year: {selectedNode.tax_year ?? "Not specified"}</span><span>Source IDs: {selectedNode.source_ids.join(", ") || "None"}</span></div><div className="graph-selection-meta"><span>Node ID: <code>{selectedNode.id}</code></span></div></div>}
     <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">SCHEDULE-TO-FORM LINEAGE</div><h2>Output mappings</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
