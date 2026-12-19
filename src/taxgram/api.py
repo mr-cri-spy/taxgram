@@ -6,6 +6,7 @@ from .graph_seed import build_form1040_candidate_graph
 from .ontology import build_2025_form1040_ontology
 from .source_catalog import candidate_irs_sources_2025
 from .schedule1 import SCHEDULE1_2025
+from .schedule2 import SCHEDULE2_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
 graph = build_form1040_candidate_graph()
@@ -151,5 +152,33 @@ def schedule_1_2025_fields() -> dict[str, object]:
                 "status": field.status.value,
             }
             for field in SCHEDULE1_2025.fields
+        ],
+    }
+
+
+@app.get("/v1/forms/schedule-2/2025/fields")
+def schedule_2_2025_fields() -> dict[str, object]:
+    errors = SCHEDULE2_2025.validate()
+    if errors:
+        raise HTTPException(status_code=500, detail={"catalog_validation_errors": errors})
+    return {
+        "form_id": SCHEDULE2_2025.form_id,
+        "tax_year": SCHEDULE2_2025.tax_year,
+        "source_id": SCHEDULE2_2025.source_id,
+        "source_url": SCHEDULE2_2025.source_url,
+        "catalog_status": "extracted_not_reviewed",
+        "fields": [
+            {
+                "field_id": field.field_id,
+                "line_code": field.line_code,
+                "label": field.label,
+                "page": field.page,
+                "data_type": field.data_type.value,
+                "external_references": list(field.external_references),
+                "dependencies": list(field.dependencies),
+                "operation": field.operation,
+                "status": field.status.value,
+            }
+            for field in SCHEDULE2_2025.fields
         ],
     }
