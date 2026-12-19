@@ -4,6 +4,7 @@ from .graph import TaxKnowledgeGraph
 from .models import TaxEdge, TaxNode, VerificationStatus
 from .ontology import build_2025_form1040_ontology
 from .schedule1 import SCHEDULE1_2025, SCHEDULE1_SOURCE_ID
+from .schedule1a import SCHEDULE1A_2025, SCHEDULE1A_SOURCE_ID
 
 
 def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
@@ -16,6 +17,10 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
     schedule_errors = schedule1.validate()
     if schedule_errors:
         raise ValueError(f"cannot build candidate graph from invalid Schedule 1 catalog: {schedule_errors}")
+    schedule1a = SCHEDULE1A_2025
+    schedule1a_errors = schedule1a.validate()
+    if schedule1a_errors:
+        raise ValueError(f"cannot build candidate graph from invalid Schedule 1-A catalog: {schedule1a_errors}")
 
     graph = TaxKnowledgeGraph()
     source_node_id = f"source:{catalog.source_id}"
@@ -36,6 +41,16 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
         tax_year=2025,
         source_ids=(SCHEDULE1_SOURCE_ID,),
         attributes={"url": schedule1.source_url, "catalog_status": "extracted_not_reviewed"},
+    ))
+
+    schedule1a_source_node_id = f"source:{SCHEDULE1A_SOURCE_ID}"
+    graph.add_node(TaxNode(
+        node_id=schedule1a_source_node_id,
+        kind="IRS_Source",
+        label="Schedule 1-A (Form 1040), 2025",
+        tax_year=2025,
+        source_ids=(SCHEDULE1A_SOURCE_ID,),
+        attributes={"url": schedule1a.source_url, "catalog_status": "extracted_not_reviewed"},
     ))
 
     for field in catalog.fields:
@@ -114,6 +129,64 @@ def build_form1040_candidate_graph() -> TaxKnowledgeGraph:
             source_ids=(SCHEDULE1_SOURCE_ID, catalog.source_id),
             verification_status=VerificationStatus.EXTRACTED,
         ))
+
+    for field in schedule1a.fields:
+        graph.add_node(TaxNode(
+            node_id=field.field_id,
+            kind="FormField",
+            label=f"Schedule 1-A line {field.line_code}: {field.label}",
+            tax_year=field.tax_year,
+            source_ids=(field.source_id,),
+            attributes={
+                "form_id": field.form_id,
+                "line_code": field.line_code,
+                "page": field.page,
+                "data_type": field.data_type.value,
+                "catalog_status": field.status.value,
+                "external_references": list(field.external_references),
+                "operation": field.operation,
+            },
+        ))
+        graph.add_edge(TaxEdge(
+            edge_id=f"edge:schedule1a:source-defines:{field.line_code}",
+            source=schedule1a_source_node_id,
+            target=field.field_id,
+            relationship="DEFINES_FIELD",
+            tax_year=field.tax_year,
+            source_ids=(SCHEDULE1A_SOURCE_ID,),
+            verification_status=VerificationStatus.EXTRACTED,
+        ))
+
+    for field in schedule1a.fields:
+        for dependency in field.dependencies:
+            graph.add_edge(TaxEdge(
+                edge_id=f"edge:schedule1a:dependency:{dependency}-to-{field.line_code}",
+                source=schedule1a.field(dependency).field_id,
+                target=field.field_id,
+                relationship="CALCULATED_FROM",
+                tax_year=field.tax_year,
+                source_ids=(SCHEDULE1A_SOURCE_ID,),
+                verification_status=VerificationStatus.EXTRACTED,
+            ))
+
+    graph.add_edge(TaxEdge(
+        edge_id="edge:schedule1a:input:form1040-11b-to-line-1",
+        source=catalog.field("11b").field_id,
+        target=schedule1a.field("1").field_id,
+        relationship="INPUTS_FROM",
+        tax_year=2025,
+        source_ids=(catalog.source_id, SCHEDULE1A_SOURCE_ID),
+        verification_status=VerificationStatus.EXTRACTED,
+    ))
+    graph.add_edge(TaxEdge(
+        edge_id="edge:schedule1a:output:line-38-to-form1040-13b",
+        source=schedule1a.field("38").field_id,
+        target=catalog.field("13b").field_id,
+        relationship="POPULATES_FIELD",
+        tax_year=2025,
+        source_ids=(SCHEDULE1A_SOURCE_ID, catalog.source_id),
+        verification_status=VerificationStatus.EXTRACTED,
+    ))
 
     for concept in ontology.concepts:
         graph.add_node(TaxNode(
