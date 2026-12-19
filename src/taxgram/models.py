@@ -109,9 +109,10 @@ class FactValue:
     confidence: Decimal | None = None
 
     def __post_init__(self) -> None:
-        if self.status in {FactStatus.MISSING, FactStatus.UNKNOWN, FactStatus.NOT_APPLICABLE} and self.value is not None:
+        no_value_states = {FactStatus.MISSING, FactStatus.UNKNOWN, FactStatus.NOT_APPLICABLE, FactStatus.CONFLICTING}
+        if self.status in no_value_states and self.value is not None:
             raise ValueError(f"{self.status.value} facts must not carry a numeric value")
-        if self.status not in {FactStatus.MISSING, FactStatus.UNKNOWN, FactStatus.NOT_APPLICABLE} and self.value is None:
+        if self.status not in no_value_states and self.value is None:
             raise ValueError(f"{self.status.value} facts require an explicit value")
         if self.confidence is not None and not Decimal("0") <= self.confidence <= Decimal("1"):
             raise ValueError("confidence must be between 0 and 1")
