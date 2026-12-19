@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import date
 from typing import Any
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, MetaData, String, Table, Column, create_engine, insert, select
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, MetaData, String, Table, Column, create_engine, insert, select, update
 from sqlalchemy.engine import Engine
 from .models import SourceRecord, VerificationStatus
 from .sources import SourceReviewEvent, _ALLOWED_TRANSITIONS
@@ -57,6 +57,50 @@ class SQLAlchemySourceRepository:
             raise ValueError("new sources must enter the repository as discovered")
         with self.engine.begin() as connection:
             connection.execute(insert(source_records).values(**self._source_values(source)))
+
+    def ensure_registered(self, source: SourceRecord) -> None:
+        """Register a discovered candidate once; reject identity drift on repeat runs."""
+        if source.verification_status is not VerificationStatus.DISCOVERED:
+            raise ValueError("new sources must enter the repository as discovered")
+        with self.engine.begin() as connection:
+            row = connection.execute(
+                select(source_records).where(source_records.c.source_id == source.source_id).with_for_update()
+            ).mappings().one_or_none()
+            if row is None:
+                connection.execute(insert(source_records).values(**self._source_values(source)))
+                return
+            if row["uri"] != source.uri or row["category"] != source.category or tuple(row["tax_years"]) != source.tax_years:
+                raise ValueError(f"registered source identity changed: {source.source_id}")
+
+    def record_retrieval(
+        self, source_id: str, retrieved_at: Any, content_sha256: str, extraction_status: str = "retrieved"
+    ) -> None:
+        """Persist retrieval metadata without advancing legal/source approval status."""
+        from datetime import datetime
+        import re
+
+        if not isinstance(retrieved_at, datetime) or retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+            raise ValueError("retrieved_at must be a timezone-aware datetime")
+        if not re.fullmatch(r"[a-fA-F0-9]{64}", content_sha256):
+            raise ValueError("content_sha256 must be a SHA-256 hex digest")
+        if not extraction_status.strip():
+            raise ValueError("extraction_status must not be blank")
+        with self.engine.begin() as connection:
+            row = connection.execute(
+                select(source_records.c.content_sha256, source_records.c.retrieved_at)
+                .where(source_records.c.source_id == source_id).with_for_update()
+            ).one_or_none()
+            if row is None:
+                raise KeyError(f"unknown source: {source_id}")
+            if row.content_sha256 and row.content_sha256.lower() != content_sha256.lower():
+                raise ValueError("retrieved content differs from the registered artifact; create a new source version")
+            if row.content_sha256 is None:
+                connection.execute(
+                    update(source_records).where(source_records.c.source_id == source_id).values(
+                        retrieved_at=retrieved_at, content_sha256=content_sha256,
+                        extraction_status=extraction_status,
+                    )
+                )
 
     def record_review(self, event: SourceReviewEvent) -> None:
         with self.engine.begin() as connection:
