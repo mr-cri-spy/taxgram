@@ -121,11 +121,12 @@ class FactCandidate:
     unit: str
     locator: EvidenceLocator
     extractor: str
+    source_key: str = "default"
     confidence: Decimal | None = None
     created_at: datetime | None = None
 
     def __post_init__(self) -> None:
-        for name in ("candidate_id", "tenant_id", "taxpayer_id", "concept_id", "unit", "extractor"):
+        for name in ("candidate_id", "tenant_id", "taxpayer_id", "concept_id", "unit", "extractor", "source_key"):
             if not getattr(self, name).strip():
                 raise ValueError(f"{name} must not be blank")
         if not 1900 <= self.tax_year <= 2200:
@@ -161,6 +162,7 @@ class FactConflict:
     tax_year: int
     concept_id: str
     unit: str
+    source_key: str
     candidate_ids: tuple[str, ...]
     values: tuple[Decimal, ...]
 
@@ -357,7 +359,7 @@ class EvidenceWorkspace:
         return (FactConflict(
             tenant_id=candidate.tenant_id, taxpayer_id=candidate.taxpayer_id,
             tax_year=candidate.tax_year, concept_id=candidate.concept_id, unit=candidate.unit,
-            candidate_ids=tuple(sorted(item.candidate_id for item in related)), values=values,
+            source_key=candidate.source_key, candidate_ids=tuple(sorted(item.candidate_id for item in related)), values=values,
         ),)
 
     def review_candidate(
