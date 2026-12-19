@@ -9,15 +9,30 @@ def test_health_endpoint() -> None:
     assert response.json()["service"] == "taxgram"
 
 
-def test_empty_graph_endpoint_is_explicitly_empty() -> None:
+def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
-    assert response.json() == {"nodes": [], "edges": []}
+    data = response.json()
+    assert len(data["nodes"]) == 72
+    assert len(data["edges"]) > 71
+    assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
 
 def test_unknown_graph_node_returns_404() -> None:
     response = TestClient(app).get("/v1/graph/not-present/upstream")
     assert response.status_code == 404
+
+
+def test_graph_traversal_excludes_unreviewed_edges_by_default() -> None:
+    response = TestClient(app).get("/v1/graph/form1040:2025:line:9/upstream?tax_year=2025")
+    assert response.status_code == 200
+    assert response.json()["edges"] == []
+
+
+def test_graph_exploration_can_include_unreviewed_candidate_edges() -> None:
+    response = TestClient(app).get("/v1/graph/form1040:2025:line:9/upstream?tax_year=2025&include_unreviewed=true")
+    assert response.status_code == 200
+    assert response.json()["edges"]
 
 
 def test_2025_source_candidates_endpoint_returns_unverified_candidates() -> None:
