@@ -6,7 +6,7 @@ Primary source: [IRS Schedule 2 (Form 1040), 2025 PDF](https://www.irs.gov/pub/i
 
 ## Coverage
 
-TaxGram models 60 fields across the schedule:
+TaxGram models 62 fields across the schedule:
 
 - Part I — Tax: additions to tax (lines 1a–1y), Form 4255 selection checkboxes and amounts, total additions (1z), alternative minimum tax (2) and total Part I tax (3).
 - Part II — Other Taxes: self-employment tax and exemption checkboxes, unreported tip/wage taxes, additional Social Security/Medicare tax, IRA/account taxes, household employment taxes, Additional Medicare Tax, net investment income tax, other listed taxes (17a–17z), total additional taxes (18), recapture and section 965 installment items, and total other taxes (21).
