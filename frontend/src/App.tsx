@@ -1,0 +1,197 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  Activity, ArrowUpRight, BookOpen, CheckCircle2, ChevronDown, CircleHelp,
+  FileText, GitBranch, Layers3, LockKeyhole, Network, RefreshCw,
+  Search, ShieldCheck, Sigma, Sparkles
+} from "lucide-react";
+import { api, type GraphSnapshot, type SourceCandidate } from "./api";
+
+type Page = "overview" | "sources" | "graph" | "calculations" | "architecture";
+type LoadState = "loading" | "ready" | "error";
+
+const navigation: { id: Page; label: string; icon: typeof Activity; group: string }[] = [
+  { id: "overview", label: "Overview", icon: Activity, group: "WORKSPACE" },
+  { id: "sources", label: "IRS source library", icon: FileText, group: "TAX KNOWLEDGE" },
+  { id: "graph", label: "Knowledge graph", icon: Network, group: "TAX KNOWLEDGE" },
+  { id: "calculations", label: "Calculation workbench", icon: Sigma, group: "TAX EXECUTION" },
+  { id: "architecture", label: "Architecture & trust", icon: ShieldCheck, group: "GOVERNANCE" }
+];
+
+export function App() {
+  const [page, setPage] = useState<Page>("overview");
+  const [state, setState] = useState<LoadState>("loading");
+  const [error, setError] = useState("");
+  const [graph, setGraph] = useState<GraphSnapshot>({ nodes: [], edges: [] });
+  const [sources, setSources] = useState<SourceCandidate[]>([]);
+  const [service, setService] = useState("checking");
+  const [query, setQuery] = useState("");
+
+  const refresh = async () => {
+    setState("loading");
+    setError("");
+    try {
+      const [health, graphData, sourceData] = await Promise.all([api.health(), api.graph(), api.sources(2025)]);
+      setService(health.status);
+      setGraph(graphData);
+      setSources(sourceData.sources);
+      setState("ready");
+    } catch (reason) {
+      setService("unavailable");
+      setError(reason instanceof Error ? reason.message : "Unable to connect to TaxGram API");
+      setState("error");
+    }
+  };
+
+  useEffect(() => { void refresh(); }, []);
+
+  const filteredSources = useMemo(() => sources.filter((source) =>
+    `${source.title} ${source.category} ${source.source_id}`.toLowerCase().includes(query.toLowerCase())
+  ), [sources, query]);
+
+  const title = navigation.find((item) => item.id === page)?.label ?? "Overview";
+  const groups = [...new Set(navigation.map((item) => item.group))];
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand-lockup">
+          <div className="brand-symbol"><Network size={21} strokeWidth={2.2} /></div>
+          <div><div className="brand-name">TaxGram</div><div className="brand-caption">TAX INTELLIGENCE OS</div></div>
+        </div>
+        <div className="workspace-switch"><div className="workspace-dot"/><div className="workspace-copy"><span>US Individual Tax</span><small>Knowledge workspace</small></div><ChevronDown size={15}/></div>
+        <nav aria-label="Main navigation" className="nav-area">
+          {groups.map((group) => (
+            <div className="nav-group" key={group}>
+              <div className="nav-heading">{group}</div>
+              {navigation.filter((item) => item.group === group).map((item) => {
+                const Icon = item.icon;
+                return <button key={item.id} className={`nav-item ${page === item.id ? "active" : ""}`} onClick={() => setPage(item.id)}>
+                  <Icon size={17}/><span>{item.label}</span>{item.id === "sources" && <span className="nav-count">{sources.length}</span>}
+                </button>;
+              })}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-footer"><div className="privacy-lock"><LockKeyhole size={14}/> Synthetic workspace</div><div className="build-version">TAXGRAM FOUNDATION · v0.1</div></div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="breadcrumb"><span>TaxGram</span><span className="slash">/</span><strong>{title}</strong></div>
+          <div className="topbar-actions">
+            <div className={`connection ${service === "ok" ? "online" : service === "checking" ? "checking" : "offline"}`}><span/>{service === "ok" ? "API connected" : service === "checking" ? "Connecting" : "API unavailable"}</div>
+            <button className="icon-button" aria-label="Refresh data" onClick={() => void refresh()}><RefreshCw size={16}/></button>
+            <div className="avatar">TG</div>
+          </div>
+        </header>
+
+        <div className="page-content">
+          {state === "error" && <div className="error-banner" role="alert"><CircleHelp size={18}/><div><strong>TaxGram API is unavailable</strong><p>{error}. Start the FastAPI service and refresh.</p></div><button onClick={() => void refresh()}>Retry</button></div>}
+          {page === "overview" && <Overview graph={graph} sources={sources} state={state} onNavigate={setPage}/>}
+          {page === "sources" && <SourceLibrary sources={filteredSources} query={query} setQuery={setQuery} state={state}/>}
+          {page === "graph" && <GraphExplorer graph={graph} state={state}/>}
+          {page === "calculations" && <CalculationWorkbench/>}
+          {page === "architecture" && <Architecture/>}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description: string; action?: ReactNode }) {
+  return <div className="page-header"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div>{action}</div>;
+}
+
+function Overview({ graph, sources, state, onNavigate }: { graph: GraphSnapshot; sources: SourceCandidate[]; state: LoadState; onNavigate: (page: Page) => void }) {
+  return <>
+    <PageHeader eyebrow="TAX KNOWLEDGE ENVIRONMENT · TAX YEAR 2025" title="Tax intelligence, connected." description="A source-backed workspace for exploring IRS authority, tax concepts, evidence and deterministic execution." action={<button className="primary-button" onClick={() => onNavigate("sources")}><BookOpen size={16}/> Explore IRS sources</button>}/>
+    <section className="metrics-grid" aria-label="Live platform metrics">
+      <Metric icon={FileText} label="Source candidates" value={state === "ready" ? String(sources.length) : "—"} note="2025 Form 1040 corpus"/>
+      <Metric icon={ShieldCheck} label="Verified sources" value="0" note="Awaiting retrieval and review"/>
+      <Metric icon={Network} label="Graph nodes" value={state === "ready" ? String(graph.nodes.length) : "—"} note="Live API count"/>
+      <Metric icon={GitBranch} label="Relationships" value={state === "ready" ? String(graph.edges.length) : "—"} note="Live API count"/>
+    </section>
+    <section className="overview-grid">
+      <div className="panel source-panel">
+        <div className="panel-heading"><div><div className="eyebrow">SOURCE AUTHORITY</div><h2>2025 IRS source coverage</h2></div><button className="text-button" onClick={() => onNavigate("sources")}>Open library <ArrowUpRight size={14}/></button></div>
+        <div className="source-list">
+          {sources.length === 0 ? <EmptyState icon={FileText} title="No source candidates loaded" body="Connect the API to inspect the current IRS source registry."/> : sources.map((source) => <div className="source-row" key={source.source_id}><div className="file-icon"><FileText size={17}/></div><div className="source-meta"><strong>{source.title}</strong><span>{source.category.toUpperCase()} · TAX YEAR 2025</span></div><span className="status-pill candidate">DISCOVERED</span></div>)}
+        </div>
+        <div className="panel-foot"><span>Candidate metadata only</span><span>Not yet verified in TaxGram</span></div>
+      </div>
+      <div className="panel progress-panel">
+        <div className="eyebrow">BUILD STATUS</div><h2>Foundation milestones</h2>
+        <div className="milestone-list">
+          <Milestone done label="Domain models & graph contracts" detail="Typed nodes, edges and tax-year traversal"/>
+          <Milestone done label="Source governance" detail="Review states and provenance gates"/>
+          <Milestone done label="IRS document pipeline" detail="Bounded retrieval and content-addressed storage"/>
+          <Milestone done label="Source persistence" detail="SQLAlchemy repository and Alembic migration"/>
+          <Milestone active label="Tax ontology & Form 1040" detail="Versioned concepts, fields and dependencies"/>
+          <Milestone label="Graph-driven execution" detail="Evidence mapping, calculations and lineage"/>
+        </div>
+      </div>
+    </section>
+    <section className="principles-grid">
+      <Principle icon={ShieldCheck} title="Evidence before answers" body="Every material fact and relationship must have provenance and a review state."/>
+      <Principle icon={Layers3} title="Tax-year aware" body="Form versions, source versions and rules are scoped to their applicable tax year."/>
+      <Principle icon={Sigma} title="Deterministic execution" body="LLMs assist with understanding; approved calculation code produces amounts."/>
+    </section>
+  </>;
+}
+
+function Metric({ icon: Icon, label, value, note }: { icon: typeof Activity; label: string; value: string; note: string }) {
+  return <div className="metric-card"><div className="metric-top"><span>{label}</span><Icon size={17}/></div><div className="metric-value">{value}</div><div className="metric-note">{note}</div></div>;
+}
+
+function SourceLibrary({ sources, query, setQuery, state }: { sources: SourceCandidate[]; query: string; setQuery: (value: string) => void; state: LoadState }) {
+  return <>
+    <PageHeader eyebrow="AUTHORITY & PROVENANCE" title="IRS source library" description="A controlled catalogue of official tax documents, revisions, applicability and verification state."/>
+    <div className="notice-bar"><ShieldCheck size={17}/><span>Source candidates are not yet retrieved or verified. No source is currently approved for tax execution.</span></div>
+    <div className="toolbar"><div className="search-field"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search source title, category or ID" aria-label="Search sources"/></div><div className="filter-chip">Tax year <strong>2025</strong></div><div className="result-count">{sources.length} candidates</div></div>
+    <div className="panel table-panel"><table><thead><tr><th>DOCUMENT</th><th>CATEGORY</th><th>TAX YEAR</th><th>VERIFICATION</th><th>PROVENANCE</th></tr></thead><tbody>{sources.map((source) => <tr key={source.source_id}><td><div className="table-title"><FileText size={17}/><div><strong>{source.title}</strong><small className="mono">{source.source_id}</small></div></div></td><td>{source.category}</td><td><span className="year-tag">{source.tax_years.join(", ")}</span></td><td><span className="status-pill candidate">{source.verification_status.replaceAll("_", " ")}</span></td><td><a href={source.uri} target="_blank" rel="noreferrer">Official IRS URL <ArrowUpRight size={13}/></a></td></tr>)}</tbody></table>{state === "loading" && <div className="table-empty">Loading source metadata…</div>}{state === "ready" && sources.length === 0 && <div className="table-empty">No source candidates match this search.</div>}</div>
+    <div className="footnote"><LockKeyhole size={14}/> Source bytes are stored separately by SHA-256. Candidate records remain unusable until retrieval and human review.</div>
+  </>;
+}
+
+function GraphExplorer({ graph, state }: { graph: GraphSnapshot; state: LoadState }) {
+  return <>
+    <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Explore the typed relationships connecting taxpayer facts, tax concepts, IRS rules, forms, schedules and calculations."/>
+    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">All node types <ChevronDown size={13}/></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
+    <div className="graph-stage"><div className="graph-grid-bg"/><div className="graph-empty"><div className="graph-empty-icon"><Network size={28}/></div><h2>{state === "loading" ? "Loading graph" : graph.nodes.length ? "Graph data is ready" : "Your tax graph starts here"}</h2><p>{graph.nodes.length ? "The API has returned graph nodes. Visual relationship rendering is the next UI milestone." : "No tax relationships have been published yet. TaxGram intentionally avoids seeding unverified IRS rules or guessed form dependencies."}</p><div className="graph-legend"><span><i className="dot concept"/> Tax concepts</span><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form fields</span><span><i className="dot rule"/> Tax rules</span></div></div></div>
+  </>;
+}
+
+function CalculationWorkbench() {
+  return <>
+    <PageHeader eyebrow="DETERMINISTIC TAX EXECUTION" title="Calculation workbench" description="Review calculation specifications, required inputs, tax-year parameters, validations and execution lineage."/>
+    <div className="workbench-layout"><div className="panel workbench-main"><div className="panel-heading"><div><div className="eyebrow">EXECUTION CATALOGUE</div><h2>Approved calculations</h2></div><span className="status-pill pending">NOT CONFIGURED</span></div><EmptyState icon={Sigma} title="No tax calculations published" body="The foundation includes a Decimal-safe calculation runtime, but no tax formulas are activated until their IRS source, tax-year scope, inputs and validation tests are reviewed."/></div><div className="panel guardrail-panel"><div className="eyebrow">EXECUTION GUARDRAILS</div><h3>How TaxGram calculates</h3><Guardrail title="Verified inputs only" body="Unverified, inferred, missing or conflicting facts block execution."/><Guardrail title="Year-specific rules" body="A tax-year mismatch is an execution blocker, never an automatic fallback."/><Guardrail title="Explainable outputs" body="Every future result will record its calculation ID, inputs and derivation."/><Guardrail title="No LLM arithmetic" body="Language models can explain; deterministic code computes."/></div></div>
+  </>;
+}
+
+function Architecture() {
+  const layers = ["IRS source authority", "Evidence & taxpayer facts", "Tax ontology & graph", "Rule selection", "Deterministic calculations", "Validation & lineage", "Review & form output"];
+  return <>
+    <PageHeader eyebrow="PLATFORM GOVERNANCE" title="Architecture & trust" description="A transparent view of the system boundaries, implementation status and non-negotiable safety controls."/>
+    <div className="architecture-grid"><div className="panel"><div className="eyebrow">LOGICAL EXECUTION MODEL</div><h2>From authority to output</h2><div className="layer-stack">{layers.map((layer, index) => <div className="layer" key={layer}><span>{String(index + 1).padStart(2, "0")}</span><strong>{layer}</strong>{index < layers.length - 1 && <i/>}</div>)}</div></div><div className="panel trust-panel"><div className="eyebrow">TRUST CONTRACT</div><h2>What the system will not do</h2><TrustItem title="Invent IRS authority" body="Unknown sources, missing documents and unverified rules remain explicit."/><TrustItem title="Mix tax years" body="Every form field and rule must resolve to a specific applicable year."/><TrustItem title="Turn missing into zero" body="Missing, unknown, not applicable, conflicting and explicit zero are separate states."/><TrustItem title="Let an LLM decide tax" body="Agents propose; reviewed rules and deterministic code execute."/><TrustItem title="Claim production readiness early" body="Security, tenant isolation and tax-professional review are separate release gates."/></div></div>
+  </>;
+}
+
+function Milestone({ label, detail, done = false, active = false }: { label: string; detail: string; done?: boolean; active?: boolean }) {
+  return <div className={`milestone ${done ? "done" : active ? "active" : ""}`}><div className="milestone-mark">{done ? <CheckCircle2 size={17}/> : active ? <Sparkles size={16}/> : <span/>}</div><div><strong>{label}</strong><small>{detail}</small></div><span className="milestone-state">{done ? "DONE" : active ? "IN PROGRESS" : "PLANNED"}</span></div>;
+}
+
+function Principle({ icon: Icon, title, body }: { icon: typeof Activity; title: string; body: string }) {
+  return <div className="principle-card"><div className="principle-icon"><Icon size={18}/></div><div><strong>{title}</strong><p>{body}</p></div></div>;
+}
+
+function Guardrail({ title, body }: { title: string; body: string }) {
+  return <div className="guardrail"><CheckCircle2 size={16}/><div><strong>{title}</strong><p>{body}</p></div></div>;
+}
+
+function TrustItem({ title, body }: { title: string; body: string }) {
+  return <div className="trust-item"><LockKeyhole size={15}/><div><strong>{title}</strong><p>{body}</p></div></div>;
+}
+
+function EmptyState({ icon: Icon, title, body }: { icon: typeof Activity; title: string; body: string }) {
+  return <div className="empty-state"><div className="empty-icon"><Icon size={22}/></div><h3>{title}</h3><p>{body}</p></div>;
+}
