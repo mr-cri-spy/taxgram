@@ -18,6 +18,19 @@ A source may also be marked unavailable or rejected. A source can be used as an 
 - Review event IDs are unique and event timestamps cannot move backwards.
 - A source cannot be registered directly as reviewed; it must pass the lifecycle.
 
-## Scope
+## Implemented
 
-The current implementation is an in-memory registry prototype. It does not yet store original PDF bytes, persist source metadata to PostgreSQL, run extraction workers, validate PDF content, or independently establish legal authority. Those capabilities remain in the roadmap.
+- In-memory append-only source registry.
+- SQLAlchemy source metadata and review-event repository.
+- Alembic source-registry migration.
+- Candidate IRS source registry for the 2025 Form 1040 family.
+- Bounded HTTPS PDF fetcher with official-host redirect validation, MIME/PDF checks and maximum-size limits.
+- Content-addressed local PDF store with SHA-256 integrity checks and atomic writes.
+
+## Not yet implemented
+
+- Automated batch retrieval of all candidate sources.
+- Durable synchronization of fetched document metadata into the SQLAlchemy repository.
+- Managed encrypted object storage, production PostgreSQL operations and background extraction workers.
+- Human approval of retrieved documents and their extracted contents.
+- Legal/tax authority review. A technically valid IRS PDF and matching hash do not by themselves approve an interpretation or calculation rule.
