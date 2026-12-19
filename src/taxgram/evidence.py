@@ -304,6 +304,8 @@ class EvidenceWorkspace:
         self._reviews: list[FactReviewEvent] = []
 
     def register_document(self, document: EvidenceDocument, pages: tuple[EvidencePage, ...]) -> None:
+        _safe_identity(document.tenant_id, "tenant_id")
+        _safe_identity(document.taxpayer_id, "taxpayer_id")
         existing = self._documents.get(document.evidence_id)
         if existing is not None and existing != document:
             raise ValueError("evidence identity already exists with different metadata")
@@ -362,10 +364,16 @@ class EvidenceWorkspace:
             candidate_ids=tuple(sorted(item.candidate_id for item in related)), values=values,
         ),)
 
-    def review_candidate(self, event: FactReviewEvent) -> FactCandidateStatus:
+    def review_candidate(
+        self, event: FactReviewEvent, tenant_id: str, taxpayer_id: str
+    ) -> FactCandidateStatus:
         candidate = self._candidates.get(event.candidate_id)
         if candidate is None:
             raise KeyError(event.candidate_id)
+        if (candidate.tenant_id, candidate.taxpayer_id) != (
+            _safe_identity(tenant_id, "tenant_id"), _safe_identity(taxpayer_id, "taxpayer_id")
+        ):
+            raise PermissionError("candidate belongs to a different tenant or taxpayer")
         if any(item.event_id == event.event_id for item in self._reviews):
             raise ValueError("review event IDs must be unique")
         if self.current_status(event.candidate_id) is not FactCandidateStatus.PENDING:
