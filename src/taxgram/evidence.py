@@ -348,9 +348,10 @@ class EvidenceWorkspace:
             raise KeyError(candidate_id)
         related = [
             item for item in self._candidates.values()
-            if (item.tenant_id, item.taxpayer_id, item.tax_year, item.concept_id, item.unit) ==
+            if (item.tenant_id, item.taxpayer_id, item.tax_year, item.concept_id,
+                item.unit, item.source_key) ==
                (candidate.tenant_id, candidate.taxpayer_id, candidate.tax_year,
-                candidate.concept_id, candidate.unit)
+                candidate.concept_id, candidate.unit, candidate.source_key)
             and self.current_status(item.candidate_id) is not FactCandidateStatus.REJECTED
         ]
         values = tuple(sorted({item.value for item in related}))
