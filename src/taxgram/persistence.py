@@ -162,7 +162,7 @@ class SQLAlchemySourceRepository:
             }
             if existing is None:
                 connection.execute(insert(source_extraction_runs).values(**values))
-            elif any(existing[key] != value for key, value in values.items()):
+            elif any(existing[key] != value for key, value in values.items() if key != "extracted_at"):
                 raise ValueError("extraction artifact metadata conflicts with an existing immutable record")
             connection.execute(
                 update(source_records).where(source_records.c.source_id == source_id).values(extraction_status=status)
