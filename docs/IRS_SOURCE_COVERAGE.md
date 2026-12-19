@@ -17,9 +17,10 @@ TaxGram registers the following 2025 IRS documents as source candidates. The off
 | irs:schedule-c:2025:v1 | Schedule C (2025) | https://www.irs.gov/pub/irs-prior/f1040sc--2025.pdf | discovered |
 | irs:schedule-d:2025:v1 | Schedule D (2025) | https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf | discovered |
 | irs:schedule-e:2025:v1 | Schedule E (2025) | https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf | discovered |
+| irs:schedule-se:2025:v1 | Schedule SE (2025) | https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf | discovered |
 | irs:schedule-8812:2025:v1 | Schedule 8812 (2025) | https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf | discovered |
 
-The source candidate API returns all 12 records. Candidate status means TaxGram has not yet retrieved, hashed, extracted or reviewed the documents. A listed URL is not a verified source artifact.
+The source candidate API returns all 13 records. Candidate status means TaxGram has not yet retrieved, hashed, extracted or reviewed the documents. A listed URL is not a verified source artifact.
 
 ## Retrieval and page-level extraction
 
@@ -35,4 +36,4 @@ The source candidate API returns all 12 records. Candidate status means TaxGram 
 
 ## Current limitations
 
-The local batch command is implemented but has not been executed against all twelve IRS URLs in this development run. OCR, managed encrypted object storage, production PostgreSQL operations, semantic extraction, schedule field modeling and human source review remain future work.
+The local batch command is implemented but has not been executed against all thirteen IRS URLs in this development run. OCR, managed encrypted object storage, production PostgreSQL operations, semantic extraction, schedule field modeling and human source review remain future work.
