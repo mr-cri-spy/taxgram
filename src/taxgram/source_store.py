@@ -72,3 +72,16 @@ class FilesystemSourceDocumentStore:
                     os.unlink(temporary)
         return StoredSourceDocument(source.source_id, digest, len(content), relative.as_posix(),
                                     "application/pdf", datetime.now(UTC))
+
+    def read_pdf(self, storage_key: str) -> bytes:
+        """Read a stored PDF by key while enforcing the configured storage boundary."""
+        candidate = (self.root / storage_key).resolve()
+        if not candidate.is_relative_to(self.root) or candidate.suffix.lower() != ".pdf":
+            raise ValueError("source storage key is outside the PDF store")
+        content = candidate.read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
+        if not content.startswith(b"%PDF-") or candidate.stem != digest:
+            raise ValueError("stored source PDF failed content-address integrity validation")
+        if len(content) > self.max_bytes:
+            raise ValueError("stored source PDF exceeds configured size limit")
+        return content
