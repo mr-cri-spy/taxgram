@@ -18,12 +18,13 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate Schedule 3 catalog with 35 fields for nonrefundable credits, refundable credits and other payments.
 - Candidate Schedule A catalog with 30 fields for medical, SALT, mortgage interest, charity and other itemized deductions.
 - Candidate Schedule C catalog with 71 fields for sole-proprietor business income, expenses, COGS and vehicle information.
+- Candidate Schedule D catalog with 49 fields for short-term/long-term capital gains, losses, carryovers and tax worksheet indicators.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 7 IRS source nodes, 507 form-field nodes and 21 concept nodes.
+- Candidate knowledge graph with 8 IRS source nodes, 556 form-field nodes and 21 concept nodes.
 - Explicit cross-form lineage connects Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C to their printed Form 1040/Schedule destinations.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
-- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C fields, ontology and graph snapshots/traversal.
-- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A and Schedule C explorers, graph dependency explorer and calculation guardrails.
+- FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule C and Schedule D fields, ontology and graph snapshots/traversal.
+- React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule C and Schedule D explorers, graph dependency explorer and calculation guardrails.
 
 ## Quick start
 
@@ -66,6 +67,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Schedule 3 (2025) field catalog](docs/SCHEDULE3_2025_FIELD_CATALOG.md)
 - [Schedule A (2025) field catalog](docs/SCHEDULEA_2025_FIELD_CATALOG.md)
 - [Schedule C (2025) field catalog](docs/SCHEDULEC_2025_FIELD_CATALOG.md)
+- [Schedule D (2025) field catalog](docs/SCHEDULED_2025_FIELD_CATALOG.md)
 - [Ontology starter](docs/ONTOLOGY_STARTER.md)
 - [Graph governance](docs/GRAPH_GOVERNANCE.md)
 - [Architecture](docs/TAXGRAM_ARCHITECTURE.md)
