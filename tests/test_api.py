@@ -40,7 +40,8 @@ def test_2025_source_candidates_endpoint_returns_unverified_candidates() -> None
     assert response.status_code == 200
     data = response.json()
     assert data["tax_year"] == 2025
-    assert len(data["sources"]) == 2
+    assert len(data["sources"]) == 12
+    assert sum(item["category"] == "schedule" for item in data["sources"]) == 10
     assert all(item["verification_status"] == "discovered" for item in data["sources"])
 
 
