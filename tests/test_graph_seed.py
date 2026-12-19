@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 211
+    assert len(graph.nodes) == 283
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
@@ -27,3 +27,13 @@ def test_2025_ontology_is_source_backed_and_tax_year_scoped() -> None:
     assert len(ontology.concepts) == 21
     assert all(concept.tax_years == (2025,) for concept in ontology.concepts)
     assert all(concept.status is VerificationStatus.EXTRACTED for concept in ontology.concepts)
+
+
+def test_schedule1_candidate_fields_and_cross_form_edges_are_provenance_backed() -> None:
+    graph = build_form1040_candidate_graph()
+    schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule1:2025:")]
+    assert len(schedule_fields) == 71
+    mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
+    assert len(mappings) == 2
+    assert all(edge.source_ids for edge in mappings)
+    assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
