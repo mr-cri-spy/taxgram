@@ -19,6 +19,8 @@ class FieldDataType(StrEnum):
     TEXT = "text"
     DATE = "date"
     SSN = "ssn"
+    NUMBER = "number"
+    MILES = "miles"
     ROUTING_NUMBER = "routing_number"
     ACCOUNT_NUMBER = "account_number"
 
