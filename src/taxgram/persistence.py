@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import date
 from typing import Any
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, MetaData, String, Table, Column, create_engine, insert, select, update
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, MetaData, String, Table, Column, Text, create_engine, insert, select, update
 from sqlalchemy.engine import Engine
 from .models import SourceRecord, VerificationStatus
 from .sources import SourceReviewEvent, _ALLOWED_TRANSITIONS
@@ -228,3 +228,69 @@ class SQLAlchemySourceRepository:
             "extraction_status": source.extraction_status,
             "verification_status": source.verification_status.value, "superseded_by": source.superseded_by,
         }
+
+
+# Taxpayer evidence is stored separately from public IRS source artifacts.
+evidence_documents = Table(
+    "taxgram_evidence_documents", metadata,
+    Column("evidence_id", String(64), primary_key=True),
+    Column("tenant_id", String(128), nullable=False),
+    Column("taxpayer_id", String(128), nullable=False),
+    Column("tax_year", Integer, nullable=False),
+    Column("document_type", String(80), nullable=False),
+    Column("original_filename", String(180), nullable=False),
+    Column("media_type", String(100), nullable=False),
+    Column("sha256", String(64), nullable=False),
+    Column("size_bytes", Integer, nullable=False),
+    Column("storage_key", String(1024), nullable=False),
+    Column("received_at", DateTime(timezone=True), nullable=False),
+    Column("status", String(40), nullable=False),
+)
+Index("ix_taxgram_evidence_scope", evidence_documents.c.tenant_id,
+      evidence_documents.c.taxpayer_id, evidence_documents.c.tax_year)
+
+evidence_pages = Table(
+    "taxgram_evidence_pages", metadata,
+    Column("evidence_id", String(64), ForeignKey("taxgram_evidence_documents.evidence_id", ondelete="RESTRICT"),
+           primary_key=True),
+    Column("page_number", Integer, primary_key=True),
+    Column("text", Text, nullable=False),
+)
+
+fact_candidates = Table(
+    "taxgram_fact_candidates", metadata,
+    Column("candidate_id", String(64), primary_key=True),
+    Column("tenant_id", String(128), nullable=False),
+    Column("taxpayer_id", String(128), nullable=False),
+    Column("tax_year", Integer, nullable=False),
+    Column("concept_id", String(256), nullable=False),
+    Column("value", String(100), nullable=False),
+    Column("unit", String(40), nullable=False),
+    Column("evidence_id", String(64), ForeignKey("taxgram_evidence_documents.evidence_id", ondelete="RESTRICT"),
+           nullable=False),
+    Column("page_number", Integer, nullable=False),
+    Column("quote", Text, nullable=False),
+    Column("field_label", String(300), nullable=False),
+    Column("source_value_text", String(100), nullable=False),
+    Column("extractor", String(120), nullable=False),
+    Column("confidence", String(40), nullable=True),
+    Column("created_at", DateTime(timezone=True), nullable=True),
+)
+Index("ix_taxgram_fact_candidate_scope", fact_candidates.c.tenant_id,
+      fact_candidates.c.taxpayer_id, fact_candidates.c.tax_year, fact_candidates.c.concept_id)
+
+fact_review_events = Table(
+    "taxgram_fact_review_events", metadata,
+    Column("sequence", Integer, primary_key=True, autoincrement=True),
+    Column("event_id", String(64), nullable=False, unique=True),
+    Column("candidate_id", String(64),
+           ForeignKey("taxgram_fact_candidates.candidate_id", ondelete="RESTRICT"), nullable=False),
+    Column("tenant_id", String(128), nullable=False),
+    Column("taxpayer_id", String(128), nullable=False),
+    Column("reviewer", String(200), nullable=False),
+    Column("decision", String(20), nullable=False),
+    Column("rationale", String(4000), nullable=False),
+    Column("recorded_at", DateTime(timezone=True), nullable=False),
+)
+Index("ix_taxgram_fact_review_candidate_time", fact_review_events.c.candidate_id,
+      fact_review_events.c.sequence)
