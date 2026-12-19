@@ -53,6 +53,28 @@ def graph_upstream(
             "missing_dependencies": list(result.missing_dependencies)}
 
 
+@app.get("/v1/execution/plan/{node_id}")
+def graph_execution_plan(node_id: str, tax_year: int = 2025) -> dict[str, object]:
+    """Return readiness blockers without performing any tax calculation."""
+    try:
+        plan = GraphExecutionPlanner().plan(graph, node_id, tax_year, {})
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Graph node not found") from exc
+    return {
+        "target": plan.target,
+        "tax_year": plan.tax_year,
+        "status": plan.status.value,
+        "evaluation_order": list(plan.evaluation_order),
+        "required_fact_ids": list(plan.required_fact_ids),
+        "dependency_edges": list(plan.dependency_edges),
+        "blockers": [
+            {"code": item.code, "node_id": item.node_id, "message": item.message, "edge_id": item.edge_id}
+            for item in plan.blockers
+        ],
+        "execution_performed": False,
+    }
+
+
 @app.get("/v1/sources/candidates")
 def source_candidates(tax_year: int = 2025) -> dict[str, object]:
     if tax_year != 2025:
