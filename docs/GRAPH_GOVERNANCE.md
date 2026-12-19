@@ -5,7 +5,7 @@
 The first TaxGram graph snapshot is generated from the extracted Form 1040 (2025) field catalog:
 
 - One IRS source node for Form 1040 (2025).
-- 71 FormField nodes.
+- 87 FormField nodes.
 - 21 TaxConcept nodes scoped to tax year 2025, with source-derived descriptions and REPORTED_ON mappings.
 - One `DEFINES_FIELD` edge per field from the source node.
 - `CALCULATED_FROM` edges only for arithmetic explicitly printed on the form.

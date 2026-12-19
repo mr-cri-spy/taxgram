@@ -4,9 +4,9 @@
 
 Primary source: [IRS Form 1040 (2025), PDF](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf), a two-page official form. Supplemental line instructions: [IRS Instructions for Form 1040 (2025)](https://www.irs.gov/instructions/i1040gi).
 
-TaxGram extracted 71 line-level fields from the form's income, AGI, deduction, tax, credit, payment, refund and amount-owed sections. Each field retains its tax year, page, official line code, label, data type and source identifier.
+TaxGram extracted 87 line-level fields from the form's income, AGI, deduction, tax, credit, payment, refund and amount-owed sections. Each field retains its tax year, page, official line code, label, data type and source identifier.
 
-This is not the entire taxpayer identity, address, filing-status, dependent-grid, signature or paid-preparer data model. Those sections require separate field modeling and validation.
+The 87-field line inventory also splits visible checkbox/option subfields where the form presents separate choices (including lines 3c, 4c, 5c, 7b, 12a, 12d, 16, 28 and 35). It is not the entire taxpayer identity, address, filing-status, dependent-grid, third-party-designee, signature or paid-preparer data model. Those sections require separate field modeling and validation.
 
 ## On-form dependencies extracted
 

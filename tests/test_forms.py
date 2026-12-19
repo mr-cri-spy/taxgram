@@ -3,7 +3,7 @@ from taxgram.forms import FORM1040_2025, CatalogStatus
 
 def test_2025_form1040_catalog_has_unique_source_backed_fields() -> None:
     assert FORM1040_2025.validate() == []
-    assert len(FORM1040_2025.fields) == 71
+    assert len(FORM1040_2025.fields) == 87
     assert all(field.tax_year == 2025 for field in FORM1040_2025.fields)
     assert all(field.source_id == FORM1040_2025.source_id for field in FORM1040_2025.fields)
     assert all(field.status is CatalogStatus.EXTRACTED for field in FORM1040_2025.fields)
@@ -19,3 +19,13 @@ def test_2025_form1040_schedule_references_remain_external() -> None:
     line_8 = FORM1040_2025.field("8")
     assert line_8.external_references == ("Schedule 1, line 10",)
     assert line_8.dependencies == ()
+
+
+def test_2025_form1040_checkbox_subfields_are_separate() -> None:
+    from taxgram.forms import FieldDataType
+
+    assert FORM1040_2025.field("3c").data_type is FieldDataType.BOOLEAN
+    assert FORM1040_2025.field("4c.1").data_type is FieldDataType.BOOLEAN
+    assert FORM1040_2025.field("12d-you-born").data_type is FieldDataType.BOOLEAN
+    assert FORM1040_2025.field("16-8814").data_type is FieldDataType.BOOLEAN
+    assert FORM1040_2025.field("35c-checking").data_type is FieldDataType.BOOLEAN
