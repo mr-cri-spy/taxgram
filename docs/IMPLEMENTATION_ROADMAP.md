@@ -17,9 +17,10 @@
 
 ## M2 — Ontology and graph (in progress)
 - [x] Candidate Form 1040 source node and 71 line-field nodes.
+- [x] Starter ontology with 21 source-scoped tax concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Reviewed-edge gate for default graph traversal.
-- [ ] Versioned tax ontology and concept definitions.
+- [ ] Expand ontology with reviewed statutory definitions, tax rules, eligibility conditions and exceptions.
 - [ ] Persisted graph repository and graph assertion approval workflow.
 - [ ] Interactive spatial graph explorer and lineage panels.
 - [ ] Duplicate/entity resolution and graph validation expansion.

@@ -168,13 +168,18 @@ function GraphExplorer({ graph, state }: { graph: GraphSnapshot; state: LoadStat
   const labels = new Map(graph.nodes.map((node) => [node.id, node.label]));
   const dependencies = graph.edges.filter((edge) => edge.relationship === "CALCULATED_FROM");
   const fieldCount = graph.nodes.filter((node) => node.kind === "FormField").length;
+  const conceptCount = graph.nodes.filter((node) => node.kind === "TaxConcept").length;
+  const conceptLinks = graph.edges.filter((edge) => edge.relationship === "REPORTED_ON");
   return <>
     <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Explore the typed relationships connecting IRS authority, Form 1040 fields and explicit on-form calculations."/>
     <div className="notice-bar"><ShieldCheck size={17}/><span>Current graph is an extracted Form 1040 candidate snapshot. All relationships are unreviewed and excluded from execution traversal by default.</span></div>
-    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{fieldCount} fields</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
+    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{fieldCount} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
     <div className="graph-stage"><div className="graph-grid-bg"/><div className="graph-empty"><div className="graph-empty-icon"><Network size={28}/></div><h2>{state === "loading" ? "Loading graph" : `${fieldCount} Form 1040 fields connected`}</h2><p>Source-to-field and printed arithmetic relationships are loaded with extracted status. Human review is required before these edges can participate in calculation traversal.</p><div className="graph-legend"><span><i className="dot concept"/> Tax concepts</span><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form fields</span><span><i className="dot rule"/> Tax rules</span></div></div></div>
     <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">EXTRACTED ON-FORM RELATIONSHIPS</div><h2>Calculation dependencies</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
       {dependencies.length ? dependencies.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">CALCULATED_FROM</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>) : <div className="table-empty">No calculation dependencies are available.</div>}
+    </div>
+    <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">TAX ONTOLOGY MAPPINGS</div><h2>Concepts reported on Form 1040</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
+      {conceptLinks.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">REPORTED_ON</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>)}
     </div>
   </>;
 }

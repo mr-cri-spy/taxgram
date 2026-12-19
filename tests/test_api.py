@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 72
+    assert len(data["nodes"]) == 93
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -57,3 +57,12 @@ def test_2025_form_1040_field_catalog_is_extracted_and_valid() -> None:
     assert len(data["fields"]) == 71
     line_9 = next(field for field in data["fields"] if field["line_code"] == "9")
     assert set(line_9["dependencies"]) == {"1z", "2b", "3b", "4b", "5b", "6b", "7a", "8"}
+
+
+def test_2025_tax_ontology_exposes_source_scoped_extracted_concepts() -> None:
+    response = TestClient(app).get("/v1/ontology/2025")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "extracted_not_reviewed"
+    assert len(data["concepts"]) == 21
+    assert all(concept["source_ids"] for concept in data["concepts"])

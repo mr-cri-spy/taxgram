@@ -85,6 +85,6 @@ class TaxKnowledgeGraph:
             if not edge.source_ids:
                 errors.append(f"edge missing provenance: {edge.edge_id}")
         for node in self._nodes.values():
-            if node.kind in {"TaxRule", "FormField", "Calculation"} and not node.source_ids:
+            if node.kind in {"TaxRule", "FormField", "TaxConcept", "Calculation"} and not node.source_ids:
                 errors.append(f"{node.kind} missing provenance: {node.node_id}")
         return errors
