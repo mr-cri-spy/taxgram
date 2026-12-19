@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 746
+    assert len(graph.nodes) == 780
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
@@ -34,7 +34,7 @@ def test_schedule1_candidate_fields_and_cross_form_edges_are_provenance_backed()
     schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule1:2025:")]
     assert len(schedule_fields) == 71
     mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
-    assert len(mappings) == 14
+    assert len(mappings) == 16
     assert all(edge.source_ids for edge in mappings)
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
 
@@ -141,3 +141,19 @@ def test_schedule_b_candidate_fields_and_form1040_mappings_are_provenance_backed
         ("scheduleb:2025:line:6", "form1040:2025:line:3b"),
     }.issubset({(edge.source, edge.target) for edge in mappings})
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
+
+
+def test_schedule8812_fields_and_form1040_mappings_are_provenance_backed() -> None:
+    graph = build_form1040_candidate_graph()
+    schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule8812:2025:")]
+    assert len(schedule_fields) == 33
+    mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
+    assert {
+        ("schedule8812:2025:line:14", "form1040:2025:line:19"),
+        ("schedule8812:2025:line:27", "form1040:2025:line:28"),
+    }.issubset({(edge.source, edge.target) for edge in mappings})
+    input_edges = [edge for edge in graph.edges if edge.relationship == "INPUTS_FROM"]
+    assert ("form1040:2025:line:11a", "schedule8812:2025:line:1") in {
+        (edge.source, edge.target) for edge in input_edges
+    }
+    assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings + input_edges)
