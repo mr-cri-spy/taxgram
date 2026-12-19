@@ -9,13 +9,14 @@
 - Twelve discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
 - 189 extracted Form 1040 (2025) fields covering tax period, special filing indicators, taxpayer/spouse identity and address, filing status, digital assets, four dependent columns, return lines, third-party designee, signatures and paid preparer.
 - 71 extracted Schedule 1 (2025) fields covering additional income and adjustments.
+- 52 extracted Schedule 1-A (2025) fields covering MAGI, qualified tips, overtime, passenger vehicle loan interest and enhanced senior deductions.
 - Explicit arithmetic dependencies printed on Form 1040 and Schedule 1.
-- Two extracted candidate cross-form mappings: Schedule 1 line 10 to Form 1040 line 8; Schedule 1 line 26 to Form 1040 line 10.
+- Three extracted candidate output mappings: Schedule 1 lines 10 and 26 to Form 1040 lines 8 and 10; Schedule 1-A line 38 to Form 1040 line 13b. Form 1040 line 11b also feeds Schedule 1-A line 1.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
-- In-memory candidate graph with 2 source nodes, 260 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
+- In-memory candidate graph with 3 source nodes, 312 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
 - Tax-year-aware graph traversal; unreviewed edges are excluded by default.
-- APIs for source candidates, Form 1040 fields, Schedule 1 fields, ontology, graph snapshots and candidate/reviewed traversal.
-- React workspace with source library, Form 1040 Explorer, Schedule 1 Explorer and graph dependency/ontology lineage views.
+- APIs for source candidates, Form 1040 fields, Schedule 1 and Schedule 1-A fields, ontology, graph snapshots and candidate/reviewed traversal.
+- React workspace with source library, Form 1040 Explorer, Schedule 1 and Schedule 1-A Explorers and graph dependency/ontology lineage views.
 - Deterministic Decimal calculation foundation with missing/unverified-input blocking tests.
 
 ## Not implemented yet
