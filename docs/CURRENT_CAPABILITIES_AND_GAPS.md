@@ -36,13 +36,17 @@
 - Execution of the batch retrieval/extraction command against all fourteen IRS sources and human approval of the resulting artifacts.
 - OCR for scanned pages and semantic extraction of remaining schedules, instructions, tax rules and source locators.
 - Human review and approval of the extracted form catalogs, ontology and graph assertions.
+- OCR for scanned taxpayer documents and W-2/1099/K-1/broker/property document extraction adapters.
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
-- Evidence upload, extraction, taxpayer workspace or human-review UI.
-- Persisted taxpayer fact submission/reconciliation API and evidence-to-fact approval workflow required to supply verified facts to the execution planner.
+- PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
+- SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.
+- Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.
+- In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
+- Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
 - Reviewed tax calculation specifications and graph-driven execution of schedule calculations and Form 1040.
-- Production authentication, RBAC, tenant isolation, security review and deployment.
+- Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.
 
 ## Trust statement
 
-The source candidates are discovered, not retrieved or approved. The graph and ontology are extracted candidate snapshots, not approved tax knowledge. All current graph edges and concepts are unreviewed and excluded from default execution traversal. The new planner reports these approval blockers; it does not execute calculations or promote candidate edges. No full return calculation or filing-ready output is claimed.
+The source candidates are discovered, not retrieved or approved. The graph and ontology are extracted candidate snapshots, not approved tax knowledge. All current graph edges and concepts are unreviewed and excluded from default execution traversal. The graph execution planner reports approval blockers; it does not execute calculations or promote candidate edges. Taxpayer evidence candidates remain unverified until explicitly reviewed, and the evidence repository is not an authentication boundary. No full return calculation or filing-ready output is claimed.
