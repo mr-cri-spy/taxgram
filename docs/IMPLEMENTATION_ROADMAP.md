@@ -16,7 +16,7 @@
 - [ ] Extraction workers and source coverage reports.
 
 ## M2 — Ontology and graph (in progress)
-- [x] Candidate Form 1040 source node and 71 line-field nodes.
+- [x] Candidate Form 1040 source node and 87 line-field nodes.
 - [x] Starter ontology with 21 source-scoped tax concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Reviewed-edge gate for default graph traversal.
@@ -26,7 +26,7 @@
 - [ ] Duplicate/entity resolution and graph validation expansion.
 
 ## M3 — Form intelligence
-- [x] Extract 71 line-level Form 1040 2025 fields from official PDF.
+- [x] Extract 87 line-level Form 1040 2025 fields from official PDF.
 - [x] Capture explicit on-form arithmetic dependencies and external schedule references.
 - [ ] Complete identity, filing status, dependent and signature field models.
 - [ ] Human-review and approve field inventory and dependency mappings.
