@@ -16,9 +16,9 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Candidate Schedule 1-A catalog with 52 fields for tips, overtime, passenger-vehicle loan interest and the enhanced senior deduction.
 - Candidate Schedule 2 catalog with 59 fields for additional taxes, recaptures and tax totals.
 - Candidate Schedule 3 catalog with 35 fields for nonrefundable credits, refundable credits and other payments.
-- Candidate Schedule A catalog with 29 fields for medical, SALT, mortgage interest, charity and other itemized deductions.
+- Candidate Schedule A catalog with 30 fields for medical, SALT, mortgage interest, charity and other itemized deductions.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 6 IRS source nodes, 435 form-field nodes and 21 concept nodes.
+- Candidate knowledge graph with 6 IRS source nodes, 436 form-field nodes and 21 concept nodes.
 - Explicit Schedule 1 line 10 → Form 1040 line 8 and Schedule 1 line 26 → Form 1040 line 10 mappings.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
 - FastAPI APIs for source candidates, Form 1040 fields, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3 and Schedule A fields, ontology and graph snapshots/traversal.
