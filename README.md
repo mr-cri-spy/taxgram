@@ -12,10 +12,10 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Twelve 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
 - Batch retrieval plus page-level PDF text extraction with OCR-needed states.
 - Candidate Form 1040 catalog with 189 fields across identity, filing status, dependents, return lines, third-party designee, signature and paid-preparer sections.
-- Candidate Schedule 1 catalog with 71 additional-income and adjustment fields.
-- Candidate Schedule 2 catalog with 60 additional-tax fields.
+- Candidate Schedule 1 catalog with 73 additional-income and adjustment fields.
+- Candidate Schedule 2 catalog with 62 additional-tax fields.
 - Starter US individual-tax ontology with 21 source-scoped Form 1040 concepts and field mappings.
-- Candidate knowledge graph with 3 IRS source nodes, 320 form-field nodes and 21 concept nodes.
+- Candidate knowledge graph with 3 IRS source nodes, 324 form-field nodes and 21 concept nodes.
 - Four explicit Schedule 1/Schedule 2 output mappings to Form 1040 lines 8, 10, 17 and 23.
 - Default graph traversal excludes unreviewed edges; candidate traversal requires explicit opt-in.
 - FastAPI APIs for source candidates, Form 1040 fields, Schedule 1 fields, Schedule 2 fields, ontology and graph snapshots/traversal.
