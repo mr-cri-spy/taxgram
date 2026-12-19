@@ -3,47 +3,49 @@
 ## M0 — Repository foundation
 - [x] Independent TaxGram package and API namespace.
 - [x] Typed source, fact, graph node and edge models.
-- [x] Tax-year-filtered upstream traversal with reviewed-edge gate.
+- [x] Tax-year-filtered traversal with reviewed-edge gate.
 - [x] Decimal deterministic calculation foundation.
-- [x] Source governance, PDF retrieval and initial source persistence.
+- [x] Source governance, bounded PDF retrieval, content-addressed storage and initial source persistence.
 
 ## M1 — IRS source intelligence (in progress)
-- [x] Candidate Form 1040 2025 and instructions metadata from the uploaded source register.
+- [x] Register Form 1040 and instructions as 2025 source candidates.
+- [x] Add ten core 2025 supporting schedules to the source registry.
 - [x] Bounded official HTTPS PDF retrieval and content-addressed local artifact store.
 - [x] SQLAlchemy source repository and first Alembic migration.
-- [ ] Retrieve, hash and independently review the candidate IRS documents.
-- [ ] Managed PostgreSQL and encrypted object storage.
-- [ ] Extraction workers and source coverage reports.
+- [ ] Batch retrieve all 12 candidate documents and persist their artifact metadata.
+- [ ] Independently review source version, completeness and tax-year applicability.
+- [ ] Managed PostgreSQL, encrypted object storage and extraction workers.
+- [ ] Source coverage and freshness reports.
 
 ## M2 — Ontology and graph (in progress)
-- [x] Candidate Form 1040 source node and 87 line-field nodes.
-- [x] Starter ontology with 21 source-scoped tax concepts and field mappings.
+- [x] Candidate Form 1040 source node and 87 line/option field nodes.
+- [x] Starter ontology with 21 source-scoped concepts and field mappings.
 - [x] Explicit on-form arithmetic relationships with provenance.
 - [x] Reviewed-edge gate for default graph traversal.
-- [ ] Expand ontology with reviewed statutory definitions, tax rules, eligibility conditions and exceptions.
-- [ ] Persisted graph repository and graph assertion approval workflow.
-- [ ] Interactive spatial graph explorer and lineage panels.
+- [ ] Expand ontology with reviewed statutory definitions, rules, eligibility conditions and exceptions.
+- [ ] Persist graph assertions and add governed approval workflow.
+- [ ] Interactive graph explorer and lineage panels.
 - [ ] Duplicate/entity resolution and graph validation expansion.
 
-## M3 — Form intelligence
-- [x] Extract 87 line-level Form 1040 2025 fields from official PDF.
-- [x] Capture explicit on-form arithmetic dependencies and external schedule references.
-- [ ] Complete identity, filing status, dependent and signature field models.
-- [ ] Human-review and approve field inventory and dependency mappings.
-- [ ] Ingest and model referenced schedules and their fields.
+## M3 — Form and schedule intelligence
+- [x] Extract 87 Form 1040 (2025) line/option fields.
+- [x] Capture printed arithmetic and external schedule references.
+- [ ] Complete identity, address, filing status, dependent, designee and signature field models.
+- [ ] Retrieve, extract and model supporting schedules and their fields.
+- [ ] Review and approve form/schedule field inventories and dependencies.
 
 ## M4 — Execution
 - [ ] Evidence-to-fact mapping and conflict review.
 - [ ] Approved rule registry and tax-year selection.
-- [ ] Calculation catalogue migration and regression tests.
+- [ ] Schedule-specific calculation specifications and regression tests.
 - [ ] Graph-driven dependency execution, blocked reasons and output lineage.
 
 ## M5 — Product and governance
-- [x] React/TypeScript workspace shell and API-backed source/form/graph pages.
+- [x] React/TypeScript workspace and API-backed source/form/graph pages.
 - [ ] Evidence review, ontology studio and calculation workbench.
 - [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
 
 ## M6 — Demonstration and deployment
-- [ ] Synthetic scenarios and end-to-end acceptance.
+- [ ] Synthetic end-to-end tax scenarios.
 - [ ] Security/privacy tests, CI and deployment runbook.
 - [ ] Tax-professional review before any filing-oriented claims.
