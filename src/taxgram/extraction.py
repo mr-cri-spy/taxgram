@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import tempfile
+from io import BytesIO
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -62,9 +63,11 @@ class PDFTextExtractor:
         actual_sha = hashlib.sha256(content).hexdigest()
         if actual_sha != source_sha256.lower():
             raise ValueError("PDF bytes do not match the registered source SHA-256")
-        reader = PdfReader(content, strict=False)
+        reader = PdfReader(BytesIO(content), strict=False)
         if reader.is_encrypted:
             raise ValueError("encrypted IRS source PDFs are not supported for extraction")
+        if len(reader.pages) == 0:
+            raise ValueError("PDF contains no pages")
         if len(reader.pages) > self.max_pages:
             raise ValueError("PDF page count exceeds configured extraction limit")
         pages: list[ExtractedPage] = []
