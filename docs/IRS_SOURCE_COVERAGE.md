@@ -2,7 +2,7 @@
 
 ## Candidate source inventory
 
-TaxGram registers the following 2025 IRS documents as source candidates. The official IRS prior-year PDF directory lists the supporting schedule filenames and document titles. See the [IRS prior-year PDF directory](https://www.irs.gov/downloads/irs-prior) and [IRS prior-year directory listing](https://www.irs.gov/downloads/irs-prior?order=name&page=16&sort=desc).
+TaxGram registers the following 2025 IRS documents as source candidates. The official IRS prior-year PDF directory lists the supporting schedule filenames and titles. See the [IRS prior-year PDF directory](https://www.irs.gov/downloads/irs-prior) and [IRS prior-year directory listing](https://www.irs.gov/downloads/irs-prior?order=name&page=16&sort=desc).
 
 | Source ID | Document | Official PDF URL | TaxGram status |
 |---|---|---|---|
@@ -19,7 +19,7 @@ TaxGram registers the following 2025 IRS documents as source candidates. The off
 | irs:schedule-e:2025:v1 | Schedule E (2025) | https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf | discovered |
 | irs:schedule-8812:2025:v1 | Schedule 8812 (2025) | https://www.irs.gov/pub/irs-prior/f1040s8--2025.pdf | discovered |
 
-The source candidate API returns all 12 records. Their candidate status means TaxGram has not yet retrieved, hashed, extracted or reviewed the documents. A listed URL is not a verified source artifact.
+The source candidate API returns all 12 records. Candidate status means TaxGram has not yet retrieved, hashed, extracted or reviewed the documents. A listed URL is not a verified source artifact.
 
 ## Why these schedules
 
@@ -35,8 +35,10 @@ This is an initial source coverage set, not a claim that every possible supporti
 - Original bytes are stored under a content-addressed SHA-256 key.
 - Existing objects are re-hashed before reuse.
 - Writes use a temporary file, fsync and atomic replace; file permissions are restricted.
-- Review events are append-only. A source is usable for a tax year only after the source has been retrieved, hash-verified and explicitly reviewed.
+- The batch command is `python -m taxgram.cli`; it continues after individual source failures and reports a per-source result.
+- Successful retrieval hashes and timestamps are persisted in the SQL source registry.
+- Retrieval does not transition a source to `source_verified` or `reviewed`. Human review remains a separate step.
 
 ## Current limitations
 
-The source-document store is a local filesystem adapter. Candidate metadata is exposed through the API, but no live batch retrieval or human source-review of these 12 documents has yet been completed. Managed object storage, production PostgreSQL deployment, extraction workers and coverage monitoring remain future work.
+The source-document store is a local filesystem adapter. The batch command is implemented but has not been executed against all twelve IRS URLs in this development run. Managed object storage, production PostgreSQL operations, extracted text storage and background extraction workers remain future work.
