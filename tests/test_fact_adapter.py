@@ -141,7 +141,7 @@ def test_conflicting_same_payer_values_cannot_materialize(repository) -> None:
         "candidate-1", "tenant-a", "taxpayer-1", 2025
     )
 
-    assert result.status is FactMaterializationStatus.BLOCKED_REVIEW
+    assert result.status is FactMaterializationStatus.BLOCKED_CONFLICT
     assert result.fact is None
 
 
