@@ -3,7 +3,7 @@ from taxgram.schedule_a import SCHEDULEA_2025, SCHEDULEA_SOURCE_ID
 
 def test_2025_schedule_a_catalog_has_unique_source_backed_fields() -> None:
     assert SCHEDULEA_2025.validate() == []
-    assert len(SCHEDULEA_2025.fields) == 29
+    assert len(SCHEDULEA_2025.fields) == 30
     assert all(field.tax_year == 2025 for field in SCHEDULEA_2025.fields)
     assert all(field.source_id == SCHEDULEA_SOURCE_ID for field in SCHEDULEA_2025.fields)
 
