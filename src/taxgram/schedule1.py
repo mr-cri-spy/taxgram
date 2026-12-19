@@ -39,6 +39,8 @@ def _field(
 
 
 _FIELDS = (
+    _field("header.name", "Name shown on Form 1040, 1040-SR, or 1040-NR", 1, FieldDataType.TEXT),
+    _field("header.ssn", "Taxpayer social security number", 1, FieldDataType.SSN),
     _field("header.1099k_personal_loss", "2025 Form 1099-K amount included in error or for personal items sold at a loss", 1),
     _field("1", "Taxable refunds, credits, or offsets of state and local income taxes", 1),
     _field("2a", "Alimony received", 1),
