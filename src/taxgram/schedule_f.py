@@ -53,7 +53,7 @@ _EXPENSE_LABELS = {
     "21b": "Other interest",
     22: "Labor hired less employment credits",
     23: "Pension and profit-sharing plans",
-    24a: "Rent or lease of vehicles, machinery and equipment",
+    "24a": "Rent or lease of vehicles, machinery and equipment",
     "24b": "Rent or lease of other property",
     25: "Repairs and maintenance",
     26: "Seeds and plants",
