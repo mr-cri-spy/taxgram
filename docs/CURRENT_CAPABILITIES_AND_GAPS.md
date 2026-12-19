@@ -5,6 +5,8 @@
 - Typed source, taxpayer fact, graph node and graph edge domain models.
 - Append-only in-memory and SQLAlchemy source registry/review history.
 - Official-host bounded PDF retrieval and content-addressed local storage.
+- Batch IRS source ingestion orchestration and CLI with per-document outcomes.
+- Idempotent source registration and persisted retrieval timestamp/SHA-256 metadata; changed bytes require a new source version.
 - Initial Alembic source registry migration.
 - Twelve discovered 2025 IRS source candidates: Form 1040, instructions and ten core supporting schedules.
 - 87 extracted Form 1040 (2025) line/option fields with explicitly printed arithmetic dependencies.
@@ -17,8 +19,8 @@
 
 ## Not implemented yet
 
-- Batch retrieval, content hashing and human approval of the twelve IRS source candidates.
-- Persistence of retrieved-document metadata and storage keys to the source registry.
+- Execution of the batch retrieval command against all twelve IRS sources and human approval of the resulting artifacts.
+- Durable extracted text, page/line spans and extraction confidence.
 - Full Form 1040 identity, address, filing status, dependent, third-party designee and signature fields.
 - Human review and approval of the extracted form catalog, ontology and graph assertions.
 - Extraction and field modeling for supporting schedules and their instructions.
