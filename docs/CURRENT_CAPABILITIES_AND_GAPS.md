@@ -20,7 +20,7 @@
 - 33 extracted Schedule 8812 (2025) fields covering child tax credit, other dependent credit and additional child tax credit.
 - 25 extracted Schedule SE (2025) fields covering net earnings, Social Security/Medicare tax and the half-SE-tax deduction.
 - 84 extracted Schedule F (2025) fields covering farm income, expenses, inventory/accrual method and net farm profit/loss.
-- Explicit arithmetic dependencies printed on Form 1040 and Schedule 1.
+- Explicit arithmetic dependencies captured across Form 1040 and the modeled supporting schedules, with source-specific provenance.
 - Provenance-bearing candidate cross-form mappings connect Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 to their printed destination fields and source inputs.
 - Starter 2025 individual-tax ontology with 21 source-scoped concepts and REPORTED_ON mappings.
 - In-memory candidate graph with 13 source nodes, 857 form-field nodes, 21 concept nodes and provenance-bearing extracted edges.
