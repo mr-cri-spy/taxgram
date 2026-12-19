@@ -10,24 +10,28 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Append-only source review events with controlled verification transitions.
 - Candidate 2025 Form 1040 and instructions metadata, explicitly marked discovered rather than verified.
 - Bounded official-source PDF retrieval with redirect host checks, content validation and content-addressed local storage.
-- SQLAlchemy source metadata and review-event repository.
-- Initial Alembic migration for source records and append-only review history.
-- Explicit fact states; missing and unknown are never silently converted to zero.
-- Tax-year-filtered graph traversal and provenance checks.
-- Decimal deterministic calculations that require verified facts.
-- FastAPI health and graph traversal API.
-- Tests for source governance, safe retrieval, SQL persistence and calculation blocking.
-
-**Important:** candidate source metadata is not the same as a retrieved, verified source. The graph and active source registry remain empty until source documents are retrieved and reviewed.
+- SQLAlchemy source metadata and review-event repository with an Alembic migration.
+- FastAPI health, graph and 2025 source-candidate APIs.
+- Responsive React/TypeScript workspace with overview, IRS source library, graph explorer, calculation workbench and trust architecture views.
+- Dashboard and source library consume live API responses; unimplemented tax capabilities are clearly shown as empty or planned.
 
 ## Quick start
+
+Backend:
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -e '.[dev]'
-pytest -q
 uvicorn taxgram.api:app --reload
+```
+
+Frontend (in a second terminal):
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
 For database migrations, set `DATABASE_URL` and run `alembic upgrade head`.
