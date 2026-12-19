@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 432
+    assert len(graph.nodes) == 462
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
@@ -34,7 +34,7 @@ def test_schedule1_candidate_fields_and_cross_form_edges_are_provenance_backed()
     schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule1:2025:")]
     assert len(schedule_fields) == 71
     mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
-    assert len(mappings) == 7
+    assert len(mappings) == 8
     assert all(edge.source_ids for edge in mappings)
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
 
@@ -76,3 +76,18 @@ def test_schedule3_candidate_fields_and_form1040_credit_payment_mappings_are_pro
         ("schedule3:2025:line:15", "form1040:2025:line:31"),
     }.issubset({(edge.source, edge.target) for edge in mappings})
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings)
+
+
+def test_schedule_a_candidate_fields_and_form1040_lineage_are_provenance_backed() -> None:
+    graph = build_form1040_candidate_graph()
+    schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedulea:2025:")]
+    assert len(schedule_fields) == 29
+    mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
+    assert ("schedulea:2025:line:17", "form1040:2025:line:12e") in {
+        (edge.source, edge.target) for edge in mappings
+    }
+    input_edges = [edge for edge in graph.edges if edge.relationship == "INPUTS_FROM"]
+    assert ("form1040:2025:line:11b", "schedulea:2025:line:2") in {
+        (edge.source, edge.target) for edge in input_edges
+    }
+    assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in mappings + input_edges)
