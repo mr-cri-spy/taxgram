@@ -107,7 +107,6 @@ def test_pdf_store_is_content_addressed_and_rejects_untrusted_source(tmp_path) -
     assert artifact.size_bytes == len(b"%PDF-1.7\nsynthetic test bytes")
     assert (tmp_path / artifact.storage_key).read_bytes() == b"%PDF-1.7\nsynthetic test bytes"
     assert store.store_pdf(source, b"%PDF-1.7\nsynthetic test bytes").sha256 == artifact.sha256
-
     untrusted = SourceRecord("third-party", "Third-party PDF", "https://example.com/file.pdf", "other")
     with pytest.raises(ValueError, match="official authority allowlist"):
         store.store_pdf(untrusted, b"%PDF-1.7\nbytes")
@@ -123,3 +122,50 @@ def test_pdf_store_rejects_bad_pdf_and_size_limit(tmp_path) -> None:
         store.store_pdf(source, b"not a pdf")
     with pytest.raises(ValueError, match="size limit"):
         store.store_pdf(source, b"%PDF-1.7\nthis is too long")
+
+
+def test_official_source_fetcher_retrieves_pdf_with_mock_transport(tmp_path) -> None:
+    import httpx
+    from taxgram.source_catalog import candidate_irs_sources_2025
+    from taxgram.source_fetch import OfficialSourceFetcher
+    from taxgram.source_store import FilesystemSourceDocumentStore
+
+    payload = b"%PDF-1.7\nmock official IRS document"
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, headers={"content-type": "application/pdf"}, content=payload))
+    source = candidate_irs_sources_2025()[0]
+    artifact = OfficialSourceFetcher(FilesystemSourceDocumentStore(tmp_path), transport=transport).fetch(source)
+    assert artifact.sha256
+    assert (tmp_path / artifact.storage_key).read_bytes() == payload
+
+
+def test_official_source_fetcher_blocks_untrusted_redirect(tmp_path) -> None:
+    import httpx
+    from taxgram.source_catalog import candidate_irs_sources_2025
+    from taxgram.source_fetch import OfficialSourceFetcher
+    from taxgram.source_store import FilesystemSourceDocumentStore
+
+    transport = httpx.MockTransport(lambda request: httpx.Response(302, headers={"location": "https://example.com/steal"}))
+    source = candidate_irs_sources_2025()[0]
+    fetcher = OfficialSourceFetcher(FilesystemSourceDocumentStore(tmp_path), transport=transport)
+    with pytest.raises(ValueError, match="official HTTPS allowlist"):
+        fetcher.fetch(source)
+
+
+def test_sqlalchemy_source_repository_persists_append_only_review_history() -> None:
+    from sqlalchemy import create_engine
+    from taxgram.persistence import SQLAlchemySourceRepository, create_schema
+
+    engine = create_engine("sqlite+pysqlite:///:memory:", future=True)
+    create_schema(engine)
+    repository = SQLAlchemySourceRepository(engine)
+    source = SourceRecord(
+        "irs:form1040:2025:db", "Form 1040 (2025)", "https://www.irs.gov/pub/irs-prior/f1040--2025.pdf",
+        "form", (2025,), retrieved_at=datetime(2026, 12, 19, tzinfo=UTC), content_sha256="b" * 64,
+    )
+    repository.register(source)
+    assert repository.current_status(source.source_id) is VerificationStatus.DISCOVERED
+    for event_id, status in (("z-event", VerificationStatus.EXTRACTED), ("a-event", VerificationStatus.SOURCE_VERIFIED), ("m-event", VerificationStatus.REVIEWED)):
+        repository.record_review(SourceReviewEvent(event_id, source.source_id, status, "reviewer", "verified metadata", datetime(2026, 12, 19, tzinfo=UTC)))
+    assert repository.current_status(source.source_id) is VerificationStatus.REVIEWED
+    assert repository.is_usable(source.source_id, 2025)
+    assert not repository.is_usable(source.source_id, 2024)
