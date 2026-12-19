@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 
 from .forms import FORM1040_2025
 from .graph_seed import build_form1040_candidate_graph
+from .ontology import build_2025_form1040_ontology
 from .source_catalog import candidate_irs_sources_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
@@ -85,5 +86,41 @@ def form_1040_2025_fields() -> dict[str, object]:
                 "status": field.status.value,
             }
             for field in FORM1040_2025.fields
+        ],
+    }
+
+
+@app.get("/v1/ontology/2025")
+def ontology_2025() -> dict[str, object]:
+    ontology = build_2025_form1040_ontology()
+    return {
+        "version": ontology.version,
+        "tax_year": 2025,
+        "status": "extracted_not_reviewed",
+        "concepts": [
+            {
+                "concept_id": concept.concept_id,
+                "canonical_name": concept.canonical_name,
+                "definition": concept.definition,
+                "aliases": list(concept.aliases),
+                "category": concept.category.value,
+                "tax_years": list(concept.tax_years),
+                "source_field_id": concept.source_field_id,
+                "source_ids": list(concept.source_ids),
+                "status": concept.status.value,
+            }
+            for concept in ontology.concepts
+        ],
+        "relationships": [
+            {
+                "relationship_id": relationship.relationship_id,
+                "concept_id": relationship.concept_id,
+                "field_id": relationship.field_id,
+                "predicate": relationship.predicate,
+                "tax_year": relationship.tax_year,
+                "source_ids": list(relationship.source_ids),
+                "status": relationship.status.value,
+            }
+            for relationship in ontology.relationships
         ],
     }
