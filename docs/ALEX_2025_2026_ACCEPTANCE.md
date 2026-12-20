@@ -136,3 +136,17 @@ A user must be able to traverse backward from a Form 1040 output line to every s
 ## 9. Pass criteria
 
 The test passes only when all populated values are supported by approved facts and reviewed year-specific rules; all calculations are deterministic; all outputs have complete provenance; all official-source comparisons reconcile; and missing payment inputs remain explicitly missing. A successful API response, a non-empty graph or a passing unit-test suite alone is not a pass.
+
+
+## 6. Conditional 2025 total-tax arithmetic fixture
+
+A synthetic runtime integration test now exercises the Form 1040 arithmetic chain from line 16 through line 24:
+
+- Line 18 = line 16 + line 17.
+- Line 21 = line 19 + line 20.
+- Line 22 = max(0, line 18 − line 21).
+- Line 24 = line 22 + line 23.
+
+For the Alex fixture, line 16 is $4,895 and the test supplies explicit, evidence-tagged zero facts for lines 17, 19, 20 and 23. Under those explicit scenario assumptions, line 24 evaluates to $4,895 and carries evidence/rule lineage through the graph.
+
+This is a deterministic arithmetic integration test, not a tax-professional approval or proof that all relevant forms have been ruled out. The scenario's original statement of no other income, deductions or credits does not by itself establish that no other taxes apply. The zero for line 23 must be supported by a completed form-determination/review process in a real return. Likewise, no withholding or payment facts were supplied, so refund and amount-owed outputs remain unavailable.
