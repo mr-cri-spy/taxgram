@@ -201,13 +201,14 @@ class SQLAlchemyCalculationRuleRepository:
     def get_approved(
         self, rule_id: str, version: str, tax_year: int
     ) -> ReviewedCalculationRule | None:
-        with self.engine.connect() as connection:
+        with self.engine.begin() as connection:
             row = connection.execute(
                 select(calculation_rules).where(
                     calculation_rules.c.rule_id == rule_id,
                     calculation_rules.c.version == version,
                     calculation_rules.c.tax_year == tax_year,
                 )
+                .with_for_update()
             ).mappings().one_or_none()
             if row is None:
                 return None
@@ -275,7 +276,9 @@ class SQLAlchemyCalculationRuleRepository:
     def _require_approved_sources(connection: Any, rule: Any) -> None:
         for source_id in rule["source_ids"]:
             source = connection.execute(
-                select(source_records).where(source_records.c.source_id == source_id)
+                select(source_records)
+                .where(source_records.c.source_id == source_id)
+                .with_for_update()
             ).mappings().one_or_none()
             if source is None:
                 raise ValueError(f"calculation rule source is not registered: {source_id}")
