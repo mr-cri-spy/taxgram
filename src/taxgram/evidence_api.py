@@ -31,11 +31,6 @@ def get_evidence_ingestion() -> TaxpayerEvidenceIngestion:
             "DATABASE_URL and TAXGRAM_EVIDENCE_STORE are required for evidence uploads"
         )
     engine = create_engine_from_url(database_url)
-    max_bytes = int(os.environ.get("TAXGRAM_MAX_EVIDENCE_BYTES", str(20 * 1024 * 1024)))
-    max_pages = int(os.environ.get("TAXGRAM_MAX_EVIDENCE_PAGES", "500"))
-    if max_bytes <= 0 or max_pages <= 0:
-        engine.dispose()
-        raise EvidenceUploadUnavailable("evidence upload limits must be positive")
-    vault = FilesystemEvidenceVault(storage_root, max_bytes=max_bytes, max_pages=max_pages)
+    vault = FilesystemEvidenceVault(storage_root)
     repository = SQLAlchemyEvidenceRepository(engine)
     return TaxpayerEvidenceIngestion(vault, repository)
