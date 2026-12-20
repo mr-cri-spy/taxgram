@@ -1,0 +1,14 @@
+projects:
+  - name: TaxGram
+    environments:
+      - name: Demo
+        services:
+          - type: web
+            name: taxgram-1040-studio
+            runtime: docker
+            plan: free
+            region: singapore
+            branch: feat/1040-two-year-exercise
+            autoDeployTrigger: "off"
+            dockerfilePath: ./Dockerfile.exercise
+            healthCheckPath: /health
