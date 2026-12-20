@@ -290,3 +290,122 @@ def test_runtime_blocks_tax_table_rows_without_approved_source() -> None:
 
     assert result.status is RuntimeStatus.BLOCKED
     assert any(item.code == "tax_table_source_unapproved" for item in result.blockers)
+
+
+def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
+    from taxgram.calculations import TaxTableRow
+
+    graph = TaxKnowledgeGraph()
+    node_ids = (
+        "wages", "interest", "standard_deduction", "overtime_deduction",
+        "total_income", "agi", "income_after_standard", "taxable_income", "income_tax",
+    )
+    for node_id in node_ids:
+        source_id = f"source:{node_id}"
+        graph.add_node(TaxNode(
+            source_id, "IRS_Source", source_id, 2025, (source_id,),
+            {"catalog_status": "reviewed"},
+        ))
+        graph.add_node(TaxNode(
+            node_id, "FormField", node_id, 2025, (source_id,),
+            {"catalog_status": "reviewed"},
+        ))
+        graph.add_edge(TaxEdge(
+            f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025,
+            (source_id,), verification_status=VerificationStatus.REVIEWED,
+        ))
+
+    dependencies = {
+        "total_income": ("wages", "interest"),
+        "agi": ("total_income",),
+        "income_after_standard": ("agi", "standard_deduction"),
+        "taxable_income": ("income_after_standard", "overtime_deduction"),
+        "income_tax": ("taxable_income",),
+    }
+    for target, inputs in dependencies.items():
+        for source in inputs:
+            graph.add_edge(TaxEdge(
+                f"{source}-to-{target}", source, target, "CALCULATED_FROM", 2025,
+                ("irs:instructions1040:2025",),
+                verification_status=VerificationStatus.REVIEWED,
+            ))
+
+    facts = {
+        "wages": FactValue(
+            "fact:wages", "wages", Decimal("60000"), 2025, FactStatus.VERIFIED,
+            ("evidence:w2:box1",),
+        ),
+        "interest": FactValue(
+            "fact:interest", "interest", Decimal("500"), 2025, FactStatus.VERIFIED,
+            ("evidence:1099int:box1",),
+        ),
+        "standard_deduction": FactValue(
+            "fact:standard-deduction", "standard_deduction", Decimal("15750"), 2025,
+            FactStatus.VERIFIED, ("evidence:irs:2025-standard-deduction",),
+        ),
+        "overtime_deduction": FactValue(
+            "fact:overtime-deduction", "overtime_deduction", Decimal("2000"), 2025,
+            FactStatus.VERIFIED, ("evidence:employer:qualified-overtime",),
+        ),
+    }
+    source_ids = ("irs:instructions1040:2025",)
+    authority_uris = ("https://www.irs.gov/instructions/i1040gi",)
+    rules = {
+        "total_income": ReviewedCalculationRule(
+            "rule:total-income", "2025.1",
+            CalculationSpec("calc:total-income", 2025, "sum", ("wages", "interest"), "total_income"),
+            source_ids, authority_uris, VerificationStatus.REVIEWED,
+        ),
+        "agi": ReviewedCalculationRule(
+            "rule:agi", "2025.1",
+            CalculationSpec("calc:agi", 2025, "sum", ("total_income",), "agi"),
+            source_ids, authority_uris, VerificationStatus.REVIEWED,
+        ),
+        "income_after_standard": ReviewedCalculationRule(
+            "rule:income-after-standard", "2025.1",
+            CalculationSpec(
+                "calc:income-after-standard", 2025, "subtract",
+                ("agi", "standard_deduction"), "income_after_standard",
+            ),
+            source_ids, authority_uris, VerificationStatus.REVIEWED,
+        ),
+        "taxable_income": ReviewedCalculationRule(
+            "rule:taxable-income", "2025.1",
+            CalculationSpec(
+                "calc:taxable-income", 2025, "subtract",
+                ("income_after_standard", "overtime_deduction"), "taxable_income",
+            ),
+            source_ids, authority_uris, VerificationStatus.REVIEWED,
+        ),
+        "income_tax": ReviewedCalculationRule(
+            "rule:form1040-line16", "2025.1",
+            CalculationSpec(
+                "calc:form1040-line16", 2025, "tax_table_lookup", ("taxable_income",),
+                "income_tax", filing_status="single",
+                tax_table_rows=(TaxTableRow(
+                    "irs-2025-single-42750-42800", 2025, "single",
+                    Decimal("42750"), Decimal("42800"), Decimal("4895"),
+                    "irs:instructions1040:2025",
+                ),),
+            ),
+            source_ids, authority_uris, VerificationStatus.REVIEWED,
+        ),
+    }
+
+    result = ReviewedGraphCalculationRuntime().execute(
+        graph, "income_tax", 2025, facts, rules, as_of=date(2025, 12, 31)
+    )
+
+    assert result.status is RuntimeStatus.COMPLETE
+    assert result.value == Decimal("4895")
+    assert [step.output_value for step in result.trace] == [
+        Decimal("60500"), Decimal("60500"), Decimal("44750"),
+        Decimal("42750"), Decimal("4895"),
+    ]
+    assert set(result.output_fact.evidence_ids) == {
+        "evidence:w2:box1",
+        "evidence:1099int:box1",
+        "evidence:irs:2025-standard-deduction",
+        "evidence:employer:qualified-overtime",
+    }
+    assert result.trace[-1].lookup_row_id == "irs-2025-single-42750-42800"
