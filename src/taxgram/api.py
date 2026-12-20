@@ -2,10 +2,14 @@
 import os
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import SQLAlchemyError
+from pypdf.errors import PdfReadError
 
 from .auth_dependencies import require_authenticated_principal
+from .authorization import AuthorizationError, TaxGramRole, require_taxpayer_scope
+from .evidence_api import EvidenceUploadUnavailable, get_evidence_ingestion
 from .authorization import AuthenticatedPrincipal
 from .forms import FORM1040_2025
 from .execution import GraphExecutionPlanner
@@ -516,6 +520,68 @@ def current_identity(
         "taxpayer_access_count": len(principal.taxpayer_ids),
     }
 
+
+_MAX_EVIDENCE_UPLOAD_BYTES = 20 * 1024 * 1024
+
+
+@app.post("/v1/taxpayers/{taxpayer_id}/evidence")
+async def upload_taxpayer_evidence(
+    taxpayer_id: str,
+    tax_year: int = Form(...),
+    document_type: str = Form(...),
+    file: UploadFile = File(...),
+    principal: AuthenticatedPrincipal = Depends(require_authenticated_principal),
+) -> dict[str, object]:
+    """Accept a PDF only for a taxpayer explicitly granted by the verified principal.
+
+    The route is disabled unless an operator explicitly enables it and configures
+    durable database and private evidence storage. Tenant scope comes from the
+    verified token, never from a request field.
+    """
+    if os.environ.get("TAXGRAM_EVIDENCE_UPLOAD_ENABLED", "false").strip().lower() != "true":
+        raise HTTPException(status_code=503, detail="Taxpayer evidence uploads are disabled")
+    if not principal.roles.intersection({TaxGramRole.TAXPAYER, TaxGramRole.PREPARER}):
+        raise HTTPException(status_code=403, detail="A taxpayer or preparer role is required")
+    try:
+        require_taxpayer_scope(principal, principal.tenant_id, taxpayer_id)
+    except AuthorizationError as exc:
+        raise HTTPException(status_code=403, detail="Taxpayer access is not granted") from exc
+
+    try:
+        ingestion = get_evidence_ingestion()
+    except EvidenceUploadUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Durable evidence storage is not configured") from exc
+
+    content = await file.read(_MAX_EVIDENCE_UPLOAD_BYTES + 1)
+    if len(content) > _MAX_EVIDENCE_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Evidence PDF exceeds the 20 MiB upload limit")
+    try:
+        result = ingestion.ingest_pdf(
+            tenant_id=principal.tenant_id,
+            taxpayer_id=taxpayer_id,
+            tax_year=tax_year,
+            document_type=document_type,
+            filename=file.filename or "taxpayer-upload.pdf",
+            content=content,
+        )
+    except (ValueError, PdfReadError) as exc:
+        raise HTTPException(status_code=400, detail="Uploaded PDF is invalid or has unsupported content") from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail="Evidence scope validation failed") from exc
+    except SQLAlchemyError as exc:
+        raise HTTPException(status_code=503, detail="Evidence database is unavailable") from exc
+
+    return {
+        "evidence_id": result.document.evidence_id,
+        "tax_year": result.document.tax_year,
+        "document_type": result.document.document_type,
+        "sha256": result.document.sha256,
+        "status": result.document.status.value,
+        "page_count": result.page_count,
+        "extracted_text_pages": result.extracted_text_pages,
+        "review_required": True,
+        "fact_extraction_performed": False,
+    }
 
 # Serve the built React workspace from the same origin when packaged in the container.
 # Local development continues to use the Vite dev server and its API proxy.
