@@ -558,8 +558,8 @@ async def upload_taxpayer_evidence(
             filename=file.filename or "taxpayer-upload.pdf",
             content=content,
         )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except (ValueError, PdfReadError) as exc:
+        raise HTTPException(status_code=400, detail="Uploaded PDF is invalid or has unsupported content") from exc
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail="Evidence scope validation failed") from exc
     except SQLAlchemyError as exc:
