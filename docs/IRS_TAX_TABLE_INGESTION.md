@@ -36,3 +36,25 @@ Tests generate a complete synthetic 2,000-interval table to validate parser cove
 cases, and pin the known 2025 Single $42,750–$42,800 row value of $4,895. These are parser tests,
 not a claim that the complete IRS table has already been retrieved, parsed or approved in the
 production source registry.
+
+
+## Candidate-generation command
+
+After the official Form 1040 instructions PDF has been retrieved and extracted by the normal
+source-ingestion CLI, run:
+
+```bash
+taxgram-tax-table \
+  --extraction-json ./data/irs-extractions/<content-hash>.json \
+  --source-id irs:form1040-instructions:2025:v1 \
+  --tax-year 2025 \
+  --first-pdf-page 69 \
+  --last-pdf-page 81 \
+  --output ./data/review/irs-2025-tax-table-candidate.json
+```
+
+The PDF page range is 1-based physical PDF page numbering, not the printed footer numbering.
+The default range corresponds to printed pages 68–80 in the 2025 instructions PDF. The command
+requires all selected pages to have searchable text and a fully extracted source sidecar. It
+writes a candidate JSON file with source and extraction hashes; it does not write to the
+approved rule registry or mark any IRS source as reviewed.
