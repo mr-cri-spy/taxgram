@@ -12,9 +12,9 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - Fourteen 2025 IRS source candidates: Form 1040, instructions and twelve core supporting schedules.
 - Batch retrieval plus page-level PDF text extraction with OCR-needed states.
 - Candidate Form 1040 catalog with 189 fields across identity, filing status, dependents, return lines, third-party designee, signature and paid-preparer sections.
-- Candidate Schedule 1 catalog with 71 additional-income and adjustment fields.
+- Candidate Schedule 1 catalog with 73 fields, including taxpayer identity header and additional-income/adjustment fields.
 - Candidate Schedule 1-A catalog with 52 fields for tips, overtime, passenger-vehicle loan interest and the enhanced senior deduction.
-- Candidate Schedule 2 catalog with 59 fields for additional taxes, recaptures and tax totals.
+- Candidate Schedule 2 catalog with 62 fields, including taxpayer identity header, reserved line 10, additional taxes, recaptures and tax totals.
 - Candidate Schedule 3 catalog with 35 fields for nonrefundable credits, refundable credits and other payments.
 - Candidate Schedule A catalog with 30 fields for medical, SALT, mortgage interest, charity and other itemized deductions.
 - Candidate Schedule C catalog with 71 fields for sole-proprietor business income, expenses, COGS and vehicle information.

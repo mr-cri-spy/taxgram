@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 891
+    assert len(data["nodes"]) == 896
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
@@ -74,7 +74,7 @@ def test_2025_schedule1_field_catalog_is_extracted_and_valid() -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["catalog_status"] == "extracted_not_reviewed"
-    assert len(data["fields"]) == 71
+    assert len(data["fields"]) == 73
     line_10 = next(field for field in data["fields"] if field["line_code"] == "10")
     assert set(line_10["dependencies"]) == {"1", "2a", "3", "4", "5", "6", "7", "9"}
 
@@ -132,7 +132,7 @@ def test_2025_schedule2_field_catalog_is_extracted_and_valid() -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["catalog_status"] == "extracted_not_reviewed"
-    assert len(data["fields"]) == 59
+    assert len(data["fields"]) == 62
     line_21 = next(field for field in data["fields"] if field["line_code"] == "21")
     assert set(line_21["dependencies"]) == {
         "4", "7", "8", "9", "11", "12", "13", "14", "15", "16", "18", "19"

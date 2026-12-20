@@ -7,7 +7,7 @@
 
 ## Coverage
 
-The catalog contains 59 typed fields across both pages:
+The catalog contains 62 typed fields across both pages, including the repeated taxpayer name and SSN header fields and reserved line 10:
 
 - Part I — Tax: excess advance premium tax credit repayment, clean-vehicle credit repayments, Form 4255 recapture/excess payment indicators, other additions, alternative minimum tax and line 3 total.
 - Part II — Other Taxes: self-employment tax and exemption indicators, unreported-tip/payroll taxes, tax-favored account taxes, household employment taxes, Additional Medicare Tax, net investment income tax, installment-sale interest, low-income housing credit recapture and other additional taxes.
@@ -24,7 +24,7 @@ The catalog contains 59 typed fields across both pages:
 | 18 | Add lines 17a through 17z | — |
 | 21 | Add lines 4, 7 through 16, 18 and 19 | Line 23 |
 
-Line 20 (Section 965 net tax liability installment) is modeled as a separate field. It is not included in line 21's printed list of inputs.
+Line 10 is printed as “Reserved for future use.” It is cataloged for form fidelity but is not a numeric input to line 21. Line 20 (Section 965 net tax liability installment) is modeled as a separate field and is not included in line 21's printed list of inputs.
 
 ## Trust and limitations
 
