@@ -46,7 +46,7 @@ def _rule(status: VerificationStatus = VerificationStatus.REVIEWED) -> ReviewedC
         version="2025.1",
         spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
         source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         verification_status=status,
     )
 
@@ -88,7 +88,7 @@ def test_runtime_blocks_rule_with_different_graph_dependencies() -> None:
         version="2025.1",
         spec=CalculationSpec("calc:wrong", 2025, "sum", ("wages",), "income"),
         source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         verification_status=VerificationStatus.REVIEWED,
     )
     result = ReviewedGraphCalculationRuntime().execute(
@@ -114,7 +114,7 @@ def test_runtime_blocks_tax_year_mismatched_rule() -> None:
         version="2024.1",
         spec=CalculationSpec("calc:wrong-year", 2024, "sum", ("wages", "interest"), "income"),
         source_ids=("irs:1040-instructions:2024",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         verification_status=VerificationStatus.REVIEWED,
     )
     result = ReviewedGraphCalculationRuntime().execute(
@@ -144,7 +144,7 @@ def test_rule_validity_window_is_enforced_when_as_of_is_supplied() -> None:
         version="2025.1",
         spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
         source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         verification_status=VerificationStatus.REVIEWED,
         valid_from=date(2026, 1, 1),
     )
@@ -161,7 +161,7 @@ def test_runtime_blocks_rule_without_matching_source_provenance() -> None:
         version="2025.1",
         spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
         source_ids=("irs:unrelated-publication",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         verification_status=VerificationStatus.REVIEWED,
     )
     result = ReviewedGraphCalculationRuntime().execute(
@@ -190,7 +190,7 @@ def test_rule_with_validity_window_requires_as_of_date() -> None:
         version="2025.1",
         spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
         source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         verification_status=VerificationStatus.REVIEWED,
         valid_from=date(2025, 1, 1),
     )
@@ -234,7 +234,7 @@ def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
             "income_tax", filing_status="single", tax_table_rows=(row,),
         ),
         (source_id,),
-        ("https://www.irs.gov/instructions/i1040gi",),
+        ("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         VerificationStatus.REVIEWED,
     )
     fact = FactValue(
@@ -275,7 +275,7 @@ def test_runtime_blocks_tax_table_rows_without_approved_source() -> None:
         CalculationSpec("calc:line16", 2025, "tax_table_lookup", ("taxable_income",),
                          "income_tax", filing_status="single", tax_table_rows=(row,)),
         (source_id,),
-        ("https://www.irs.gov/instructions/i1040gi",),
+        ("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         VerificationStatus.REVIEWED,
     )
     fact = FactValue("fact:taxable-income", "taxable_income", Decimal("42750"), 2025,
@@ -347,7 +347,7 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
         ),
     }
     source_ids = ("irs:form1040-instructions:2025:v1",)
-    authority_uris = ("https://www.irs.gov/instructions/i1040gi",)
+    authority_uris = ("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",)
     rules = {
         "total_income": ReviewedCalculationRule(
             "rule:total-income", "2025.1",
@@ -475,7 +475,7 @@ def test_runtime_calculates_form1040_lines18_to24_with_explicit_zero_inputs() ->
             CalculationSpec(
                 f"calc:{output}", 2025, operation, dependencies, output
             ),
-            (source_id,), ("https://www.irs.gov/instructions/i1040gi",),
+            (source_id,), ("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
             VerificationStatus.REVIEWED,
         )
         for output, (operation, dependencies) in operations.items()
