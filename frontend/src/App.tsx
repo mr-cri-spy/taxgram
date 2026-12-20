@@ -235,7 +235,7 @@ function Overview({ graph, sources, state, onNavigate }: { graph: GraphSnapshot;
           <Milestone done label="Form 1040 field catalog" detail="189 extracted fields across both pages"/>
           <Milestone done label="Schedule 1 field catalog" detail="71 extracted fields with Form 1040 line 8 and 10 mappings"/>
           <Milestone done label="Schedule 1-A field catalog" detail="52 extracted fields with Form 1040 line 13b mapping"/>
-          <Milestone done label="Schedule 2 field catalog" detail="59 extracted additional-tax fields with Form 1040 line 17 and 23 mappings"/>
+          <Milestone done label="Schedule 2 field catalog" detail="61 extracted additional-tax fields with Form 1040 line 17 and 23 mappings"/>
           <Milestone done label="Schedule 3 field catalog" detail="35 extracted credit and payment fields with Form 1040 line 20 and 31 mappings"/>
           <Milestone done label="Schedule A field catalog" detail="29 extracted itemized deduction fields with Form 1040 line 12e mapping"/>
           <Milestone active label="Tax ontology & schedules" detail="Versioned concepts, rules and cross-form dependencies"/>
