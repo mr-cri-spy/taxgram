@@ -94,6 +94,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Alex 2025/2026 acceptance test](docs/ALEX_2025_2026_ACCEPTANCE.md)
 - [Alex IRS source review](docs/ALEX_SOURCE_REVIEW.md)
 - [Calculation rule governance](docs/CALCULATION_RULE_GOVERNANCE.md)
+- [IRS tax table ingestion](docs/IRS_TAX_TABLE_INGESTION.md)
 
 
 ## Taxpayer evidence intelligence
