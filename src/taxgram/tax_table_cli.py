@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,12 @@ def build_candidate(
     payload = json.loads(raw)
     if payload.get("source_id") != source_id:
         raise ValueError("extraction sidecar source_id does not match the requested IRS source")
+    source_sha256 = payload.get("source_sha256")
+    if not isinstance(source_sha256, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", source_sha256):
+        raise ValueError("extraction sidecar has no valid source SHA-256")
+    extractor_version = payload.get("extractor_version")
+    if not isinstance(extractor_version, str) or not extractor_version.strip():
+        raise ValueError("extraction sidecar has no extractor version")
     if payload.get("status") != "text_extracted":
         raise ValueError(
             "source extraction is not fully text_extracted; OCR or extraction review is required"
@@ -34,10 +41,13 @@ def build_candidate(
     selected = [
         page for page in pages
         if isinstance(page, dict)
-        and first_pdf_page <= page.get("page_number", 0) <= last_pdf_page
+        and isinstance(page.get("page_number"), int)
+        and first_pdf_page <= page["page_number"] <= last_pdf_page
     ]
-    if len(selected) != last_pdf_page - first_pdf_page + 1:
-        raise ValueError("extraction sidecar does not contain every requested PDF page")
+    expected_page_numbers = list(range(first_pdf_page, last_pdf_page + 1))
+    actual_page_numbers = sorted(page["page_number"] for page in selected)
+    if actual_page_numbers != expected_page_numbers:
+        raise ValueError("extraction sidecar does not contain each requested PDF page exactly once")
     if any(not page.get("has_text") or not isinstance(page.get("text"), str) for page in selected):
         raise ValueError("one or more tax-table pages have no extracted text")
     rows = parse_irs_tax_table_pages(
@@ -49,9 +59,9 @@ def build_candidate(
         "candidate_status": "parsed_not_reviewed",
         "tax_year": tax_year,
         "source_id": source_id,
-        "source_sha256": payload.get("source_sha256"),
+        "source_sha256": source_sha256,
         "extraction_sha256": extraction_sha256,
-        "extractor_version": payload.get("extractor_version"),
+        "extractor_version": extractor_version,
         "extraction_status": payload.get("status"),
         "pdf_page_range": [first_pdf_page, last_pdf_page],
         "row_count": len(rows),
