@@ -16,7 +16,7 @@ from typing import Mapping
 from .calculations import CalculationSpec, CalculationStatus, DeterministicCalculationEngine
 from .execution import ExecutionBlocker, ExecutionPlanStatus, GraphExecutionPlanner
 from .graph import TaxKnowledgeGraph
-from .models import FactStatus, FactValue, VerificationStatus
+from .models import FactStatus, FactValue, TaxEdge, VerificationStatus
 
 
 class RuntimeStatus(StrEnum):
@@ -106,9 +106,9 @@ class ReviewedGraphCalculationRuntime:
 
         nodes = {node.node_id: node for node in graph.nodes}
         incoming: dict[str, list[str]] = {}
-        incoming_edges: dict[str, list[object]] = {}
+        incoming_edges: dict[str, list[TaxEdge]] = {}
         for edge in graph.edges:
-            if edge.relationship == "CALCULATED_FROM" and edge.verification_status is VerificationStatus.REVIEWED:
+            if (edge.relationship == "CALCULATED_FROM"\n                    and edge.verification_status is VerificationStatus.REVIEWED):
                 incoming.setdefault(edge.target, []).append(edge.source)
                 incoming_edges.setdefault(edge.target, []).append(edge)
 
