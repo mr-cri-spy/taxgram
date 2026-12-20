@@ -104,10 +104,13 @@ class ReviewedGraphCalculationRuntime:
             status = RuntimeStatus.CYCLE if plan.status is ExecutionPlanStatus.CYCLE else RuntimeStatus.BLOCKED
             return GraphCalculationResult(target, tax_year, status, None, None, (), plan.blockers)
 
+        nodes = {node.node_id: node for node in graph.nodes}
         incoming: dict[str, list[str]] = {}
+        incoming_edges: dict[str, list[object]] = {}
         for edge in graph.edges:
             if edge.relationship == "CALCULATED_FROM" and edge.verification_status is VerificationStatus.REVIEWED:
                 incoming.setdefault(edge.target, []).append(edge.source)
+                incoming_edges.setdefault(edge.target, []).append(edge)
 
         available: dict[str, FactValue] = dict(facts)
         trace: list[ExecutionTraceStep] = []
@@ -147,6 +150,12 @@ class ReviewedGraphCalculationRuntime:
                     f"Rule tax year {rule.spec.tax_year} does not match requested tax year {tax_year}.",
                 ))
                 continue
+            if (rule.valid_from or rule.valid_to) and as_of is None:
+                blockers.append(ExecutionBlocker(
+                    "rule_as_of_required", node_id,
+                    "An as-of date is required to evaluate this rule's validity window.",
+                ))
+                continue
             if rule.valid_from and as_of and as_of < rule.valid_from:
                 blockers.append(ExecutionBlocker(
                     "rule_not_yet_effective", node_id, "Calculation rule is not yet effective as of the requested date."
@@ -169,6 +178,15 @@ class ReviewedGraphCalculationRuntime:
                     "Calculation rule inputs do not exactly match reviewed graph dependencies.",
                 ))
                 continue
+            declared_sources = set(nodes[node_id].source_ids)
+            for dependency_edge in incoming_edges.get(node_id, []):
+                declared_sources.update(dependency_edge.source_ids)
+            if not set(rule.source_ids).issubset(declared_sources):
+                blockers.append(ExecutionBlocker(
+                    "rule_source_provenance_mismatch", node_id,
+                    "Rule source IDs are not present on the output node or its reviewed dependency edges.",
+                ))
+                continue
 
             input_facts = [available.get(dependency) for dependency in rule.spec.input_concepts]
             if any(fact is None for fact in input_facts):
@@ -187,6 +205,12 @@ class ReviewedGraphCalculationRuntime:
                 continue
 
             resolved_inputs = [typed_inputs[concept] for concept in rule.spec.input_concepts]
+            if len({fact.unit for fact in resolved_inputs}) > 1:
+                blockers.append(ExecutionBlocker(
+                    "calculation_unit_mismatch", node_id,
+                    "Calculation inputs use different units and cannot be combined by this rule.",
+                ))
+                continue
             evidence_ids = tuple(sorted({evidence_id for fact in resolved_inputs
                                          for evidence_id in fact.evidence_ids}))
             fact_id = "calculated-fact:" + hashlib.sha256(
