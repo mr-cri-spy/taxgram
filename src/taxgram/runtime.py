@@ -197,7 +197,8 @@ class ReviewedGraphCalculationRuntime:
                 blockers.append(ExecutionBlocker(
                     "rule_source_provenance_mismatch", node_id,
                     (
-                        "Rule source IDs are not present on the output node or its reviewed dependency edges."
+                        ("Rule source IDs are not present on the output node or its "
+                         "reviewed dependency edges.")
                     ),
                 ))
                 continue
