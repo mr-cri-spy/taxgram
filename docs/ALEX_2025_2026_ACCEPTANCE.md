@@ -31,6 +31,15 @@ No federal income tax withholding, estimated payments, refundable credits or oth
 - A total-tax calculation may be shown only when all required tax inputs and applicable rules are verified.
 - Payment/balance-due lines must remain missing or blocked until required payment facts are supplied.
 
+
+## 2A. Tax-year-specific overtime evidence requirements
+
+- **2025:** IRS instructions state that qualified overtime was not required to be separately reported on Form W-2 for 2025. A separately stated employer amount may be used; where absent, the instructions describe permitted methods for determining the FLSA premium portion. Preserve the employer statement/payroll evidence and the method used. Do not treat total overtime pay as qualified overtime automatically.
+- **2026:** IRS guidance states employers must report qualified overtime on Form W-2, box 12, code TT. For tax years after 2025, amounts not reported in that field may not be included in the deduction; the employee generally must seek a corrected W-2 if understated. The Alex scenario therefore needs an explicit W-2 box 12 code TT evidence item for the $2,000 before the 2026 overtime deduction can be approved.
+- In both years, overtime remains included in gross wages; the deduction is separately claimed through Schedule 1-A and is not a wage exclusion.
+- The $2,000 must be interpreted as the qualified FLSA overtime premium, not the full overtime wages. Evidence must support FLSA coverage/non-exempt status and the eligible premium amount, or a reviewer must explicitly approve the relevant evidence method.
+- The 2025 Form 1040 instructions map Schedule 1-A line 38 to Form 1040 line 13b. The 2026 draft Form 1040 shows Schedule 1-A line 44 transferring to Form 1040 line 13a; this is a provisional layout reference only until the IRS publishes final 2026 instructions and forms.
+
 ## 3. Required source set
 
 For each tax year, record exact source identifiers, official IRS URLs, revision/publication dates, retrieval timestamps and SHA-256 hashes where available. At minimum evaluate:
