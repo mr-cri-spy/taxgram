@@ -105,6 +105,13 @@ class DeterministicCalculationEngine:
             raw = sum((fact.value for fact in selected if fact.value is not None), Decimal("0"))
         elif spec.operation == "subtract" and len(selected) == 2:
             raw = selected[0].value - selected[1].value  # type: ignore[operator]
+        elif spec.operation == "subtract_floor_zero" and len(selected) == 2:
+            raw = max(
+                Decimal("0"),
+                selected[0].value - selected[1].value,  # type: ignore[operator]
+            )
+        elif spec.operation == "copy" and len(selected) == 1:
+            raw = selected[0].value  # type: ignore[assignment]
         elif spec.operation == "tax_table_lookup" and len(selected) == 1:
             if not spec.filing_status or not spec.tax_table_rows:
                 return self._blocked(

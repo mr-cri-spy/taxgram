@@ -407,3 +407,97 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
         "evidence:employer:qualified-overtime",
     }
     assert result.trace[-1].lookup_row_id == "irs-2025-single-42750-42800"
+
+
+def test_runtime_calculates_form1040_lines18_to24_with_explicit_zero_inputs() -> None:
+    """Synthetic arithmetic slice; zero facts are explicit, not inferred from missing data."""
+    source_id = "irs:form1040-instructions:2025:v1"
+    graph = TaxKnowledgeGraph()
+    fact_nodes = ("line16", "line17", "line19", "line20", "line23")
+    calculated = {
+        "line18": ("line16", "line17"),
+        "line21": ("line19", "line20"),
+        "line22": ("line18", "line21"),
+        "line24": ("line22", "line23"),
+    }
+    all_nodes = (*fact_nodes, *calculated.keys())
+    graph.add_node(TaxNode(
+        source_id, "IRS_Source", "2025 Form 1040 instructions", 2025,
+        (source_id,), {"catalog_status": "reviewed"},
+    ))
+    for node_id in all_nodes:
+        graph.add_node(TaxNode(
+            node_id, "FormField", node_id, 2025, (source_id,),
+            {"catalog_status": "reviewed"},
+        ))
+        graph.add_edge(TaxEdge(
+            f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025,
+            (source_id,), verification_status=VerificationStatus.REVIEWED,
+        ))
+    for output, dependencies in calculated.items():
+        for dependency in dependencies:
+            graph.add_edge(TaxEdge(
+                f"{dependency}-to-{output}", dependency, output, "CALCULATED_FROM",
+                2025, (source_id,), verification_status=VerificationStatus.REVIEWED,
+            ))
+
+    facts = {
+        "line16": FactValue(
+            "fact:line16", "line16", Decimal("4895"), 2025,
+            FactStatus.VERIFIED, ("evidence:tax-table:line16",),
+        ),
+        "line17": FactValue(
+            "fact:line17", "line17", Decimal("0"), 2025,
+            FactStatus.VERIFIED, ("evidence:scenario:no-schedule2-line3",),
+        ),
+        "line19": FactValue(
+            "fact:line19", "line19", Decimal("0"), 2025,
+            FactStatus.VERIFIED, ("evidence:scenario:no-credit",),
+        ),
+        "line20": FactValue(
+            "fact:line20", "line20", Decimal("0"), 2025,
+            FactStatus.VERIFIED, ("evidence:scenario:no-schedule3-credit",),
+        ),
+        "line23": FactValue(
+            "fact:line23", "line23", Decimal("0"), 2025,
+            FactStatus.VERIFIED, ("evidence:scenario:no-other-taxes",),
+        ),
+    }
+    operations = {
+        "line18": ("sum", ("line16", "line17")),
+        "line21": ("sum", ("line19", "line20")),
+        "line22": ("subtract_floor_zero", ("line18", "line21")),
+        "line24": ("sum", ("line22", "line23")),
+    }
+    rules = {
+        output: ReviewedCalculationRule(
+            f"rule:{output}", "2025.1",
+            CalculationSpec(
+                f"calc:{output}", 2025, operation, dependencies, output
+            ),
+            (source_id,), ("https://www.irs.gov/instructions/i1040gi",),
+            VerificationStatus.REVIEWED,
+        )
+        for output, (operation, dependencies) in operations.items()
+    }
+
+    result = ReviewedGraphCalculationRuntime().execute(
+        graph, "line24", 2025, facts, rules
+    )
+    assert result.status is RuntimeStatus.COMPLETE
+    assert result.value == Decimal("4895")
+    assert [step.node_id for step in result.trace] == [
+        "line18", "line21", "line22", "line24"
+    ]
+    assert result.output_fact is not None
+    assert "evidence:tax-table:line16" in result.output_fact.evidence_ids
+    assert "evidence:scenario:no-other-taxes" in result.output_fact.evidence_ids
+
+    incomplete_facts = dict(facts)
+    incomplete_facts.pop("line23")
+    blocked = ReviewedGraphCalculationRuntime().execute(
+        graph, "line24", 2025, incomplete_facts, rules
+    )
+    assert blocked.status is RuntimeStatus.BLOCKED
+    assert blocked.value is None
+    assert any(item.code == "missing_input" for item in blocked.blockers)
