@@ -32,7 +32,9 @@ class TaxTableRow:
 
     def __post_init__(self) -> None:
         if not all(value.strip() for value in (self.row_id, self.filing_status, self.source_id)):
-            raise ValueError("tax table row identity, filing status and source ID must not be blank")
+            raise ValueError(
+                "tax table row identity, filing status and source ID must not be blank"
+            )
         if not 1900 <= self.tax_year <= 2200:
             raise ValueError("invalid tax table year")
         if self.lower_bound < 0 or self.upper_bound <= self.lower_bound or self.tax < 0:
@@ -120,7 +122,10 @@ class DeterministicCalculationEngine:
             if len(matches) != 1:
                 return self._blocked(
                     spec, CalculationStatus.UNSUPPORTED,
-                    "No unique tax-table row matches the tax year, filing status and taxable income.",
+                    (
+                        "No unique tax-table row matches the tax year, filing status "
+                        "and taxable income."
+                    ),
                 )
             lookup_row = matches[0]
             raw = lookup_row.tax
@@ -144,5 +149,7 @@ class DeterministicCalculationEngine:
         )
 
     @staticmethod
-    def _blocked(spec: CalculationSpec, status: CalculationStatus, reason: str) -> CalculationResult:
+    def _blocked(
+        spec: CalculationSpec, status: CalculationStatus, reason: str
+    ) -> CalculationResult:
         return CalculationResult(spec.calculation_id, spec.tax_year, status, None, (), reason)
