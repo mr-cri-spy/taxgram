@@ -154,6 +154,7 @@ def test_rule_validity_window_is_enforced_when_as_of_is_supplied() -> None:
     assert result.status is RuntimeStatus.BLOCKED
     assert any(item.code == "rule_not_yet_effective" for item in result.blockers)
 
+
 def test_runtime_blocks_rule_without_matching_source_provenance() -> None:
     wrong_source = ReviewedCalculationRule(
         rule_id="rule:wrong-source",
