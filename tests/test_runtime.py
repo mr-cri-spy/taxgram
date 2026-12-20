@@ -492,3 +492,12 @@ def test_runtime_calculates_form1040_lines18_to24_with_explicit_zero_inputs() ->
     assert result.output_fact is not None
     assert "evidence:tax-table:line16" in result.output_fact.evidence_ids
     assert "evidence:scenario:no-other-taxes" in result.output_fact.evidence_ids
+
+    incomplete_facts = dict(facts)
+    incomplete_facts.pop("line23")
+    blocked = ReviewedGraphCalculationRuntime().execute(
+        graph, "line24", 2025, incomplete_facts, rules
+    )
+    assert blocked.status is RuntimeStatus.BLOCKED
+    assert blocked.value is None
+    assert any(item.code == "missing_input" for item in blocked.blockers)
