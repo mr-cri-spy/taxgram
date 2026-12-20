@@ -38,6 +38,8 @@ def _field(
 
 
 _FIELDS = (
+    _field("header.name", "Name(s) shown on Form 1040, 1040-SR, or 1040-NR", 1, FieldDataType.TEXT),
+    _field("header.ssn", "Taxpayer social security number", 1, FieldDataType.SSN),
     _field("1a", "Excess advance premium tax credit repayment", 1, external=("Form 8962",)),
     _field("1b", "Repayment of new clean vehicle credits transferred to a registered dealer", 1, external=("Form 8936 and Schedule A (Form 8936), Part II",)),
     _field("1c", "Repayment of previously owned clean vehicle credits transferred to a registered dealer", 1, external=("Form 8936 and Schedule A (Form 8936), Part IV",)),
