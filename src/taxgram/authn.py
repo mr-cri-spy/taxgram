@@ -26,6 +26,10 @@ class TokenAuthenticationError(ValueError):
     """Raised when a bearer token is invalid or lacks required TaxGram claims."""
 
 
+class IdentityProviderUnavailable(RuntimeError):
+    """Raised when the configured OIDC provider cannot be reached."""
+
+
 class SigningKeyResolver(Protocol):
     def get_signing_key_from_jwt(self, token: str) -> Any: ...
 
@@ -39,6 +43,9 @@ class OIDCAuthConfig:
     def __post_init__(self) -> None:
         if not self.issuer.strip() or not self.audience.strip():
             raise AuthenticationConfigurationError("OIDC issuer and audience are required")
+        issuer_parsed = urlparse(self.issuer)
+        if issuer_parsed.scheme != "https" or not issuer_parsed.hostname:
+            raise AuthenticationConfigurationError("OIDC issuer must use HTTPS")
         parsed = urlparse(self.jwks_url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise AuthenticationConfigurationError("OIDC JWKS URL must use HTTPS")
@@ -107,6 +114,8 @@ class OIDCAuthenticator:
             )
         except TokenAuthenticationError:
             raise
+        except jwt.PyJWKClientConnectionError as exc:
+            raise IdentityProviderUnavailable("OIDC JWKS endpoint is unavailable") from exc
         except (jwt.PyJWTError, TypeError, ValueError, KeyError) as exc:
             raise TokenAuthenticationError("bearer token validation failed") from exc
 
