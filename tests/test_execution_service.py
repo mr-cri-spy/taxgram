@@ -64,7 +64,7 @@ def _approved_service():
             "calc:income-total", 2025, "sum", ("wages", "interest"), "income"
         ),
         source_ids=(source_id,),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         registered_at=now,
     )
     rule_repo.register(rule)
