@@ -70,7 +70,7 @@ def construct(year: int) -> dict[str, Rule]:
     add("11b", "AGI carried forward", "copy", "11a")
     add("12e", "Standard deduction", "single deduction", "standard",
         value=15750 if year == 2025 else 16100)
-    add("S1", "Adjusted gross income", "copy", "11a")
+    add("S1", "Adjusted gross income", "copy", "11b")
     add("S3", "Modified AGI", "sum", "S1", "none")
     if year == 2025:
         add("S14a", "W-2 qualified overtime", "copy", "premium")
@@ -180,7 +180,7 @@ def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema"
 
     if stage == "run":
         visit(target)
-    return dict(year=year, version=f"{year}.exercise.3", stage=stage, target=target,
+    return dict(year=year, version=f"{year}.exercise.4", stage=stage, target=target,
                 case=None if stage == "schema" else scenario,
                 conflicts={"interest": [500, 550]} if stage != "schema" and scenario == "conflict" else {},
                 order=order, blockers=blocks, values=values, nodes=dict(graph),
