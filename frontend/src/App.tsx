@@ -153,6 +153,7 @@ export function App() {
         </div>
         <div className="workspace-switch"><div className="workspace-dot"/><div className="workspace-copy"><span>US Individual Tax</span><small>Knowledge workspace</small></div><ChevronDown size={15}/></div>
         <nav aria-label="Main navigation" className="nav-area">
+          <a href="/trace.html" style={{display:"block",padding:"12px",background:"#08695e",color:"white",borderRadius:7,marginBottom:12,textDecoration:"none"}}>Form 1040 field trace ↗</a>
           {groups.map((group) => (
             <div className="nav-group" key={group}>
               <div className="nav-heading">{group}</div>
