@@ -221,7 +221,7 @@ def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
         ))
     graph.add_edge(TaxEdge(
         "taxable-income-to-line16", "taxable_income", "income_tax", "CALCULATED_FROM",
-        2025, ("irs:instructions1040:2025",),
+        2025, (source_id,),
         verification_status=VerificationStatus.REVIEWED,
     ))
     row = TaxTableRow(
@@ -235,7 +235,7 @@ def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
             "calc:2025-line16", 2025, "tax_table_lookup", ("taxable_income",),
             "income_tax", filing_status="single", tax_table_rows=(row,),
         ),
-        ("irs:instructions1040:2025",),
+        (source_id,),
         ("https://www.irs.gov/instructions/i1040gi",),
         VerificationStatus.REVIEWED,
     )
@@ -268,7 +268,7 @@ def test_runtime_blocks_tax_table_rows_without_approved_source() -> None:
         graph.add_edge(TaxEdge(f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025,
                                (source_id,), verification_status=VerificationStatus.REVIEWED))
     graph.add_edge(TaxEdge("dependency", "taxable_income", "income_tax", "CALCULATED_FROM",
-                           2025, ("irs:instructions1040:2025",),
+                           2025, (source_id,),
                            verification_status=VerificationStatus.REVIEWED))
     row = TaxTableRow("row", 2025, "single", Decimal("42750"), Decimal("42800"),
                       Decimal("4895"), "irs:unapproved-source")
@@ -276,7 +276,7 @@ def test_runtime_blocks_tax_table_rows_without_approved_source() -> None:
         "rule:line16", "2025.1",
         CalculationSpec("calc:line16", 2025, "tax_table_lookup", ("taxable_income",),
                          "income_tax", filing_status="single", tax_table_rows=(row,)),
-        ("irs:instructions1040:2025",),
+        (source_id,),
         ("https://www.irs.gov/instructions/i1040gi",),
         VerificationStatus.REVIEWED,
     )
@@ -296,16 +296,16 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
     from taxgram.calculations import TaxTableRow
 
     graph = TaxKnowledgeGraph()
+    source_id = "irs:instructions1040:2025"
+    graph.add_node(TaxNode(
+        source_id, "IRS_Source", "2025 Instructions for Form 1040", 2025,
+        (source_id,), {"catalog_status": "reviewed"},
+    ))
     node_ids = (
         "wages", "interest", "standard_deduction", "overtime_deduction",
         "total_income", "agi", "income_after_standard", "taxable_income", "income_tax",
     )
     for node_id in node_ids:
-        source_id = f"source:{node_id}"
-        graph.add_node(TaxNode(
-            source_id, "IRS_Source", source_id, 2025, (source_id,),
-            {"catalog_status": "reviewed"},
-        ))
         graph.add_node(TaxNode(
             node_id, "FormField", node_id, 2025, (source_id,),
             {"catalog_status": "reviewed"},
@@ -326,7 +326,7 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
         for source in inputs:
             graph.add_edge(TaxEdge(
                 f"{source}-to-{target}", source, target, "CALCULATED_FROM", 2025,
-                ("irs:instructions1040:2025",),
+                (source_id,),
                 verification_status=VerificationStatus.REVIEWED,
             ))
 
