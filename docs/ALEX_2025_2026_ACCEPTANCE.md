@@ -150,3 +150,35 @@ A synthetic runtime integration test now exercises the Form 1040 arithmetic chai
 For the Alex fixture, line 16 is $4,895 and the test supplies explicit, evidence-tagged zero facts for lines 17, 19, 20 and 23. Under those explicit scenario assumptions, line 24 evaluates to $4,895 and carries evidence/rule lineage through the graph.
 
 This is a deterministic arithmetic integration test, not a tax-professional approval or proof that all relevant forms have been ruled out. The scenario's original statement of no other income, deductions or credits does not by itself establish that no other taxes apply. The zero for line 23 must be supported by a completed form-determination/review process in a real return. Likewise, no withholding or payment facts were supplied, so refund and amount-owed outputs remain unavailable.
+
+
+## 7. Current IRS publication gate for tax year 2026
+
+As checked on December 20, 2026, the IRS's 2026 Instructions for Form 1040 are still marked
+**TREASURY/IRS AND OMB USE ONLY DRAFT** and explicitly say not to file draft forms or rely on
+draft instructions. The IRS draft list shows the 2026 Form 1040 posted December 1, 2026 and
+the 2026 instructions posted November 24, 2026. Therefore TaxGram must not activate 2026
+calculation rules or represent a 2026 result as final based on these materials.
+
+The draft materials identify important year-specific changes that the model must be prepared
+to version separately when final materials are published:
+
+- 2026 Single standard deduction shown in the draft: $16,100.
+- Form 1040 line 13a/13b ordering is flipped compared with 2025: Schedule 1-A deductions move
+  to line 13a and the QBI deduction to line 13b.
+- Total tax is split into lines 24a and 24b in the draft; line 24b is for the section 1062
+  qualified farmland installment.
+- A new Schedule 3-A is used for certain refundable credits.
+- Qualified overtime reporting in the draft instructions uses W-2 box 12, code TT, with
+  corresponding 1099 reporting fields for nonemployee compensation.
+
+These are draft-only observations, not executable TaxGram tax rules. The 2026 Alex acceptance
+test remains blocked pending final IRS forms, instructions and tax tables, followed by source
+review, rule approval and independent validation. The $2,000 overtime fact must be supported
+by the tax-year-appropriate reporting evidence before any deduction is allowed.
+
+Official references:
+- 2026 draft Instructions for Form 1040:
+  https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf
+- IRS draft tax forms index:
+  https://www.irs.gov/draft-tax-forms
