@@ -1,6 +1,8 @@
 """Minimal API surface for the first TaxGram vertical slice."""
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 
+from .auth_dependencies import require_authenticated_principal
+from .authorization import AuthenticatedPrincipal
 from .forms import FORM1040_2025
 from .execution import GraphExecutionPlanner
 from .graph_seed import build_form1040_candidate_graph
@@ -494,4 +496,18 @@ def schedule_f_2025_fields() -> dict[str, object]:
             }
             for field in SCHEDULEF_2025.fields
         ],
+    }
+
+
+@app.get("/v1/security/me")
+def current_identity(
+    principal: AuthenticatedPrincipal = Depends(require_authenticated_principal),
+) -> dict[str, object]:
+    """Return a minimal view of the authenticated caller's own access grants."""
+    return {
+        "authenticated": True,
+        "subject_id": principal.subject_id,
+        "tenant_id": principal.tenant_id,
+        "roles": sorted(role.value for role in principal.roles),
+        "taxpayer_access_count": len(principal.taxpayer_ids),
     }
