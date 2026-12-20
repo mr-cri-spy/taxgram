@@ -51,6 +51,7 @@
 - Persisted graph repository and interactive spatial graph canvas.
 - Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
 - Reviewed tax calculation specifications for real tax rules and complete graph-driven execution of schedules and Form 1040. The generic runtime and one-row tax-table lookup are foundations; no complete tax return rule set is approved or activated.
+- Authenticated rule-review API/UI and reviewer identity integration. The current rule repository is a backend persistence/governance foundation and is not an authentication boundary.
 - Reviewed aggregation-rule registry for combining multiple payer/account/property source keys; the materializer blocks these cases until such rules exist.
 - Persistent approved-fact ledger and complete evidence-concept-to-IRS-ontology mapping.
 - Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.
