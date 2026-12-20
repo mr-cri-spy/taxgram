@@ -11,6 +11,7 @@ from .auth_dependencies import require_authenticated_principal
 from .authorization import AuthorizationError, TaxGramRole, require_taxpayer_scope
 from .evidence_api import EvidenceUploadUnavailable, get_evidence_ingestion
 from .authorization import AuthenticatedPrincipal
+from .field_lab import router as exercise_router
 from .forms import FORM1040_2025
 from .execution import GraphExecutionPlanner
 from .graph_seed import build_form1040_candidate_graph
@@ -30,6 +31,7 @@ from .schedule_se import SCHEDULESE_2025
 from .schedule_f import SCHEDULEF_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
+app.include_router(exercise_router)
 graph = build_form1040_candidate_graph()
 
 
