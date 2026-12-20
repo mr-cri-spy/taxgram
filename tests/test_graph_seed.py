@@ -4,7 +4,7 @@ from taxgram.models import VerificationStatus
 
 def test_form1040_candidate_graph_is_provenance_complete_and_unreviewed() -> None:
     graph = build_form1040_candidate_graph()
-    assert len(graph.nodes) == 893
+    assert len(graph.nodes) == 894
     assert len(graph.edges) > 71
     assert graph.validate() == []
     assert all(edge.verification_status is VerificationStatus.EXTRACTED for edge in graph.edges)
@@ -57,7 +57,7 @@ def test_schedule1a_candidate_fields_and_form1040_lineage_are_provenance_backed(
 def test_schedule2_candidate_fields_and_form1040_tax_mappings_are_provenance_backed() -> None:
     graph = build_form1040_candidate_graph()
     schedule_fields = [node for node in graph.nodes if node.node_id.startswith("schedule2:2025:")]
-    assert len(schedule_fields) == 61
+    assert len(schedule_fields) == 62
     mappings = [edge for edge in graph.edges if edge.relationship == "POPULATES_FIELD"]
     assert {
         ("schedule2:2025:line:3", "form1040:2025:line:17"),
