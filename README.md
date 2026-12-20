@@ -87,6 +87,9 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Current capabilities and gaps](docs/CURRENT_CAPABILITIES_AND_GAPS.md)
 - [Approved evidence fact materialization](docs/FACT_MATERIALIZATION.md)
+- [End-to-end delivery plan](docs/END_TO_END_DELIVERY_PLAN.md)
+- [Alex 2025/2026 acceptance test](docs/ALEX_2025_2026_ACCEPTANCE.md)
+- [Alex IRS source review](docs/ALEX_SOURCE_REVIEW.md)
 
 
 ## Taxpayer evidence intelligence
