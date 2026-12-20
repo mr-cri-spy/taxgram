@@ -32,6 +32,7 @@
 - Reviewed graph calculation runtime that executes only year-matched rules with approved source references and exact graph-dependency matching; traces input evidence, operands, output, rule version and authority.
 - Source-versioned tax-table lookup primitive with tax-year, filing-status and taxable-income interval matching; one 2025 Single golden row is covered by tests.
 - Persisted immutable calculation-rule versions and append-only approval/rejection/revocation events; rule approval requires all cited source records to be reviewed and applicable to the rule tax year, and approved rules become unusable if a cited source is later rejected.
+- Persisted graph execution application service that loads approved rules for the planned graph outputs and invokes the deterministic runtime; this is not an authenticated HTTP endpoint.
 - Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
 
 - PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
