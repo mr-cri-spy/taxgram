@@ -113,7 +113,11 @@ class SQLAlchemyCalculationRuleRepository:
             if existing is None:
                 connection.execute(insert(calculation_rules).values(**values))
                 return
-            if any(existing[key] != value for key, value in values.items()):
+            if any(
+                existing[key] != value
+                for key, value in values.items()
+                if key != "registered_at"
+            ):
                 raise ValueError("calculation rule versions are immutable; register a new version")
 
     def record_review(self, event: CalculationRuleReviewEvent) -> None:
