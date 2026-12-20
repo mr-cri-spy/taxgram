@@ -8,6 +8,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from taxgram.authn import (
+    AuthenticationConfigurationError,
     OIDCAuthConfig,
     OIDCAuthenticator,
     TokenAuthenticationError,
@@ -139,7 +140,7 @@ def test_unsigned_or_wrong_algorithm_token_is_rejected(
 
 
 def test_jwks_endpoint_must_use_https() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(AuthenticationConfigurationError):
         OIDCAuthConfig(
             issuer="https://identity.example.test/",
             audience="taxgram-api",
