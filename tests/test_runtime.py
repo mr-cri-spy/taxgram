@@ -26,7 +26,7 @@ def _graph() -> TaxKnowledgeGraph:
     for dependency in ("wages", "interest"):
         graph.add_edge(TaxEdge(
             f"{dependency}-to-income", dependency, "income", "CALCULATED_FROM", 2025,
-            ("irs:1040-instructions",), verification_status=VerificationStatus.REVIEWED,
+            ("irs:1040-instructions:2025",), verification_status=VerificationStatus.REVIEWED,
         ))
     return graph
 
@@ -188,7 +188,7 @@ def test_rule_with_validity_window_requires_as_of_date() -> None:
         rule_id="rule:dated",
         version="2025.1",
         spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
-        source_ids=("irs:1040-instructions",),
+        source_ids=("irs:1040-instructions:2025",),
         authority_uris=("https://www.irs.gov/instructions/i1040gi",),
         verification_status=VerificationStatus.REVIEWED,
         valid_from=date(2025, 1, 1),
