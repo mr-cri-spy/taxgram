@@ -239,6 +239,38 @@ class SQLAlchemyCalculationRuleRepository:
             valid_to=row["valid_to"],
         )
 
+    def load_approved_rules(
+        self, output_node_ids: tuple[str, ...], tax_year: int
+    ) -> dict[str, ReviewedCalculationRule]:
+        """Load the unique approved rule for each requested graph output node."""
+        if not output_node_ids:
+            return {}
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                select(
+                    calculation_rules.c.rule_id,
+                    calculation_rules.c.version,
+                    calculation_rules.c.output_node_id,
+                ).where(
+                    calculation_rules.c.output_node_id.in_(output_node_ids),
+                    calculation_rules.c.tax_year == tax_year,
+                )
+            ).mappings().all()
+
+        approved: dict[str, ReviewedCalculationRule] = {}
+        for row in rows:
+            rule = self.get_approved(row["rule_id"], row["version"], tax_year)
+            if rule is None:
+                continue
+            output_node_id = row["output_node_id"]
+            if output_node_id in approved:
+                raise ValueError(
+                    f"multiple approved rule versions target graph node {output_node_id}; "
+                    "reconcile versions before execution"
+                )
+            approved[output_node_id] = rule
+        return approved
+
     @staticmethod
     def _require_approved_sources(connection: Any, rule: Any) -> None:
         for source_id in rule["source_ids"]:
