@@ -335,7 +335,7 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
         <div className="search-field"><Search size={16}/><input aria-label="Search graph nodes" placeholder="Search concept, field, source or node ID…" value={search} onChange={(event)=>setSearch(event.target.value)}/></div>
         <select aria-label="Filter graph node type" value={kindFilter} onChange={(event)=>setKindFilter(event.target.value)}><option value="all">All object types</option>{kindCounts.map((kind)=><option key={kind} value={kind}>{kind}</option>)}</select>
         <select aria-label="Filter graph relationship" value={relationshipFilter} onChange={(event)=>setRelationshipFilter(event.target.value)}><option value="all">All relationships</option>{relationshipCounts.map((name)=><option key={name} value={name}>{name}</option>)}</select>
-        <button className="secondary-button" onClick={()=>setShowAll((value)=>!value)}>{showAll ? "Concept neighborhood" : "Expand graph view"}</button>
+        <button className="text-button" onClick={()=>setShowAll((value)=>!value)}>{showAll ? "Concept neighborhood" : "Expand graph view"}</button>
       </div>
       <div className="graph-selection-meta" style={{marginTop:12}}><span>{filteredNodes.length.toLocaleString()} matching objects</span><span>{filteredEdges.length.toLocaleString()} matching relationships</span><span>{sources.length} sources</span><span>{concepts.length} concepts</span><span>{fields.length} form fields</span></div>
     </div>
