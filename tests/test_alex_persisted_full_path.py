@@ -26,7 +26,7 @@ from taxgram.sources import SourceReviewEvent
 
 
 SOURCE_ID = "irs:form1040-instructions:2025:v1"
-AUTHORITY_URI = "https://www.irs.gov/instructions/i1040gi"
+AUTHORITY_URI = "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf"
 
 
 def test_alex_2025_persisted_graph_runs_from_evidence_facts_to_form1040_line24() -> None:
