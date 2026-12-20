@@ -32,6 +32,7 @@ This repository is the independent TaxGram product. The uploaded DragData projec
 - React/TypeScript workspace with source library, Form 1040 explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 explorers, graph dependency explorer and calculation guardrails.
 - Reviewed graph calculation runtime with evidence-linked rule/version/authority traces.
 - Source-versioned tax-table lookup primitive keyed by tax year, filing status and taxable-income interval; the initial golden fixture covers the 2025 Single $42,750–$42,800 row only.
+- Persisted, immutable calculation-rule versions with append-only approval/rejection/revocation events; approval requires every cited IRS source to be reviewed for the rule's tax year.
 
 ## Quick start
 
@@ -92,6 +93,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [End-to-end delivery plan](docs/END_TO_END_DELIVERY_PLAN.md)
 - [Alex 2025/2026 acceptance test](docs/ALEX_2025_2026_ACCEPTANCE.md)
 - [Alex IRS source review](docs/ALEX_SOURCE_REVIEW.md)
+- [Calculation rule governance](docs/CALCULATION_RULE_GOVERNANCE.md)
 
 
 ## Taxpayer evidence intelligence

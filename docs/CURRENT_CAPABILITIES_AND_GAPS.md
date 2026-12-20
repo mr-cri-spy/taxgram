@@ -31,6 +31,7 @@
 - Fail-closed graph execution planner: topological dependency ordering, reviewed-edge gating, field-catalog, IRS source-catalog and source-definition approval gates, verified-fact checks, tax-year checks and cycle detection.
 - Reviewed graph calculation runtime that executes only year-matched rules with approved source references and exact graph-dependency matching; traces input evidence, operands, output, rule version and authority.
 - Source-versioned tax-table lookup primitive with tax-year, filing-status and taxable-income interval matching; one 2025 Single golden row is covered by tests.
+- Persisted immutable calculation-rule versions and append-only approval/rejection/revocation events; rule approval requires all cited source records to be reviewed and applicable to the rule tax year, and approved rules become unusable if a cited source is later rejected.
 - Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
 
 - PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
@@ -50,6 +51,7 @@
 - Persisted graph repository and interactive spatial graph canvas.
 - Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
 - Reviewed tax calculation specifications for real tax rules and complete graph-driven execution of schedules and Form 1040. The generic runtime and one-row tax-table lookup are foundations; no complete tax return rule set is approved or activated.
+- Authenticated rule-review API/UI and reviewer identity integration. The current rule repository is a backend persistence/governance foundation and is not an authentication boundary.
 - Reviewed aggregation-rule registry for combining multiple payer/account/property source keys; the materializer blocks these cases until such rules exist.
 - Persistent approved-fact ledger and complete evidence-concept-to-IRS-ontology mapping.
 - Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.
