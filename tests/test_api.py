@@ -132,7 +132,7 @@ def test_2025_schedule2_field_catalog_is_extracted_and_valid() -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["catalog_status"] == "extracted_not_reviewed"
-    assert len(data["fields"]) == 61
+    assert len(data["fields"]) == 62
     line_21 = next(field for field in data["fields"] if field["line_code"] == "21")
     assert set(line_21["dependencies"]) == {
         "4", "7", "8", "9", "11", "12", "13", "14", "15", "16", "18", "19"
