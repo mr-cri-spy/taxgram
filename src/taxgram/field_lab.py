@@ -1,0 +1,182 @@
+"""Read-only, synthetic 1040 exercise. No connection to the production approval ledger."""
+from dataclasses import dataclass
+from graphlib import TopologicalSorter
+from types import MappingProxyType
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter(prefix="/v1/exercise")
+# Published Single table cells, lower inclusive, upper exclusive.
+ROWS = {2025: (42750, 42800, 4895), 2026: (42400, 42450, 4843)}
+
+
+@dataclass(frozen=True)
+class Rule:
+    label: str
+    operation: str
+    inputs: tuple[str, ...]
+    source: str
+    locator: str
+    parameter: int | None = None
+
+
+def construct(year: int) -> dict[str, Rule]:
+    """Construct a schema from IRS rules alone. No case data is accepted."""
+    lo, hi, tax = ROWS[year]
+    prior = "https://www.irs.gov/pub/irs-prior/"
+    form = f"{prior}f1040--{year}.pdf"
+    schedule = f"{prior}f1040s1a--{year}.pdf"
+    table = (f"{prior}i1040gi--2025.pdf#page=73" if year == 2025
+             else "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf#page=7")
+    rules: dict[str, Rule] = {}
+
+    def add(key: str, label: str, op: str, *inputs: str, value: int | None = None) -> None:
+        source = schedule if key.startswith("S") else form
+        loc = ("Schedule 1-A " + key[1:] if key.startswith("S") else "1040 " + key)
+        if op == "input":
+            source, loc = "", "From-Account"
+        if key == "16":
+            source, loc = table, f"{year} Single · {lo:,} to under {hi:,}"
+        if key in rules:
+            raise ValueError(key)
+        rules[key] = Rule(label, op, inputs, source, loc, value)
+
+    for key, label in {"wages": "W-2 wages", "interest": "Taxable bank interest",
+                       "premium": "Qualified overtime included in wages",
+                       "eligible": "Valid SSN and eligible filing status",
+                       "standard": "Eligible for basic single standard deduction",
+                       "none": "Other amounts excluded by case scope"}.items():
+        add(key, label, "input")
+    add("1a", "Wages", "copy", "wages")
+    for letter, label in zip("bcdefgh", ["Household wages", "Unreported tips", "Medicaid waiver",
+                                        "Dependent care benefits", "Adoption benefits",
+                                        "Form 8919 wages", "Other earned income"]):
+        add("1" + letter, label, "copy", "none")
+    add("1z", "Total wages", "sum", *("1" + c for c in "abcdefgh"))
+    add("2a", "Tax-exempt interest", "copy", "none")
+    add("2b", "Taxable interest", "copy", "interest")
+    for key, label in {"3a": "Qualified dividends", "3b": "Ordinary dividends",
+                       "4a": "IRA distributions", "4b": "Taxable IRA distributions",
+                       "5a": "Pensions", "5b": "Taxable pensions", "6a": "Social Security",
+                       "6b": "Taxable benefits", "7a": "Capital gain or loss",
+                       "8": "Additional income"}.items():
+        add(key, label, "copy", "none")
+    add("9", "Total income", "sum", "1z", "2b", "3b", "4b", "5b", "6b", "7a", "8")
+    add("10", "Income adjustments", "copy", "none")
+    add("11a", "Adjusted gross income", "subtract", "9", "10")
+    add("11b", "AGI carried forward", "copy", "11a")
+    add("12e", "Standard deduction", "single deduction", "standard",
+        value=15750 if year == 2025 else 16100)
+    add("S1", "Adjusted gross income", "copy", "11a")
+    add("S3", "Modified AGI", "sum", "S1", "none")
+    if year == 2025:
+        add("S14a", "W-2 qualified overtime", "copy", "premium")
+        add("S14b", "Other qualified overtime", "copy", "none")
+        add("S14c", "Total qualified overtime", "sum", "S14a", "S14b")
+        base, start, total, ot, qbi = "S14c", 15, "S38", "13b", "13a"
+    else:
+        add("12f", "Non-itemizer charitable deduction", "copy", "none")
+        add("S16a", "W-2 box 12 code TT · assumed one employer", "copy", "premium")
+        add("S17", "W-2 qualified overtime", "sum", "S16a", "none")
+        add("S19", "Other qualified overtime", "copy", "none")
+        add("S20", "Total qualified overtime", "sum", "S17", "S19")
+        base, start, total, ot, qbi = "S20", 21, "S44", "13a", "13b"
+    cap, magi, limit, gap, result = [f"S{start+i}" for i in (0, 1, 2, 3, 6)]
+    add(cap, "Overtime after single cap", "minimum", base, value=12500)
+    add(magi, "MAGI for phaseout", "copy", "S3")
+    add(limit, "Single phaseout threshold", "constant", value=150000)
+    add(gap, "MAGI less threshold", "subtract", magi, limit)
+    add(result, "Qualified overtime deduction", "no phaseout", cap, gap, "eligible")
+    add(total, "Total additional deductions", "sum", result, "none")
+    add(ot, "Schedule 1-A deductions", "copy", total)
+    add(qbi, "Qualified business income deduction", "copy", "none")
+    add("14", "Total deductions", "sum", "12e", *(["12f"] if year == 2026 else []), "13a", "13b")
+    add("15", "Taxable income", "subtract with zero floor", "11b", "14")
+    add("16", "Income tax", "single table lookup", "15", value=tax)
+    add("17", "Schedule 2 line 3", "copy", "none")
+    add("18", "Tax before credits", "sum", "16", "17")
+    add("19", "Dependent credits", "copy", "none")
+    add("20", "Schedule 3 credits", "copy", "none")
+    add("21", "Total credits", "sum", "19", "20")
+    add("22", "Tax after credits", "subtract with zero floor", "18", "21")
+    add("23", "Other taxes", "copy", "none")
+    add("24" if year == 2025 else "24a", "Total tax", "sum", "22", "23")
+    if year == 2026:
+        add("24b", "Form 1062 amount", "copy", "none")
+        add("24c", "Tax including Form 1062", "sum", "24a", "24b")
+    if any(k not in rules for rule in rules.values() for k in rule.inputs):
+        raise ValueError("Unresolved dependency")
+    TopologicalSorter({k: v.inputs for k, v in rules.items()}).prepare()
+    return rules
+
+
+GRAPHS = {year: MappingProxyType(construct(year)) for year in ROWS}
+ALEX = MappingProxyType(dict(wages=60000, interest=500, premium=2000, eligible=1, standard=1, none=0))
+
+
+def calculate(year: int, rule: Rule, args: list[int]) -> int:
+    op, p = rule.operation, rule.parameter
+    if op == "copy":
+        return args[0]
+    if op == "sum":
+        return sum(args)
+    if op == "subtract":
+        return args[0] - args[1]
+    if op == "subtract with zero floor":
+        return max(0, args[0] - args[1])
+    if op == "no phaseout" and args[1] <= 0 and args[2] == 1:
+        return args[0]
+    if p is not None:
+        if op == "constant" or (op == "single deduction" and args == [1]):
+            return p
+        if op == "minimum":
+            return min(p, args[0])
+        if op == "single table lookup" and ROWS[year][0] <= args[0] < ROWS[year][1]:
+            return p
+    raise ValueError("Outside exercise coverage")
+
+
+@router.get("/{year}")
+def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema",
+                  scenario: Literal["alex", "missing", "conflict"] = "alex",
+                  target: str = "") -> dict[str, object]:
+    if year not in GRAPHS:
+        raise HTTPException(404, "Unsupported year")
+    graph = GRAPHS[year]
+    target = target or ("24" if year == 2025 else "24a")
+    if target not in graph:
+        raise HTTPException(404, "Unknown field for this year")
+    facts = {} if stage == "schema" else dict(ALEX)
+    if scenario != "alex":
+        facts.pop("interest", None)
+    order: list[str] = []
+    values = dict(facts)
+    blocks: dict[str, str] = {}
+
+    def visit(key: str) -> None:
+        if key in order:
+            return
+        rule = graph[key]
+        for dep in rule.inputs:
+            visit(dep)
+        order.append(key)
+        if rule.operation == "input":
+            if key not in values:
+                blocks[key] = "Conflicting interest records" if scenario == "conflict" else "Missing interest"
+        elif any(d in blocks for d in rule.inputs):
+            blocks[key] = "Blocked by " + ", ".join(d for d in rule.inputs if d in blocks)
+        else:
+            try:
+                values[key] = calculate(year, rule, [values[d] for d in rule.inputs])
+            except ValueError as exc:
+                blocks[key] = str(exc)
+
+    if stage == "run":
+        visit(target)
+    return dict(year=year, version=f"{year}.exercise.2", stage=stage, target=target,
+                case=None if stage == "schema" else scenario,
+                conflicts={"interest": [500, 550]} if stage != "schema" and scenario == "conflict" else {},
+                order=order, blockers=blocks, values=values, nodes=dict(graph),
+                status=("blocked" if blocks else "complete") if order else stage,
+                scope="Synthetic single-filer exercise only. No filing or professional approval.")
