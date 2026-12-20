@@ -6,6 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
+from urllib.parse import urlparse
 
 from sqlalchemy import insert, select
 from sqlalchemy.engine import Engine
@@ -57,12 +58,19 @@ class CalculationRuleRecord:
             raise ValueError("rule output node must match the calculation specification")
         if self.spec.tax_year < 1900 or self.spec.tax_year > 2200:
             raise ValueError("invalid calculation rule tax year")
-        if not self.source_ids or len(set(self.source_ids)) != len(self.source_ids):
+        if (
+            not self.source_ids
+            or len(set(self.source_ids)) != len(self.source_ids)
+            or any(not source_id.strip() for source_id in self.source_ids)
+        ):
             raise ValueError("rule source IDs must be non-empty and unique")
         if not self.authority_uris or any(
-            not uri.startswith("https://") for uri in self.authority_uris
+            urlparse(uri).scheme != "https" or not urlparse(uri).netloc
+            for uri in self.authority_uris
         ):
-            raise ValueError("rule authority references must be non-empty HTTPS URLs")
+            raise ValueError("rule authority references must be absolute HTTPS URLs")
+        if len(set(self.spec.input_concepts)) != len(self.spec.input_concepts):
+            raise ValueError("calculation rule inputs must be unique")
         table_sources = {row.source_id for row in self.spec.tax_table_rows}
         if not table_sources.issubset(set(self.source_ids)):
             raise ValueError("every tax-table row source must be cited by the rule")
