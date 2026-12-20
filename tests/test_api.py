@@ -13,7 +13,7 @@ def test_candidate_graph_contains_extracted_form1040_nodes_and_edges() -> None:
     response = TestClient(app).get("/v1/graph")
     assert response.status_code == 200
     data = response.json()
-    assert len(data["nodes"]) == 891
+    assert len(data["nodes"]) == 894
     assert len(data["edges"]) > 71
     assert all(edge["verification_status"] == "extracted" for edge in data["edges"])
 
