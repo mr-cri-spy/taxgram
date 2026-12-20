@@ -69,6 +69,7 @@ _FIELDS = (
     _field("8", "Additional tax on IRAs or other tax-favored accounts", 1, external=("Form 5329",)),
     _field("8.not_required", "Form 5329 not required for line 8", 1, FieldDataType.BOOLEAN),
     _field("9", "Household employment taxes", 1, external=("Schedule H",)),
+    _field("10", "Reserved for future use", 1),
     _field("11", "Additional Medicare Tax", 1, external=("Form 8959",)),
     _field("12", "Net investment income tax", 1, external=("Form 8960",)),
     _field("13", "Uncollected social security, Medicare, or RRTA tax on tips or group-term life insurance", 1, external=("Form W-2, box 12",)),
