@@ -227,7 +227,7 @@ def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
     row = TaxTableRow(
         "irs-2025-single-42750-42800", 2025, "single",
         Decimal("42750"), Decimal("42800"), Decimal("4895"),
-        "irs:instructions1040:2025",
+        "irs:form1040-instructions:2025:v1",
     )
     rule = ReviewedCalculationRule(
         "rule:2025-form1040-line16", "2025.1",
@@ -296,7 +296,7 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
     from taxgram.calculations import TaxTableRow
 
     graph = TaxKnowledgeGraph()
-    source_id = "irs:instructions1040:2025"
+    source_id = "irs:form1040-instructions:2025:v1"
     graph.add_node(TaxNode(
         source_id, "IRS_Source", "2025 Instructions for Form 1040", 2025,
         (source_id,), {"catalog_status": "reviewed"},
@@ -348,7 +348,7 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
             FactStatus.VERIFIED, ("evidence:employer:qualified-overtime",),
         ),
     }
-    source_ids = ("irs:instructions1040:2025",)
+    source_ids = ("irs:form1040-instructions:2025:v1",)
     authority_uris = ("https://www.irs.gov/instructions/i1040gi",)
     rules = {
         "total_income": ReviewedCalculationRule(
@@ -385,7 +385,7 @@ def test_alex_2025_income_to_form1040_line16_end_to_end() -> None:
                 tax_table_rows=(TaxTableRow(
                     "irs-2025-single-42750-42800", 2025, "single",
                     Decimal("42750"), Decimal("42800"), Decimal("4895"),
-                    "irs:instructions1040:2025",
+                    "irs:form1040-instructions:2025:v1",
                 ),),
             ),
             source_ids, authority_uris, VerificationStatus.REVIEWED,
