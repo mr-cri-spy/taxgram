@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxGram · Form 1040 field trace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3f6;color:#142936;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,nav,.item{display:flex;align-items:center;gap:12px}header{padding:15px 4%;background:#102939;color:white}header strong{font-size:20px;letter-spacing:-.8px}header i{color:#52ddbd;font-style:normal}header a{color:white}main{width:94%;max-width:1480px;margin:25px auto}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-1px}h2{font-size:16px}small,.muted{color:#546877;font-size:12px}.push{margin-left:auto}.row,nav{flex-wrap:wrap}
+button,select,input{font:inherit;color:inherit;border:1px solid #cdd7df;background:white;padding:9px 12px;border-radius:7px;cursor:pointer}button:hover{border-color:#168774;color:#047562}button:focus-visible{outline:3px solid #5a9fe9}nav{margin:20px 0 12px;gap:6px}nav button[aria-pressed=true],.primary{background:#036e63;color:white;border-color:#036e63}nav b{opacity:.7;margin-right:7px}
+.grid{display:grid;grid-template-columns:255px minmax(0,1fr) 285px;gap:12px;margin:16px 0}.panel{background:white;border-radius:10px;border:1px solid #d8e0e6;overflow:hidden}.pad{padding:17px}.item{width:100%;border:0;border-radius:0;border-top:1px solid #edf0f2;text-align:left;font-size:13px}.item span:first-child{font:12px monospace;color:#576d7e;min-width:30px}.item.selected{background:#ddf5ef;box-shadow:inset 3px 0 #078577}.list{max-height:570px;overflow:auto}input{width:100%;margin-top:10px;cursor:text}.canvas{background-color:#102735;background-image:radial-gradient(#294251 1px,transparent 1px);background-size:16px 16px;color:white;padding:20px;min-height:420px}.canvas small{color:#adbfcd}.node{display:block;width:100%;background:#1b3749;border:1px solid #416173;color:white;text-align:left;padding:12px}.node:hover{color:#7bf5d4}.node.active{background:#0f4949;border-color:#4bc8a9}.node strong{display:block;font-size:19px}.flow{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;margin:25px 0}.feed{display:grid;gap:10px}.arrow{text-align:center;font-size:24px;color:#61e4c2}.tag{font:11px monospace;letter-spacing:1px;text-transform:uppercase}.value{font-size:32px;font-weight:650;letter-spacing:-1px}.rule{background:#edf4f6;padding:12px;border-radius:7px;margin:14px 0;overflow-wrap:anywhere}.warn{color:#a7351a;background:#ffede7;padding:10px;border-radius:6px;margin:8px 0}a{color:#006e69}hr{border:0;border-top:1px solid #dbe3e9;margin:16px 0}.trace{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.trace button{font-size:12px;padding:6px 10px}.trace button.bad{background:#ffede7}.trace button.hot{background:#d7f6eb}.summary{padding:13px 16px;background:#fff;border:1px solid #dae2e7;border-radius:8px}.note{margin:16px 0}select{max-width:100%}#explain p{margin:8px 0}#evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}#evidence:empty{display:none}#evidence button{text-align:left}#evidence b{display:block}
+@media(max-width:1080px){.grid{grid-template-columns:220px 1fr}#explain{grid-column:1/-1}}@media(max-width:720px){.grid{display:flex;flex-direction:column}.list{max-height:150px}.canvas{padding:14px;min-height:0}header{flex-wrap:wrap}.flow{grid-template-columns:1fr 26px 1fr}.node{padding:8px;font-size:12px}.node strong{font-size:16px}nav button{flex:1;padding:8px;font-size:12px}.push{margin-left:0}h1{font-size:24px}.row{justify-content:space-between}}
+</style>
+<header><strong><i>◈</i> TaxGram</strong><span> / Federal individual tax</span><span class="push" id="mode">Server execution</span><a href="/" id="home">Workspace ↗</a></header>
+<main><div class="row"><div><h1>Form 1040 field trace</h1><p class="muted">Synthetic exercise · Single filer · Through total tax</p></div>
+<select id="year" class="push" aria-label="Tax year"><option>2025</option><option>2026</option></select>
+<select id="scenario" aria-label="From-Account scenario"><option value="alex">Alex · complete facts</option><option value="missing">Missing interest</option><option value="conflict">Conflicting interest</option></select></div>
+<nav><button data-stage="schema"><b>1</b>Tax graph</button><button data-stage="bound"><b>2</b>Bind From-Account</button><button data-stage="run"><b>3</b>Calculate field</button><button class="push" id="reset">Reset</button></nav>
+<div class="summary" aria-live="polite" id="state">Loading graph…</div><div id="evidence"></div>
+<div class="grid"><section class="panel"><div class="pad"><h2>Return fields</h2><input placeholder="Search lines or concepts" id="query" aria-label="Search fields"></div><div class="list" id="fields"></div></section>
+<section class="panel"><div class="canvas"><div class="row"><span class="tag">Dependency graph</span><small class="push" id="count"></small></div><div id="graph"></div><small>Select an input to follow its rule. Use Total tax to return to the end of the calculation.</small></div>
+<div class="pad"><div class="row"><button id="total">Total tax</button><button id="back">← Back</button><button class="push" id="save">Export JSON ↓</button></div></div></section>
+<section id="explain" class="panel pad"></section></div>
+<section class="panel pad"><h2 id="trailTitle">Traversal order</h2><div class="trace" id="trail"></div></section>
+<p class="muted note">Exercise assumptions include ordinary domestic wages, one employer, no blindness, no additional taxes or MAGI adjustments. Only the two applicable Single tax-table intervals are included. No filing or professional approval.</p></main>
+<script>
+const archive=null;
+const $=id=>document.getElementById(id),money=n=>n==null?'—':n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+let stage='schema',target='',historyKeys=[],data,seq=0;
+const end=()=>$('year').value==='2025'?'24':'24a';
+const label=k=>k.startsWith('S')?'1-A · '+k.slice(1):/^\d/.test(k)?'1040 · '+k:'Evidence';
+const val=k=>data.blockers[k]?'Blocked':['eligible','standard'].includes(k)&&data.values[k]===1?'Yes':money(data.values[k]);
+function fields(){
+ const q=$('query').value.toLowerCase();
+ $('fields').innerHTML=Object.entries(data.nodes).filter(([k,r])=>r.operation!=='input'&&(k+' '+r.label).toLowerCase().includes(q)).sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true})).map(([k,r])=>'<button class="item '+(k===target?'selected':'')+'" data-key="'+k+'"><span>'+k+'</span><span>'+r.label+'</span></button>').join('')||'No matching fields';
+}
+function node(k,active=false){let r=data.nodes[k];return '<button class="node '+(active?'active':'')+'" data-key="'+k+'"><small>'+label(k)+'</small><br>'+r.label+'<strong>'+val(k)+'</strong></button>'}
+function draw(){
+ const {nodes,values,order,blockers,year,status}=data,r=nodes[target],deps=r.inputs;
+ document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(stage===b.dataset.stage)));
+ $('state').textContent=stage==='schema'?'Graph constructed · No taxpayer facts attached. Select a field or bind the example.':stage==='bound'?'Alex · Age 35 · Single · No dependents · Valid SSN · Facts attached. No rules executed.':(status==='blocked'?'Calculation stopped · '+blockers.interest:'Calculated '+label(target)+' · '+r.label+' · '+val(target))+' · '+year;
+ $('evidence').innerHTML=stage==='schema'?'':Object.keys(nodes).filter(k=>nodes[k].operation==='input').map(k=>'<button data-key="'+k+'"><small>'+nodes[k].label+'</small><b>'+(k==='interest'&&data.conflicts.interest?'$500 / $550':k==='interest'&&values[k]==null?'Missing':val(k))+'</b></button>').join('');
+ fields();$('count').textContent=Object.keys(nodes).length+' nodes · '+year;
+ $('graph').innerHTML='<div class="flow"><div class="feed">'+(deps.map(k=>node(k)).join('')||'<small>'+(r.operation==='input'?'From-Account':'IRS parameter')+'</small>')+'</div><div class="arrow">→</div>'+node(target,true)+'</div>';
+ $('explain').innerHTML='<small>'+label(target)+' · '+data.version+'</small><h2>'+r.label+'</h2><div class="value">'+val(target)+'</div>'+(blockers[target]?'<div class="warn">'+blockers[target]+'</div>':'')+'<div class="rule"><b>'+r.operation+'</b><p>'+deps.map(k=>k+' '+val(k)).join(' · ')+'</p>'+(r.parameter==null?'':'Parameter '+money(r.parameter))+'</div>'+(r.source?'<a target="_blank" rel="noopener" href="'+r.source+'">IRS · '+r.locator+' ↗</a>':'Synthetic case statement')+'<hr><h2>Year mapping</h2><p>2025 · 1-A 21 → 38 → 1040 13b</p><p>2026 · 1-A 27 → 44 → 1040 13a</p><small>Overtime stays in wages. Its deduction reduces taxable income after AGI.</small>';
+ $('back').disabled=!historyKeys.length;
+ $('trailTitle').textContent='Traversal order · '+order.length+' nodes visited';
+ $('trail').innerHTML=order.map((k,i)=>'<button class="'+(blockers[k]?'bad':k===target?'hot':'')+'" data-key="'+k+'">'+(i+1)+'. '+k+' · '+val(k)+'</button>').join('')||'Select Calculate field to evaluate only the dependencies of the chosen line.';
+}
+async function load(){
+ const ticket=++seq,y=$('year').value,s=$('scenario').value;target=target||end();
+ $('save').disabled=true;
+ try{
+ let next;
+ if(archive){const pack=archive[y],run=pack[s],order=stage==='run'?pack.orders[target]:[],keys=stage==='schema'?[]:[...pack.facts,...order],pick=obj=>Object.fromEntries(Object.entries(obj).filter(([k])=>keys.includes(k)));
+ next={...pack.schema,stage,target,order,case:stage==='schema'?null:s,values:pick(run.values),blockers:stage==='run'?pick(run.blockers):{},conflicts:stage==='schema'?{}:run.conflicts,status:stage==='run'?(run.blockers[target]?'blocked':'complete'):stage};
+ }else{const res=await fetch('/v1/exercise/'+y+'?'+new URLSearchParams({stage,scenario:s,target}));if(!res.ok)throw Error();next=await res.json()}
+ if(ticket!==seq)return;data=next;draw();$('save').disabled=false;
+ }catch{if(ticket===seq){$('state').textContent='Unable to load this graph. Reset to retry.';for(const id of ['graph','explain','fields','trail','evidence'])$(id).replaceChildren()}}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stage){stage=b.dataset.stage;load()}if(b.dataset.key&&b.dataset.key!==target){historyKeys.push(target);target=b.dataset.key;load()}});
+$('year').onchange=()=>{target='';historyKeys=[];load()};$('scenario').onchange=()=>{if(stage==='schema')stage='bound';load()};
+$('query').oninput=()=>{if(data)fields()};$('total').onclick=()=>{target=end();historyKeys=[];load()};$('back').onclick=()=>{target=historyKeys.pop();load()};
+$('reset').onclick=()=>{stage='schema';target='';historyKeys=[];$('scenario').value='alex';$('query').value='';load()};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='1040-'+data.year+'-'+target+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+if(archive){$('mode').textContent='Offline · saved server traces';$('home').remove()}load()
+</script></html>
