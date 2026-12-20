@@ -14,9 +14,12 @@ def _complete_rows() -> list[str]:
         lower = index * 50
         upper = lower + 50
         single = max(0, index * 6 - 235)
+        married_joint = max(0, single - 239)
+        married_separate = single
+        head_of_household = max(0, single - 102)
         lines.append(
-            f"{lower:,} {upper:,} {single:,} {single + 10:,} "
-            f"{single + 20:,} {single + 30:,}"
+            f"{lower:,} {upper:,} {single:,} {married_joint:,} "
+            f"{married_separate:,} {head_of_household:,}"
         )
     return lines
 
@@ -39,6 +42,17 @@ def test_parser_returns_complete_tax_year_and_filing_status_coverage() -> None:
     assert len(alex_row) == 1
     assert alex_row[0].upper_bound == Decimal("42800")
     assert alex_row[0].tax == Decimal("4895")
+    other_status_rows = {
+        row.filing_status: row.tax
+        for row in rows
+        if row.lower_bound == Decimal("42750")
+    }
+    assert other_status_rows == {
+        "single": Decimal("4895"),
+        "married_filing_jointly": Decimal("4656"),
+        "married_filing_separately": Decimal("4895"),
+        "head_of_household": Decimal("4793"),
+    }
     assert alex_row[0].source_id == "irs:form1040-instructions:2025:v1"
 
 
