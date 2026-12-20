@@ -1,5 +1,9 @@
 """Minimal API surface for the first TaxGram vertical slice."""
+import os
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
 from .auth_dependencies import require_authenticated_principal
 from .authorization import AuthenticatedPrincipal
@@ -511,3 +515,12 @@ def current_identity(
         "roles": sorted(role.value for role in principal.roles),
         "taxpayer_access_count": len(principal.taxpayer_ids),
     }
+
+
+# Serve the built React workspace from the same origin when packaged in the container.
+# Local development continues to use the Vite dev server and its API proxy.
+_frontend_dist = Path(
+    os.environ.get("TAXGRAM_FRONTEND_DIST", str(Path(__file__).resolve().parents[2] / "frontend-dist"))
+).resolve()
+if (_frontend_dist / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=str(_frontend_dist), html=True), name="frontend")
