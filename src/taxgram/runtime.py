@@ -108,7 +108,10 @@ class ReviewedGraphCalculationRuntime:
         incoming: dict[str, list[str]] = {}
         incoming_edges: dict[str, list[TaxEdge]] = {}
         for edge in graph.edges:
-            if (edge.relationship == "CALCULATED_FROM"\n                    and edge.verification_status is VerificationStatus.REVIEWED):
+            if (
+                edge.relationship == "CALCULATED_FROM"
+                and edge.verification_status is VerificationStatus.REVIEWED
+            ):
                 incoming.setdefault(edge.target, []).append(edge.source)
                 incoming_edges.setdefault(edge.target, []).append(edge)
 
