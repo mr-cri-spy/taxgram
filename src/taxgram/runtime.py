@@ -65,6 +65,7 @@ class ExecutionTraceStep:
     output_fact_id: str
     output_value: Decimal
     operation: str
+    lookup_row_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,6 +225,15 @@ class ReviewedGraphCalculationRuntime:
                 ))
                 continue
 
+            if rule.spec.operation == "tax_table_lookup":
+                table_sources = {row.source_id for row in rule.spec.tax_table_rows}
+                if not table_sources.issubset(set(rule.source_ids)):
+                    blockers.append(ExecutionBlocker(
+                        "tax_table_source_unapproved", node_id,
+                        "Every tax-table row source must be included in the reviewed rule's source IDs.",
+                    ))
+                    continue
+
             result = self.engine.execute(rule.spec, typed_inputs)
             if result.status is not CalculationStatus.COMPLETE or result.value is None:
                 blockers.append(ExecutionBlocker(
@@ -259,6 +269,7 @@ class ReviewedGraphCalculationRuntime:
                 output_fact_id=fact_id,
                 output_value=result.value,
                 operation=rule.spec.operation,
+                lookup_row_id=result.lookup_row_id,
             ))
 
         if blockers:
