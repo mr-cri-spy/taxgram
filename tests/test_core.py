@@ -204,7 +204,7 @@ def test_tax_table_lookup_uses_tax_year_filing_status_and_interval() -> None:
     row = TaxTableRow(
         "irs-2025-single-42750-42800", 2025, "single",
         Decimal("42750"), Decimal("42800"), Decimal("4895"),
-        "irs:instructions1040:2025",
+        "irs:form1040-instructions:2025:v1",
     )
     spec = CalculationSpec(
         "calc:2025-line16", 2025, "tax_table_lookup", ("taxable_income",),
@@ -231,7 +231,7 @@ def test_tax_table_lookup_blocks_wrong_filing_status_or_missing_interval() -> No
     row = TaxTableRow(
         "irs-2025-single-42750-42800", 2025, "single",
         Decimal("42750"), Decimal("42800"), Decimal("4895"),
-        "irs:instructions1040:2025",
+        "irs:form1040-instructions:2025:v1",
     )
     spec = CalculationSpec(
         "calc:2025-line16", 2025, "tax_table_lookup", ("taxable_income",),
