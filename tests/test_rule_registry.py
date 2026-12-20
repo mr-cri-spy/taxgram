@@ -189,3 +189,39 @@ def test_rule_approval_requires_tax_year_applicable_source() -> None:
             wrong_year_rule, RuleDecision.APPROVED, "approve-wrong-year", now.replace(minute=10)
         ))
     engine.dispose()
+
+
+def test_tax_table_rows_round_trip_through_persisted_rule_spec() -> None:
+    from taxgram.calculations import TaxTableRow
+
+    engine, source_repo, rule_repo, source, _, now = _setup()
+    row = TaxTableRow(
+        "irs-2025-single-42750-42800", 2025, "single",
+        Decimal("42750"), Decimal("42800"), Decimal("4895"), source.source_id,
+    )
+    rule = CalculationRuleRecord(
+        rule_id="rule:alex-line16",
+        version="2025.1",
+        output_node_id="income_tax",
+        spec=CalculationSpec(
+            "calc:alex-line16", 2025, "tax_table_lookup", ("taxable_income",),
+            "income_tax", filing_status="single", tax_table_rows=(row,),
+        ),
+        source_ids=(source.source_id,),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        registered_at=now,
+    )
+    rule_repo.register(rule)
+    _source_review(source_repo, source, now)
+    rule_repo.record_review(_review_event(
+        rule, RuleDecision.APPROVED, "approve-line16-rule", now.replace(minute=10)
+    ))
+
+    approved = rule_repo.get_approved(rule.rule_id, rule.version, 2025)
+    assert approved is not None
+    restored = approved.spec.tax_table_rows[0]
+    assert restored.row_id == row.row_id
+    assert restored.lower_bound == Decimal("42750")
+    assert restored.upper_bound == Decimal("42800")
+    assert restored.tax == Decimal("4895")
+    engine.dispose()
