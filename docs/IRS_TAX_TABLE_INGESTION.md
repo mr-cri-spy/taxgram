@@ -58,3 +58,9 @@ The default range corresponds to printed pages 68–80 in the 2025 instructions 
 requires all selected pages to have searchable text and a fully extracted source sidecar. It
 writes a candidate JSON file with source and extraction hashes; it does not write to the
 approved rule registry or mark any IRS source as reviewed.
+
+
+The parser's 2025 golden row is checked against the IRS Instructions for Form 1040 (2025),
+printed page 72, taxable-income interval $42,750–$42,800: Single $4,895, MFJ $4,656,
+MFS $4,895 and HOH $4,793. Official source:
+https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf
