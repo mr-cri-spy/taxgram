@@ -43,3 +43,30 @@ class TestFieldLab(unittest.TestCase):
     def test_invalid(self):
         for path in ("2027", "2026?target=24", "2025?stage=approve", "2025?scenario=private"):
             self.assertIn(client.get("/v1/exercise/" + path).status_code, [404, 422])
+
+    def test_semantic_comparison(self):
+        for scenario, totals in [("alex", [4895, 4843]), ("correction", [4889, 4837]),
+                                 ("missing", [None, None]), ("conflict", [None, None])]:
+            report = client.get("/v1/exercise/review/comparison?scenario=" + scenario).json()
+            by_key = {row["keys"][0]: row for row in report["lines"]}
+            self.assertEqual(by_key["24"]["amounts"], totals)
+            self.assertEqual(by_key["13b"]["keys"], ["13b", "13a"])
+            self.assertEqual(by_key["1a"]["amounts"], [60000, 60000])
+            self.assertEqual(by_key["24"]["change"], -52 if totals[0] else None)
+            self.assertEqual(by_key[None]["amounts"], [None, 0])
+
+    def test_lookup_boundaries(self):
+        from taxgram.field_lab import GRAPHS, calculate
+        for year in [2025, 2026]:
+            rule = GRAPHS[year]["16"]
+            for lo, hi, expected in rule.intervals:
+                for amount in (lo, hi-1):
+                    self.assertEqual(calculate(year, rule, [amount]), expected)
+            with self.assertRaises(ValueError):
+                calculate(year, rule, [rule.intervals[-1][1]])
+
+    def test_integrated_routes(self):
+        from taxgram.api import app as application
+        api = TestClient(application)
+        self.assertEqual(api.get("/v1/exercise/2025?stage=run").json()["values"]["24"], 4895)
+        self.assertEqual(api.get("/v1/exercise/review/comparison").json()["status"], "complete")
