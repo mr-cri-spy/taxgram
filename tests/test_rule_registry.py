@@ -40,7 +40,7 @@ def _setup():
             "calc:alex-total-income", 2025, "sum", ("wages", "interest"), "total_income"
         ),
         source_ids=(source.source_id,),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         registered_at=now,
     )
     return engine, source_repo, rule_repo, source, rule, now
@@ -208,7 +208,7 @@ def test_tax_table_rows_round_trip_through_persisted_rule_spec() -> None:
             "income_tax", filing_status="single", tax_table_rows=(row,),
         ),
         source_ids=(source.source_id,),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        authority_uris=("https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",),
         registered_at=now,
     )
     rule_repo.register(rule)
