@@ -205,12 +205,12 @@ def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
     from taxgram.calculations import TaxTableRow
 
     graph = TaxKnowledgeGraph()
+    source_id = "irs:form1040-instructions:2025:v1"
+    graph.add_node(TaxNode(
+        source_id, "IRS_Source", "2025 Instructions for Form 1040", 2025,
+        (source_id,), {"catalog_status": "reviewed"},
+    ))
     for node_id in ("taxable_income", "income_tax"):
-        source_id = f"source:{node_id}"
-        graph.add_node(TaxNode(
-            source_id, "IRS_Source", source_id, 2025, (source_id,),
-            {"catalog_status": "reviewed"},
-        ))
         graph.add_node(TaxNode(
             node_id, "FormField", node_id, 2025, (source_id,),
             {"catalog_status": "reviewed"},
@@ -221,13 +221,11 @@ def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
         ))
     graph.add_edge(TaxEdge(
         "taxable-income-to-line16", "taxable_income", "income_tax", "CALCULATED_FROM",
-        2025, (source_id,),
-        verification_status=VerificationStatus.REVIEWED,
+        2025, (source_id,), verification_status=VerificationStatus.REVIEWED,
     ))
     row = TaxTableRow(
         "irs-2025-single-42750-42800", 2025, "single",
-        Decimal("42750"), Decimal("42800"), Decimal("4895"),
-        "irs:form1040-instructions:2025:v1",
+        Decimal("42750"), Decimal("42800"), Decimal("4895"), source_id,
     )
     rule = ReviewedCalculationRule(
         "rule:2025-form1040-line16", "2025.1",
