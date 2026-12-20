@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: taxgram-readonly-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: TAXGRAM_FRONTEND_DIST
+        value: /app/frontend-dist
