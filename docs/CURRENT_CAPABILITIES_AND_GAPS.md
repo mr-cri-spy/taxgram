@@ -31,6 +31,7 @@
 - Fail-closed graph execution planner: topological dependency ordering, reviewed-edge gating, field-catalog, IRS source-catalog and source-definition approval gates, verified-fact checks, tax-year checks and cycle detection.
 - Reviewed graph calculation runtime that executes only year-matched rules with approved source references and exact graph-dependency matching; traces input evidence, operands, output, rule version and authority.
 - Source-versioned tax-table lookup primitive with tax-year, filing-status and taxable-income interval matching; one 2025 Single golden row is covered by tests.
+- Strict IRS tax-table text parser for complete $0–$100,000 coverage in $50 intervals across four filing-status columns; currently validated with synthetic complete-table fixtures, not yet run against the retrieved production IRS PDF.
 - Persisted immutable calculation-rule versions and append-only approval/rejection/revocation events; rule approval requires all cited source records to be reviewed and applicable to the rule tax year, and approved rules become unusable if a cited source is later rejected.
 - Persisted graph execution application service that loads approved rules for the planned graph outputs and invokes the deterministic runtime; this is not an authenticated HTTP endpoint.
 - Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
