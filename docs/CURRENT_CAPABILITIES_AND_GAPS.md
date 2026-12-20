@@ -43,6 +43,12 @@
 - SQLAlchemy persistence for taxpayer evidence metadata, page text, fact candidates and append-only review events.
 - Evidence-grounded fact candidates with verbatim page quotations, Decimal source-value validation, tenant/taxpayer/year scoping, conflict detection and approval blocking.
 - In-memory evidence workspace and durable repository APIs for listing candidates and recording scoped human review decisions.
+- Explicit tenant, taxpayer and role authorization policy primitives; callers must use verified principals rather than request-supplied scope identifiers.
+- OIDC RS256 bearer authentication with issuer/audience/JWKS verification, required standard claims, strict TaxGram tenant/taxpayer/role claim validation and fail-closed FastAPI dependency.
+- Protected `GET /v1/security/me` endpoint for verifying the authenticated principal and access-grant summary.
+- OIDC-protected `POST /v1/taxpayers/{taxpayer_id}/evidence` PDF upload endpoint with tenant scope derived from the verified principal, explicit taxpayer grants, taxpayer/preparer role checks, 20 MiB cap, PDF validation and durable evidence/page persistence. Upload is disabled by default and requires explicit operator configuration.
+- Multi-stage Docker build that packages the React UI and FastAPI API on one origin; CI builds the container image.
+- Free Render read-only demo blueprint with automatic deployment disabled and no database/persistent disk provisioning. It is not deployed and is not suitable for taxpayer documents or filing workloads.
 
 ## Not implemented yet
 
@@ -52,13 +58,13 @@
 - OCR for scanned taxpayer documents and W-2/1099/K-1/broker/property document extraction adapters.
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
-- Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
+- Evidence candidate listing/review APIs and reviewer UI protected by OIDC and resource-derived tenant/taxpayer authorization; only the upload route currently has API-level protection.
 - Reviewed tax calculation specifications for real tax rules and complete graph-driven execution of schedules and Form 1040. The generic runtime and one-row tax-table lookup are foundations; no complete tax return rule set is approved or activated.
 - Authenticated rule-review API/UI and reviewer identity integration. The current rule repository is a backend persistence/governance foundation and is not an authentication boundary.
 - Reviewed aggregation-rule registry for combining multiple payer/account/property source keys; the materializer blocks these cases until such rules exist.
 - Persistent approved-fact ledger and complete evidence-concept-to-IRS-ontology mapping.
-- Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.
+- Production-grade identity-provider configuration and authorization across every evidence, fact-review, calculation and return route; database row-level tenant isolation; encrypted durable database/object storage; key management; malware scanning/quarantine; rate limiting; retention/deletion controls; access audit; backup/restore tests; independent security review and production deployment.
 
 ## Trust statement
 
-The source candidates are discovered, not retrieved or approved. The graph and ontology are extracted candidate snapshots, not approved tax knowledge. All current graph edges and concepts are unreviewed and excluded from default execution traversal. The graph execution planner reports approval blockers; it does not execute calculations or promote candidate edges. Taxpayer evidence candidates remain unverified until explicitly reviewed, and the evidence repository is not an authentication boundary. No full return calculation or filing-ready output is claimed.
+The source candidates are discovered, not retrieved or approved. The graph and ontology are extracted candidate snapshots, not approved tax knowledge. All current graph edges and concepts are unreviewed and excluded from default execution traversal. The graph execution planner reports approval blockers; it does not execute calculations or promote candidate edges. Taxpayer evidence candidates remain unverified until explicitly reviewed. The OIDC upload API is disabled unless configured, and the underlying evidence repository remains an application persistence layer rather than an authentication boundary. The free Render blueprint is a read-only demo only. No full return calculation or filing-ready output is claimed.
