@@ -230,7 +230,10 @@ class ReviewedGraphCalculationRuntime:
                 if not table_sources.issubset(set(rule.source_ids)):
                     blockers.append(ExecutionBlocker(
                         "tax_table_source_unapproved", node_id,
-                        "Every tax-table row source must be included in the reviewed rule's source IDs.",
+                        (
+                            "Every tax-table row source must be included in the reviewed "
+                            "rule's source IDs."
+                        ),
                     ))
                     continue
 
