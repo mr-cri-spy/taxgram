@@ -195,20 +195,23 @@ class ReviewedGraphCalculationRuntime:
                     "One or more reviewed graph dependencies have no available fact value.",
                 ))
                 continue
-            typed_inputs = {concept: fact for concept, fact in zip(rule.spec.input_concepts, input_facts)
-                            if fact is not None}
-            result = self.engine.execute(rule.spec, typed_inputs)
-            if result.status is not CalculationStatus.COMPLETE or result.value is None:
-                blockers.append(ExecutionBlocker(
-                    f"calculation_{result.status.value}", node_id, result.explanation,
-                ))
-                continue
-
+            typed_inputs = {
+                concept: fact
+                for concept, fact in zip(rule.spec.input_concepts, input_facts)
+                if fact is not None
+            }
             resolved_inputs = [typed_inputs[concept] for concept in rule.spec.input_concepts]
             if len({fact.unit for fact in resolved_inputs}) > 1:
                 blockers.append(ExecutionBlocker(
                     "calculation_unit_mismatch", node_id,
                     "Calculation inputs use different units and cannot be combined by this rule.",
+                ))
+                continue
+
+            result = self.engine.execute(rule.spec, typed_inputs)
+            if result.status is not CalculationStatus.COMPLETE or result.value is None:
+                blockers.append(ExecutionBlocker(
+                    f"calculation_{result.status.value}", node_id, result.explanation,
                 ))
                 continue
             evidence_ids = tuple(sorted({evidence_id for fact in resolved_inputs
