@@ -60,7 +60,7 @@ These values and line mappings are useful for provisional schema research only. 
 
 | Source | URL | Use | Authority/review state |
 |---|---|---|---|
-| 2025 Instructions for Form 1040 | https://www.irs.gov/instructions/i1040gi | Line mappings, standard deduction, taxable interest, overtime deduction and tax table | Official 2025 instructions; source version and extraction still need repository ingestion/review |
+| 2025 Instructions for Form 1040 | https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf | Line mappings, standard deduction, taxable interest, overtime deduction and tax table | Official 2025 instructions; source version and extraction still need repository ingestion/review |
 | 2025 Form 1040 PDF | https://www.irs.gov/pub/irs-prior/f1040--2025.pdf | Output form fields and printed line layout | Official historical form; ingest/hash/review required |
 | IRS FS-2026-13 | https://www.irs.gov/pub/taxpros/fs-2026-13.pdf | Updated overtime FAQ; 2026 W-2 box 12 code TT requirement | IRS fact sheet; informational guidance, statutory law controls |
 | IRS draft-tax-forms page | https://www.irs.gov/draft-tax-forms | Detect draft 2026 forms/instructions and prohibit final use | Official status/disclaimer source |
@@ -82,7 +82,7 @@ These values and line mappings are useful for provisional schema research only. 
 
 ## 6. Official references
 
-- [2025 Instructions for Form 1040](https://www.irs.gov/instructions/i1040gi)
+- [2025 Instructions for Form 1040](https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf)
 - [2025 Form 1040 PDF](https://www.irs.gov/pub/irs-prior/f1040--2025.pdf)
 - [IRS Fact Sheet FS-2026-13: Qualified overtime compensation](https://www.irs.gov/pub/taxpros/fs-2026-13.pdf)
 - [IRS draft tax forms and explicit draft-use warning](https://www.irs.gov/draft-tax-forms)

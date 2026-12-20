@@ -92,6 +92,7 @@ Source candidates are not yet approved. Graph relationships and ontology concept
 - [Approved evidence fact materialization](docs/FACT_MATERIALIZATION.md)
 - [End-to-end delivery plan](docs/END_TO_END_DELIVERY_PLAN.md)
 - [Alex 2025/2026 acceptance test](docs/ALEX_2025_2026_ACCEPTANCE.md)
+- [Alex persisted graph acceptance](docs/ALEX_PERSISTED_GRAPH_ACCEPTANCE.md)
 - [Alex IRS source review](docs/ALEX_SOURCE_REVIEW.md)
 - [Calculation rule governance](docs/CALCULATION_RULE_GOVERNANCE.md)
 - [IRS tax table ingestion](docs/IRS_TAX_TABLE_INGESTION.md)

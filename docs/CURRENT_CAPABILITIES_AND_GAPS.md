@@ -34,6 +34,7 @@
 - Strict IRS tax-table text parser for complete $0–$100,000 coverage in $50 intervals across four filing-status columns; currently validated with synthetic complete-table fixtures, not yet run against the retrieved production IRS PDF.
 - Persisted immutable calculation-rule versions and append-only approval/rejection/revocation events; rule approval requires all cited source records to be reviewed and applicable to the rule tax year, and approved rules become unusable if a cited source is later rejected.
 - Persisted graph execution application service that loads approved rules for the planned graph outputs and invokes the deterministic runtime; this is not an authenticated HTTP endpoint.
+- Synthetic Alex 2025 integration test from wages, interest, explicit deductions and approved evidence facts through Form 1040 line 24 using persisted, reviewed calculation rules; it does not produce withholding, refund, amount-owed or filing-ready outputs.
 - Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
 
 - PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
