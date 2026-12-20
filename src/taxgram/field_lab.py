@@ -19,6 +19,7 @@ class Rule:
     source: str
     locator: str
     parameter: int | None = None
+    intervals: tuple[tuple[int, int, int], ...] = ()
 
 
 def construct(year: int) -> dict[str, Rule]:
@@ -30,6 +31,7 @@ def construct(year: int) -> dict[str, Rule]:
     table = (f"{prior}i1040gi--2025.pdf#page=73" if year == 2025
              else "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf#page=7")
     rules: dict[str, Rule] = {}
+    bands = ((lo - 50, lo, 4889 if year == 2025 else 4837), (lo, hi, tax))
 
     def add(key: str, label: str, op: str, *inputs: str, value: int | None = None) -> None:
         source = schedule if key.startswith("S") else form
@@ -37,10 +39,10 @@ def construct(year: int) -> dict[str, Rule]:
         if op == "input":
             source, loc = "", "From-Account"
         if key == "16":
-            source, loc = table, f"{year} Single · {lo:,} to under {hi:,}"
+            source, loc = table, f"{year} Single · {lo-50:,} to under {hi:,}"
         if key in rules:
             raise ValueError(key)
-        rules[key] = Rule(label, op, inputs, source, loc, value)
+        rules[key] = Rule(label, op, inputs, source, loc, value, bands if key == "16" else ())
 
     for key, label in {"wages": "W-2 wages", "interest": "Taxable bank interest",
                        "premium": "Qualified overtime included in wages",
@@ -93,7 +95,7 @@ def construct(year: int) -> dict[str, Rule]:
     add(qbi, "Qualified business income deduction", "copy", "none")
     add("14", "Total deductions", "sum", "12e", *(["12f"] if year == 2026 else []), "13a", "13b")
     add("15", "Taxable income", "subtract with zero floor", "11b", "14")
-    add("16", "Income tax", "single table lookup", "15", value=tax)
+    add("16", "Income tax", "single table lookup", "15")
     add("17", "Schedule 2 line 3", "copy", "none")
     add("18", "Tax before credits", "sum", "16", "17")
     add("19", "Dependent credits", "copy", "none")
@@ -127,19 +129,21 @@ def calculate(year: int, rule: Rule, args: list[int]) -> int:
         return max(0, args[0] - args[1])
     if op == "no phaseout" and args[1] <= 0 and args[2] == 1:
         return args[0]
+    if op == "single table lookup":
+        matches = [amount for low, high, amount in rule.intervals if low <= args[0] < high]
+        if len(matches) == 1:
+            return matches[0]
     if p is not None:
         if op == "constant" or (op == "single deduction" and args == [1]):
             return p
         if op == "minimum":
             return min(p, args[0])
-        if op == "single table lookup" and ROWS[year][0] <= args[0] < ROWS[year][1]:
-            return p
     raise ValueError("Outside exercise coverage")
 
 
 @router.get("/{year}")
 def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema",
-                  scenario: Literal["alex", "missing", "conflict"] = "alex",
+                  scenario: Literal["alex", "missing", "conflict", "correction"] = "alex",
                   target: str = "") -> dict[str, object]:
     if year not in GRAPHS:
         raise HTTPException(404, "Unsupported year")
@@ -148,7 +152,9 @@ def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema"
     if target not in graph:
         raise HTTPException(404, "Unknown field for this year")
     facts = {} if stage == "schema" else dict(ALEX)
-    if scenario != "alex":
+    if scenario == "correction" and facts:
+        facts["interest"] = 450
+    elif scenario != "alex":
         facts.pop("interest", None)
     order: list[str] = []
     values = dict(facts)
@@ -174,9 +180,36 @@ def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema"
 
     if stage == "run":
         visit(target)
-    return dict(year=year, version=f"{year}.exercise.2", stage=stage, target=target,
+    return dict(year=year, version=f"{year}.exercise.3", stage=stage, target=target,
                 case=None if stage == "schema" else scenario,
                 conflicts={"interest": [500, 550]} if stage != "schema" and scenario == "conflict" else {},
                 order=order, blockers=blocks, values=values, nodes=dict(graph),
                 status=("blocked" if blocks else "complete") if order else stage,
                 scope="Synthetic single-filer exercise only. No filing or professional approval.")
+
+
+@router.get("/review/comparison")
+def comparison(scenario: Literal["alex", "missing", "conflict", "correction"] = "alex") -> dict:
+    """Reconcile by meaning, including different printed line numbers."""
+    snapshots = {}
+    for year in ROWS:
+        snapshot = inspect_field(year, "run", scenario)
+        amounts = dict(snapshot["values"])
+        for key, rule in GRAPHS[year].items():
+            if key not in amounts and key not in snapshot["blockers"] and rule.operation != "input":
+                amounts.update(inspect_field(year, "run", scenario, key)["values"])
+        snapshot["values"] = amounts
+        snapshots[year] = snapshot
+    pairs = [(k, k) for k in GRAPHS[2025] if k[0].isdigit() and k not in ("13a", "13b", "24")]
+    pairs += [("13a", "13b"), ("13b", "13a"), ("24", "24a"), (None, "12f")]
+    pairs.sort(key=lambda pair: (int(''.join(c for c in pair[0] or pair[1] if c.isdigit())),
+                                 pair[0] or pair[1]))
+    lines = []
+    for a, b in pairs:
+        left = snapshots[2025]["values"].get(a)
+        right = snapshots[2026]["values"].get(b)
+        lines.append(dict(label=GRAPHS[2026][b].label, keys=[a, b], amounts=[left, right],
+                          change=right-left if None not in (left, right) else None))
+    return dict(lines=lines, scenario=scenario,
+                status="blocked" if any(s["blockers"] for s in snapshots.values()) else "complete",
+                sources=[GRAPHS[y]["16"].source for y in ROWS])
