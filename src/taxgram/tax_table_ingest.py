@@ -83,6 +83,17 @@ def parse_irs_tax_table_pages(
             f"incomplete tax table: expected {expected_count} intervals, found {len(parsed)}"
         )
 
+    for status_index, filing_status in enumerate(_FILING_STATUSES):
+        prior_tax: Decimal | None = None
+        for index in range(expected_count):
+            lower = expected_start + interval_width * index
+            current_tax = parsed[lower][1][status_index]
+            if prior_tax is not None and current_tax < prior_tax:
+                raise TaxTableExtractionError(
+                    f"tax amounts decrease for {filing_status} at interval {lower}"
+                )
+            prior_tax = current_tax
+
     rows: list[TaxTableRow] = []
     for index in range(expected_count):
         lower = expected_start + interval_width * index
