@@ -495,3 +495,24 @@ def schedule_f_2025_fields() -> dict[str, object]:
             for field in SCHEDULEF_2025.fields
         ],
     }
+
+
+# Authentication probe: taxpayer-data endpoints must use the verified principal dependency.
+from fastapi import Depends
+
+from .auth_dependencies import require_authenticated_principal
+from .authorization import AuthenticatedPrincipal
+
+
+@app.get("/v1/security/me")
+def current_identity(
+    principal: AuthenticatedPrincipal = Depends(require_authenticated_principal),
+) -> dict[str, object]:
+    """Return a minimal view of the authenticated caller's own access grants."""
+    return {
+        "authenticated": True,
+        "subject_id": principal.subject_id,
+        "tenant_id": principal.tenant_id,
+        "roles": sorted(role.value for role in principal.roles),
+        "taxpayer_access_count": len(principal.taxpayer_ids),
+    }
