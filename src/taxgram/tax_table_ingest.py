@@ -14,7 +14,7 @@ from typing import Sequence
 from .calculations import TaxTableRow
 
 _ROW_PATTERN = re.compile(
-    r"^\\s*([\\d,]+)\\s+([\\d,]+)\\s+([\\d,]+)\\s+([\\d,]+)\\s+([\\d,]+)\\s+([\\d,]+)\\s*$"
+    r"^\s*([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s*$"
 )
 _FILING_STATUSES = (
     "single",
