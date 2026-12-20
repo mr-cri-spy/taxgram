@@ -101,7 +101,7 @@ class ReviewedGraphCalculationRuntime:
     ) -> GraphCalculationResult:
         plan = self.planner.plan(graph, target, tax_year, facts)
         if plan.status is not ExecutionPlanStatus.READY:
-            status = RuntimeStatus.CYCLE if plan.status is ExecutionPlanStatus.CYCLE else RuntimeStatus.BLOCKED
+            status = (\n                RuntimeStatus.CYCLE\n                if plan.status is ExecutionPlanStatus.CYCLE\n                else RuntimeStatus.BLOCKED\n            )
             return GraphCalculationResult(target, tax_year, status, None, None, (), plan.blockers)
 
         nodes = {node.node_id: node for node in graph.nodes}
@@ -125,7 +125,7 @@ class ReviewedGraphCalculationRuntime:
                 fact = available.get(node_id)
                 if fact is None:
                     blockers.append(ExecutionBlocker(
-                        "missing_input", node_id, "No verified fact is available for this graph input."
+                        "missing_input", node_id,\n                        "No verified fact is available for this graph input.",
                     ))
                 elif fact.status is not FactStatus.VERIFIED or fact.tax_year != tax_year:
                     blockers.append(ExecutionBlocker(
@@ -150,7 +150,7 @@ class ReviewedGraphCalculationRuntime:
             if rule.spec.tax_year != tax_year:
                 blockers.append(ExecutionBlocker(
                     "rule_tax_year_mismatch", node_id,
-                    f"Rule tax year {rule.spec.tax_year} does not match requested tax year {tax_year}.",
+                    (\n                        f"Rule tax year {rule.spec.tax_year} does not match requested tax year {tax_year}."\n                    ),
                 ))
                 continue
             if (rule.valid_from or rule.valid_to) and as_of is None:
@@ -161,12 +161,12 @@ class ReviewedGraphCalculationRuntime:
                 continue
             if rule.valid_from and as_of and as_of < rule.valid_from:
                 blockers.append(ExecutionBlocker(
-                    "rule_not_yet_effective", node_id, "Calculation rule is not yet effective as of the requested date."
+                    "rule_not_yet_effective", node_id,\n                    "Calculation rule is not yet effective as of the requested date.",
                 ))
                 continue
             if rule.valid_to and as_of and as_of > rule.valid_to:
                 blockers.append(ExecutionBlocker(
-                    "rule_expired", node_id, "Calculation rule is no longer effective as of the requested date."
+                    "rule_expired", node_id,\n                    "Calculation rule is no longer effective as of the requested date.",
                 ))
                 continue
             if rule.spec.output_concept != node_id:
@@ -187,7 +187,7 @@ class ReviewedGraphCalculationRuntime:
             if not set(rule.source_ids).issubset(declared_sources):
                 blockers.append(ExecutionBlocker(
                     "rule_source_provenance_mismatch", node_id,
-                    "Rule source IDs are not present on the output node or its reviewed dependency edges.",
+                    (\n                        "Rule source IDs are not present on the output node or its reviewed dependency edges."\n                    ),
                 ))
                 continue
 
@@ -240,7 +240,7 @@ class ReviewedGraphCalculationRuntime:
                 source_ids=rule.source_ids,
                 authority_uris=rule.authority_uris,
                 input_fact_ids=tuple(fact.fact_id for fact in resolved_inputs),
-                input_values=tuple(fact.value for fact in resolved_inputs if fact.value is not None),
+                input_values=tuple(\n                    fact.value for fact in resolved_inputs if fact.value is not None\n                ),
                 output_fact_id=fact_id,
                 output_value=result.value,
                 operation=rule.spec.operation,
@@ -252,7 +252,7 @@ class ReviewedGraphCalculationRuntime:
         output = available.get(target)
         if output is None or output.status is not FactStatus.VERIFIED or output.value is None:
             blocker = ExecutionBlocker(
-                "missing_target_value", target, "Execution completed without a verified target value."
+                "missing_target_value", target,\n                "Execution completed without a verified target value.",
             )
             return GraphCalculationResult(target, tax_year, RuntimeStatus.BLOCKED, None, None,
                                           tuple(trace), (blocker,))
