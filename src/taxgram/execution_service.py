@@ -4,8 +4,9 @@ from __future__ import annotations
 from datetime import date
 from typing import Mapping
 
+from .execution import ExecutionPlanStatus
 from .graph import TaxKnowledgeGraph
-from .models import FactValue
+from .models import FactValue, VerificationStatus
 from .rule_registry import SQLAlchemyCalculationRuleRepository
 from .runtime import GraphCalculationResult, ReviewedGraphCalculationRuntime
 
@@ -35,7 +36,7 @@ class PersistedGraphExecutionService:
         as_of: date | None = None,
     ) -> GraphCalculationResult:
         plan = self.runtime.planner.plan(graph, target, tax_year, facts)
-        if plan.status.value != "ready":
+        if plan.status is not ExecutionPlanStatus.READY:
             return self.runtime.execute(graph, target, tax_year, facts, {}, as_of=as_of)
 
         planned_nodes = set(plan.evaluation_order)
@@ -44,7 +45,7 @@ class PersistedGraphExecutionService:
             for edge in graph.edges
             if edge.relationship == "CALCULATED_FROM"
             and edge.target in planned_nodes
-            and edge.verification_status.value == "reviewed"
+            and edge.verification_status is VerificationStatus.REVIEWED
         ))
         approved_rules = self.rule_repository.load_approved_rules(output_node_ids, tax_year)
         return self.runtime.execute(
