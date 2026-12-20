@@ -92,6 +92,8 @@ def test_rule_cannot_be_approved_until_all_authority_sources_are_reviewed() -> N
     assert approved.verification_status is VerificationStatus.REVIEWED
     assert approved.spec.output_concept == "total_income"
     assert approved.source_ids == (source.source_id,)
+    loaded = rule_repo.load_approved_rules(("total_income",), 2025)
+    assert loaded["total_income"].rule_id == rule.rule_id
     engine.dispose()
 
 
