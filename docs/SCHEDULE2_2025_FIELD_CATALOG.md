@@ -7,7 +7,7 @@
 
 ## Coverage
 
-The catalog contains 61 typed fields across both pages, including the repeated taxpayer name and SSN header fields:
+The catalog contains 62 typed fields across both pages, including the repeated taxpayer name and SSN header fields and reserved line 10:
 
 - Part I — Tax: excess advance premium tax credit repayment, clean-vehicle credit repayments, Form 4255 recapture/excess payment indicators, other additions, alternative minimum tax and line 3 total.
 - Part II — Other Taxes: self-employment tax and exemption indicators, unreported-tip/payroll taxes, tax-favored account taxes, household employment taxes, Additional Medicare Tax, net investment income tax, installment-sale interest, low-income housing credit recapture and other additional taxes.
