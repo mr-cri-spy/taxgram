@@ -160,8 +160,12 @@ class SQLAlchemyCalculationRuleRepository:
                 )
             if event.decision is RuleDecision.APPROVED:
                 self._require_approved_sources(connection, rule)
-            if latest and event.recorded_at < latest.recorded_at:
-                raise ValueError("calculation rule review timestamps must be non-decreasing")
+            if latest:
+                prior_time = latest.recorded_at
+                if prior_time.tzinfo is None:
+                    prior_time = prior_time.replace(tzinfo=event.recorded_at.tzinfo)
+                if event.recorded_at < prior_time:
+                    raise ValueError("calculation rule review timestamps must be non-decreasing")
 
             connection.execute(insert(calculation_rule_review_events).values(
                 event_id=event.event_id,
