@@ -1,5 +1,5 @@
 """Minimal API surface for the first TaxGram vertical slice."""
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 
 from .auth_dependencies import require_authenticated_principal
 from .authorization import AuthorizationError, TaxGramRole, require_taxpayer_scope
