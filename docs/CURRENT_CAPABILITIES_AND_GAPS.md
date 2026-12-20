@@ -29,6 +29,8 @@
 - React workspace with source library, Form 1040 Explorer, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 Explorers and graph dependency/ontology lineage views.
 - Deterministic Decimal calculation foundation with missing/unverified-input blocking tests.
 - Fail-closed graph execution planner: topological dependency ordering, reviewed-edge gating, field-catalog, IRS source-catalog and source-definition approval gates, verified-fact checks, tax-year checks and cycle detection.
+- Reviewed graph calculation runtime that executes only year-matched rules with approved source references and exact graph-dependency matching; traces input evidence, operands, output, rule version and authority.
+- Source-versioned tax-table lookup primitive with tax-year, filing-status and taxable-income interval matching; one 2025 Single golden row is covered by tests.
 - Read-only execution-readiness API at `GET /v1/execution/plan/{node_id}`; it reports blockers and explicitly does not execute calculations.
 
 - PDF taxpayer evidence vault with tenant/taxpayer-partitioned content-addressed storage, SHA-256 integrity checks, page-preserving text extraction and OCR-needed states.
@@ -47,7 +49,7 @@
 - Full ontology with statutory definitions, eligibility rules, thresholds, exceptions and reviewed temporal applicability.
 - Persisted graph repository and interactive spatial graph canvas.
 - Authenticated document upload API and taxpayer workspace UI; the current evidence vault and repository are backend foundations, not an exposed upload workflow.
-- Reviewed tax calculation specifications and graph-driven execution of schedule calculations and Form 1040.
+- Reviewed tax calculation specifications for real tax rules and complete graph-driven execution of schedules and Form 1040. The generic runtime and one-row tax-table lookup are foundations; no complete tax return rule set is approved or activated.
 - Reviewed aggregation-rule registry for combining multiple payer/account/property source keys; the materializer blocks these cases until such rules exist.
 - Persistent approved-fact ledger and complete evidence-concept-to-IRS-ontology mapping.
 - Production authentication, RBAC, tenant isolation, encryption/key management, malware scanning, retention controls, security review and deployment.

@@ -191,3 +191,57 @@ def test_sqlalchemy_repository_persists_retrieval_hash_without_auto_approval() -
     with pytest.raises(ValueError, match="new source version"):
         repository.record_retrieval(source.source_id, retrieved_at, "e" * 64)
     engine.dispose()
+
+
+def test_tax_table_lookup_uses_tax_year_filing_status_and_interval() -> None:
+    from taxgram.calculations import (
+        CalculationSpec,
+        CalculationStatus,
+        DeterministicCalculationEngine,
+        TaxTableRow,
+    )
+
+    row = TaxTableRow(
+        "irs-2025-single-42750-42800", 2025, "single",
+        Decimal("42750"), Decimal("42800"), Decimal("4895"),
+        "irs:form1040-instructions:2025:v1",
+    )
+    spec = CalculationSpec(
+        "calc:2025-line16", 2025, "tax_table_lookup", ("taxable_income",),
+        "form1040:2025:line16", filing_status="single", tax_table_rows=(row,),
+    )
+    fact = FactValue("fact:taxable-income", "taxable_income", Decimal("42750"),
+                     2025, FactStatus.VERIFIED, ("evidence:alex",))
+
+    result = DeterministicCalculationEngine().execute(spec, {"taxable_income": fact})
+
+    assert result.status is CalculationStatus.COMPLETE
+    assert result.value == Decimal("4895")
+    assert result.lookup_row_id == "irs-2025-single-42750-42800"
+
+
+def test_tax_table_lookup_blocks_wrong_filing_status_or_missing_interval() -> None:
+    from taxgram.calculations import (
+        CalculationSpec,
+        CalculationStatus,
+        DeterministicCalculationEngine,
+        TaxTableRow,
+    )
+
+    row = TaxTableRow(
+        "irs-2025-single-42750-42800", 2025, "single",
+        Decimal("42750"), Decimal("42800"), Decimal("4895"),
+        "irs:form1040-instructions:2025:v1",
+    )
+    spec = CalculationSpec(
+        "calc:2025-line16", 2025, "tax_table_lookup", ("taxable_income",),
+        "form1040:2025:line16", filing_status="married_filing_jointly",
+        tax_table_rows=(row,),
+    )
+    fact = FactValue("fact:taxable-income", "taxable_income", Decimal("42750"),
+                     2025, FactStatus.VERIFIED)
+
+    result = DeterministicCalculationEngine().execute(spec, {"taxable_income": fact})
+
+    assert result.status is CalculationStatus.UNSUPPORTED
+    assert result.value is None
