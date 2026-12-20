@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import date
 from typing import Any
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Index, Integer, MetaData, String, Table, Column, Text, create_engine, insert, select, update
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, ForeignKeyConstraint, Index, Integer, MetaData, String, Table, Column, Text, create_engine, insert, select, update
 from sqlalchemy.engine import Engine
 from .models import SourceRecord, VerificationStatus
 from .sources import SourceReviewEvent, _ALLOWED_TRANSITIONS
