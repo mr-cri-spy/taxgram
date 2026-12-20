@@ -1,6 +1,8 @@
 """Minimal API surface for the first TaxGram vertical slice."""
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 
+from .auth_dependencies import require_authenticated_principal
+from .authorization import AuthenticatedPrincipal
 from .forms import FORM1040_2025
 from .execution import GraphExecutionPlanner
 from .graph_seed import build_form1040_candidate_graph
@@ -495,13 +497,6 @@ def schedule_f_2025_fields() -> dict[str, object]:
             for field in SCHEDULEF_2025.fields
         ],
     }
-
-
-# Authentication probe: taxpayer-data endpoints must use the verified principal dependency.
-from fastapi import Depends
-
-from .auth_dependencies import require_authenticated_principal
-from .authorization import AuthenticatedPrincipal
 
 
 @app.get("/v1/security/me")
