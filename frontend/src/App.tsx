@@ -284,7 +284,7 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
     (relationshipFilter === "all" || edge.relationship === relationshipFilter)
   ), [graph.edges, filteredIds, relationshipFilter]);
   const concepts = graph.nodes.filter((node) => node.kind === "TaxConcept");
-  const sources = graph.nodes.filter((node) => node.kind === "Source");
+  const sources = graph.nodes.filter((node) => node.kind === "IRS_Source");
   const fields = graph.nodes.filter((node) => node.kind === "FormField");
   const adjacentConceptIds = new Set<string>();
   for (const edge of graph.edges) {
@@ -293,16 +293,17 @@ function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
       adjacentConceptIds.add(edge.target);
     }
   }
+  const conceptSourceIds = new Set(concepts.flatMap((concept) => concept.source_ids));
   const focusNodes = showAll
     ? filteredNodes.slice(0, 240)
-    : filteredNodes.filter((node) => node.kind === "TaxConcept" || adjacentConceptIds.has(node.id));
+    : filteredNodes.filter((node) => node.kind === "TaxConcept" || adjacentConceptIds.has(node.id) || (node.kind === "IRS_Source" && node.source_ids.some((id) => conceptSourceIds.has(id))));
   const focusIds = new Set(focusNodes.map((node) => node.id));
   const focusEdges = graph.edges.filter((edge) =>
     focusIds.has(edge.source) && focusIds.has(edge.target) &&
     (relationshipFilter === "all" || edge.relationship === relationshipFilter)
   ).slice(0, 420);
   const lanes = [
-    { kind: "Source", title: "IRS authority & source", x: 28, color: "#7fc7b4" },
+    { kind: "IRS_Source", title: "IRS authority & source", x: 28, color: "#7fc7b4" },
     { kind: "TaxConcept", title: "Canonical tax concepts", x: 390, color: "#b39af4" },
     { kind: "FormField", title: "Forms, schedules & outputs", x: 752, color: "#8db5ef" }
   ];
