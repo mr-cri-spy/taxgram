@@ -6,6 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .authn import (
     AuthenticationConfigurationError,
+    IdentityProviderUnavailable,
     TokenAuthenticationError,
     get_oidc_authenticator,
 )
@@ -28,6 +29,8 @@ def require_authenticated_principal(
         return get_oidc_authenticator().authenticate(credentials.credentials)
     except AuthenticationConfigurationError as exc:
         raise HTTPException(status_code=503, detail="TaxGram authentication is not configured") from exc
+    except IdentityProviderUnavailable as exc:
+        raise HTTPException(status_code=503, detail="TaxGram identity provider is unavailable") from exc
     except TokenAuthenticationError as exc:
         raise HTTPException(
             status_code=401,
