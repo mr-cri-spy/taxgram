@@ -1,0 +1,201 @@
+from datetime import date
+from decimal import Decimal
+
+from taxgram.calculations import CalculationSpec
+from taxgram.graph import TaxKnowledgeGraph
+from taxgram.models import FactStatus, FactValue, TaxEdge, TaxNode, VerificationStatus
+from taxgram.runtime import (
+    ReviewedCalculationRule,
+    ReviewedGraphCalculationRuntime,
+    RuntimeStatus,
+)
+
+
+def _graph() -> TaxKnowledgeGraph:
+    graph = TaxKnowledgeGraph()
+    for node_id in ("wages", "interest", "income"):
+        source_id = f"source:{node_id}"
+        graph.add_node(TaxNode(source_id, "IRS_Source", source_id, 2025, (source_id,),
+                               {"catalog_status": "reviewed"}))
+        graph.add_node(TaxNode(node_id, "FormField", node_id, 2025, (source_id,),
+                               {"catalog_status": "reviewed"}))
+        graph.add_edge(TaxEdge(
+            f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025, (source_id,),
+            verification_status=VerificationStatus.REVIEWED,
+        ))
+    for dependency in ("wages", "interest"):
+        graph.add_edge(TaxEdge(
+            f"{dependency}-to-income", dependency, "income", "CALCULATED_FROM", 2025,
+            ("irs:1040-instructions:2025",), verification_status=VerificationStatus.REVIEWED,
+        ))
+    return graph
+
+
+def _facts() -> dict[str, FactValue]:
+    return {
+        "wages": FactValue("fact:wages", "wages", Decimal("60000"), 2025,
+                           FactStatus.VERIFIED, ("evidence:w2:page1",)),
+        "interest": FactValue("fact:interest", "interest", Decimal("500"), 2025,
+                              FactStatus.VERIFIED, ("evidence:1099int:page1",)),
+    }
+
+
+def _rule(status: VerificationStatus = VerificationStatus.REVIEWED) -> ReviewedCalculationRule:
+    return ReviewedCalculationRule(
+        rule_id="rule:income-total",
+        version="2025.1",
+        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
+        source_ids=("irs:1040-instructions:2025",),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        verification_status=status,
+    )
+
+
+def test_runtime_executes_reviewed_graph_and_returns_lineage() -> None:
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(), {"income": _rule()}, as_of=date(2025, 12, 31)
+    )
+    assert result.status is RuntimeStatus.COMPLETE
+    assert result.value == Decimal("60500")
+    assert result.output_fact is not None
+    assert set(result.output_fact.evidence_ids) == {
+        "evidence:w2:page1", "evidence:1099int:page1"
+    }
+    assert len(result.trace) == 1
+    assert result.trace[0].rule_id == "rule:income-total"
+    assert result.trace[0].input_values == (Decimal("60000"), Decimal("500"))
+    assert result.trace[0].output_value == Decimal("60500")
+
+
+def test_runtime_blocks_unreviewed_calculation_rule() -> None:
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(),
+        {"income": _rule(VerificationStatus.EXTRACTED)},
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "unreviewed_calculation_rule" for item in result.blockers)
+
+
+def test_runtime_blocks_when_calculation_rule_is_missing() -> None:
+    result = ReviewedGraphCalculationRuntime().execute(_graph(), "income", 2025, _facts(), {})
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "missing_calculation_rule" for item in result.blockers)
+
+
+def test_runtime_blocks_rule_with_different_graph_dependencies() -> None:
+    wrong = ReviewedCalculationRule(
+        rule_id="rule:wrong",
+        version="2025.1",
+        spec=CalculationSpec("calc:wrong", 2025, "sum", ("wages",), "income"),
+        source_ids=("irs:1040-instructions:2025",),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        verification_status=VerificationStatus.REVIEWED,
+    )
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(), {"income": wrong}
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "rule_dependency_mismatch" for item in result.blockers)
+
+
+def test_runtime_blocks_missing_fact_instead_of_assuming_zero() -> None:
+    facts = _facts()
+    facts.pop("interest")
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, facts, {"income": _rule()}
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert result.value is None
+
+
+def test_runtime_blocks_tax_year_mismatched_rule() -> None:
+    wrong = ReviewedCalculationRule(
+        rule_id="rule:wrong-year",
+        version="2024.1",
+        spec=CalculationSpec("calc:wrong-year", 2024, "sum", ("wages", "interest"), "income"),
+        source_ids=("irs:1040-instructions:2024",),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        verification_status=VerificationStatus.REVIEWED,
+    )
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(), {"income": wrong}
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "rule_tax_year_mismatch" for item in result.blockers)
+
+
+def test_rule_requires_source_and_authority_provenance() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="at least one source"):
+        ReviewedCalculationRule(
+            rule_id="rule:no-source",
+            version="2025.1",
+            spec=CalculationSpec("calc:x", 2025, "sum", ("wages",), "income"),
+            source_ids=(),
+            authority_uris=("https://www.irs.gov/",),
+            verification_status=VerificationStatus.REVIEWED,
+        )
+
+
+def test_rule_validity_window_is_enforced_when_as_of_is_supplied() -> None:
+    rule = ReviewedCalculationRule(
+        rule_id="rule:future",
+        version="2025.1",
+        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
+        source_ids=("irs:1040-instructions:2025",),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        verification_status=VerificationStatus.REVIEWED,
+        valid_from=date(2026, 1, 1),
+    )
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(), {"income": rule}, as_of=date(2025, 12, 31)
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "rule_not_yet_effective" for item in result.blockers)
+
+
+def test_runtime_blocks_rule_without_matching_source_provenance() -> None:
+    wrong_source = ReviewedCalculationRule(
+        rule_id="rule:wrong-source",
+        version="2025.1",
+        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
+        source_ids=("irs:unrelated-publication",),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        verification_status=VerificationStatus.REVIEWED,
+    )
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(), {"income": wrong_source}
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "rule_source_provenance_mismatch" for item in result.blockers)
+
+
+def test_runtime_blocks_mixed_units() -> None:
+    facts = _facts()
+    facts["interest"] = FactValue(
+        "fact:interest", "interest", Decimal("500"), 2025,
+        FactStatus.VERIFIED, ("evidence:1099int:page1",), unit="EUR",
+    )
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, facts, {"income": _rule()}
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "calculation_unit_mismatch" for item in result.blockers)
+
+
+def test_rule_with_validity_window_requires_as_of_date() -> None:
+    rule = ReviewedCalculationRule(
+        rule_id="rule:dated",
+        version="2025.1",
+        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
+        source_ids=("irs:1040-instructions:2025",),
+        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
+        verification_status=VerificationStatus.REVIEWED,
+        valid_from=date(2025, 1, 1),
+    )
+    result = ReviewedGraphCalculationRuntime().execute(
+        _graph(), "income", 2025, _facts(), {"income": rule}
+    )
+    assert result.status is RuntimeStatus.BLOCKED
+    assert any(item.code == "rule_as_of_required" for item in result.blockers)
