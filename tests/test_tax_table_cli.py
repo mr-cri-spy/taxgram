@@ -85,3 +85,35 @@ def test_build_candidate_rejects_wrong_source_identity(tmp_path: Path) -> None:
             first_pdf_page=69,
             last_pdf_page=81,
         )
+
+
+def test_build_candidate_rejects_duplicate_or_missing_page_numbers(tmp_path: Path) -> None:
+    sidecar = tmp_path / "duplicate-pages.json"
+    payload = _sidecar()
+    payload["pages"][1]["page_number"] = payload["pages"][0]["page_number"]
+    sidecar.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="each requested PDF page exactly once"):
+        build_candidate(
+            sidecar,
+            source_id="irs:form1040-instructions:2025:v1",
+            tax_year=2025,
+            first_pdf_page=69,
+            last_pdf_page=81,
+        )
+
+
+def test_build_candidate_rejects_missing_source_hash(tmp_path: Path) -> None:
+    sidecar = tmp_path / "missing-hash.json"
+    payload = _sidecar()
+    payload["source_sha256"] = "invalid"
+    sidecar.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="valid source SHA-256"):
+        build_candidate(
+            sidecar,
+            source_id="irs:form1040-instructions:2025:v1",
+            tax_year=2025,
+            first_pdf_page=69,
+            last_pdf_page=81,
+        )
