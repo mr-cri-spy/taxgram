@@ -104,7 +104,6 @@ class ReviewedGraphCalculationRuntime:
             status = RuntimeStatus.CYCLE if plan.status is ExecutionPlanStatus.CYCLE else RuntimeStatus.BLOCKED
             return GraphCalculationResult(target, tax_year, status, None, None, (), plan.blockers)
 
-        nodes = {node.node_id: node for node in graph.nodes}
         incoming: dict[str, list[str]] = {}
         for edge in graph.edges:
             if edge.relationship == "CALCULATED_FROM" and edge.verification_status is VerificationStatus.REVIEWED:
