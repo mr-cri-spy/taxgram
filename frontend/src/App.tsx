@@ -267,139 +267,117 @@ function SourceLibrary({ sources, query, setQuery, state }: { sources: SourceCan
 
 function GraphExplorer({ graph }: { graph: GraphSnapshot }) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const labels = new Map(graph.nodes.map((node) => [node.id, node.label]));
-  const dependencies = graph.edges.filter((edge) => edge.relationship === "CALCULATED_FROM");
-  const form1040Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("form1040:")).length;
-  const schedule1Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule1:")).length;
-  const schedule1aCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule1a:")).length;
-  const schedule2Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule2:")).length;
-  const schedule3Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule3:")).length;
-  const scheduleACount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedulea:")).length;
-  const scheduleCCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedulec:")).length;
-  const scheduleDCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("scheduled:")).length;
-  const scheduleECount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedulee:")).length;
-  const scheduleBCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("scheduleb:")).length;
-  const schedule8812Count = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule8812:")).length;
-  const scheduleSECount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedule-se:")).length;
-  const scheduleFCount = graph.nodes.filter((node) => node.kind === "FormField" && node.id.startsWith("schedulef:")).length;
-  const conceptCount = graph.nodes.filter((node) => node.kind === "TaxConcept").length;
-  const conceptLinks = graph.edges.filter((edge) => edge.relationship === "REPORTED_ON");
-  const crossFormMappings = graph.edges.filter((edge) => edge.relationship === "POPULATES_FIELD");
-  const layout: Record<string, { x: number; y: number; w: number; h: number }> = {
-    "source:irs:form1040:2025:v1": { x: 24, y: 45, w: 210, h: 48 },
-    "source:irs:schedule1:2025:v1": { x: 24, y: 190, w: 210, h: 48 },
-    "source:irs:schedule1a:2025:v1": { x: 24, y: 335, w: 210, h: 48 },
-    "source:irs:schedule2:2025:v1": { x: 24, y: 480, w: 210, h: 48 },
-    "source:irs:schedule3:2025:v1": { x: 24, y: 625, w: 210, h: 48 },
-    "source:irs:schedule-a:2025:v1": { x: 24, y: 770, w: 210, h: 48 },
-    "source:irs:schedule-c:2025:v1": { x: 24, y: 915, w: 210, h: 48 },
-    "source:irs:schedule-d:2025:v1": { x: 24, y: 1060, w: 210, h: 48 },
-    "source:irs:schedule-e:2025:v1": { x: 24, y: 1210, w: 210, h: 48 },
-    "source:irs:schedule-b:2025:v1": { x: 24, y: 1360, w: 210, h: 48 },
-    "source:irs:schedule-8812:2025:v1": { x: 24, y: 1510, w: 210, h: 48 },
-    "source:irs:schedule-se:2025:v1": { x: 24, y: 1660, w: 210, h: 48 },
-    "source:irs:schedule-f:2025:v1": { x: 24, y: 1960, w: 210, h: 48 },
-    "schedule1:2025:line:10": { x: 330, y: 190, w: 210, h: 48 },
-    "schedule1:2025:line:26": { x: 330, y: 330, w: 210, h: 48 },
-    "schedule1a:2025:line:1": { x: 610, y: 58, w: 210, h: 48 },
-    "schedule1a:2025:line:3": { x: 610, y: 118, w: 210, h: 48 },
-    "schedule1a:2025:line:13": { x: 610, y: 178, w: 210, h: 48 },
-    "schedule1a:2025:line:21": { x: 610, y: 238, w: 210, h: 48 },
-    "schedule1a:2025:line:30": { x: 610, y: 298, w: 210, h: 48 },
-    "schedule1a:2025:line:37": { x: 610, y: 358, w: 210, h: 48 },
-    "schedule1a:2025:line:38": { x: 610, y: 418, w: 210, h: 48 },
-    "schedule2:2025:line:3": { x: 610, y: 490, w: 210, h: 48 },
-    "schedule2:2025:line:21": { x: 610, y: 550, w: 210, h: 48 },
-    "schedule3:2025:line:8": { x: 610, y: 620, w: 210, h: 48 },
-    "schedule3:2025:line:15": { x: 610, y: 680, w: 210, h: 48 },
-    "schedulea:2025:line:2": { x: 610, y: 760, w: 210, h: 48 },
-    "schedulea:2025:line:17": { x: 610, y: 820, w: 210, h: 48 },
-    "schedulec:2025:line:31": { x: 610, y: 915, w: 210, h: 48 },
-    "schedule1:2025:line:3": { x: 330, y: 915, w: 210, h: 48 },
-    "scheduled:2025:line:22": { x: 610, y: 980, w: 210, h: 48 },
-    "scheduled:2025:line:16": { x: 610, y: 1060, w: 210, h: 48 },
-    "scheduled:2025:line:21": { x: 610, y: 1120, w: 210, h: 48 },
-    "form1040:2025:line:8": { x: 950, y: 100, w: 220, h: 48 },
-    "form1040:2025:line:10": { x: 950, y: 200, w: 220, h: 48 },
-    "form1040:2025:line:11b": { x: 950, y: 300, w: 220, h: 48 },
-    "form1040:2025:line:13b": { x: 950, y: 400, w: 220, h: 48 },
-    "form1040:2025:line:17": { x: 950, y: 500, w: 220, h: 48 },
-    "form1040:2025:line:23": { x: 950, y: 570, w: 220, h: 48 },
-    "form1040:2025:line:20": { x: 950, y: 640, w: 220, h: 48 },
-    "form1040:2025:line:31": { x: 950, y: 710, w: 220, h: 48 },
-    "form1040:2025:line:12e": { x: 950, y: 780, w: 220, h: 48 },
-    "form1040:2025:line:3a": { x: 950, y: 980, w: 220, h: 48 },
-    "form1040:2025:line:7a": { x: 950, y: 1090, w: 220, h: 48 },
-    "form1040:2025:line:2b": { x: 950, y: 1300, w: 220, h: 48 },
-    "form1040:2025:line:3b": { x: 950, y: 1360, w: 220, h: 48 },
-    "form1040:2025:line:11a": { x: 950, y: 1450, w: 220, h: 48 },
-    "form1040:2025:line:19": { x: 950, y: 1510, w: 220, h: 48 },
-    "form1040:2025:line:28": { x: 950, y: 1570, w: 220, h: 48 },
-    "schedule-se:2025:line:12": { x: 610, y: 1660, w: 210, h: 48 },
-    "schedule-se:2025:line:13": { x: 610, y: 1720, w: 210, h: 48 },
-    "schedule2:2025:line:4": { x: 950, y: 1660, w: 220, h: 48 },
-    "schedule1:2025:line:15": { x: 330, y: 1720, w: 210, h: 48 },
-    "schedulef:2025:line:34": { x: 610, y: 1960, w: 210, h: 48 },
-    "schedulef:2025:line:9": { x: 610, y: 2020, w: 210, h: 48 },
-    "schedule1:2025:line:6": { x: 330, y: 1960, w: 210, h: 48 },
-    "schedule-se:2025:line:1a": { x: 950, y: 1960, w: 220, h: 48 },
-    "schedule-se:2025:line:15": { x: 330, y: 2020, w: 210, h: 48 },
-    "schedulee:2025:line:41": { x: 610, y: 1210, w: 210, h: 48 },
-    "schedule1:2025:line:5": { x: 330, y: 1210, w: 210, h: 48 },
-    "scheduleb:2025:line:4": { x: 610, y: 1360, w: 210, h: 48 },
-    "scheduleb:2025:line:6": { x: 610, y: 1420, w: 210, h: 48 },
-    "schedule8812:2025:line:1": { x: 610, y: 1450, w: 210, h: 48 },
-    "schedule8812:2025:line:14": { x: 610, y: 1510, w: 210, h: 48 },
-    "schedule8812:2025:line:27": { x: 610, y: 1570, w: 210, h: 48 }
-  };
-  const visibleNodes = graph.nodes.filter((node) => Object.prototype.hasOwnProperty.call(layout, node.id));
-  const visibleEdges = graph.edges.filter((edge) =>
-    Object.prototype.hasOwnProperty.call(layout, edge.source) &&
-    Object.prototype.hasOwnProperty.call(layout, edge.target)
-  );
-  const selectedNode = graph.nodes.find((node) => node.id === selectedNodeId);
-  const shortLabel = (value: string) => value.length > 31 ? value.slice(0, 28) + "..." : value;
-  const nodeColor = (id: string) => id.startsWith("source:") ? "#e5f3ef" : id.startsWith("schedule1a:") ? "#f1ebfb" : id.startsWith("schedule2:") ? "#e5f3f5" : id.startsWith("schedule3:") ? "#edf4e8" : id.startsWith("schedulea:") ? "#e9edf6" : id.startsWith("schedulec:") ? "#f8eaea" : id.startsWith("scheduled:") ? "#f2eafa" : id.startsWith("schedulee:") ? "#e6f2f2" : id.startsWith("scheduleb:") ? "#fff6e6" : id.startsWith("schedule8812:") ? "#e8f2e9" : id.startsWith("schedule-se:") ? "#e9edf5" : id.startsWith("schedulef:") ? "#f1e9df" : id.startsWith("schedule1:") ? "#fff2df" : "#eaf0fb";
-  const nodeStroke = (id: string) => id.startsWith("source:") ? "#398d7c" : id.startsWith("schedule1a:") ? "#9474bd" : id.startsWith("schedule2:") ? "#398c9a" : id.startsWith("schedule3:") ? "#789a59" : id.startsWith("schedulea:") ? "#6678a5" : id.startsWith("schedulec:") ? "#bf7777" : id.startsWith("scheduled:") ? "#8f6ba8" : id.startsWith("schedulee:") ? "#568d8c" : id.startsWith("scheduleb:") ? "#b58a44" : id.startsWith("schedule8812:") ? "#6f9c72" : id.startsWith("schedule-se:") ? "#6c7d9f" : id.startsWith("schedulef:") ? "#a47c50" : id.startsWith("schedule1:") ? "#bf8b3d" : "#6c83b5";
+  const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState("all");
+  const [relationshipFilter, setRelationshipFilter] = useState("all");
+  const [showAll, setShowAll] = useState(false);
+  const labels = useMemo(() => new Map(graph.nodes.map((node) => [node.id, node.label])), [graph.nodes]);
+  const selectedNode = graph.nodes.find((node) => node.id === selectedNodeId) ?? null;
+  const filteredNodes = useMemo(() => graph.nodes.filter((node) => {
+    const matchesKind = kindFilter === "all" || node.kind === kindFilter;
+    const haystack = (node.label + " " + node.id + " " + node.kind + " " + node.source_ids.join(" ")).toLowerCase();
+    return matchesKind && (!search || haystack.includes(search.toLowerCase()));
+  }), [graph.nodes, kindFilter, search]);
+  const filteredIds = useMemo(() => new Set(filteredNodes.map((node) => node.id)), [filteredNodes]);
+  const filteredEdges = useMemo(() => graph.edges.filter((edge) =>
+    filteredIds.has(edge.source) && filteredIds.has(edge.target) &&
+    (relationshipFilter === "all" || edge.relationship === relationshipFilter)
+  ), [graph.edges, filteredIds, relationshipFilter]);
+  const concepts = graph.nodes.filter((node) => node.kind === "TaxConcept");
+  const sources = graph.nodes.filter((node) => node.kind === "Source");
+  const fields = graph.nodes.filter((node) => node.kind === "FormField");
+  const adjacentConceptIds = new Set<string>();
+  for (const edge of graph.edges) {
+    if (concepts.some((concept) => concept.id === edge.source || concept.id === edge.target)) {
+      adjacentConceptIds.add(edge.source);
+      adjacentConceptIds.add(edge.target);
+    }
+  }
+  const focusNodes = showAll
+    ? filteredNodes.slice(0, 240)
+    : filteredNodes.filter((node) => node.kind === "TaxConcept" || adjacentConceptIds.has(node.id));
+  const focusIds = new Set(focusNodes.map((node) => node.id));
+  const focusEdges = graph.edges.filter((edge) =>
+    focusIds.has(edge.source) && focusIds.has(edge.target) &&
+    (relationshipFilter === "all" || edge.relationship === relationshipFilter)
+  ).slice(0, 420);
+  const lanes = [
+    { kind: "Source", title: "IRS authority & source", x: 28, color: "#7fc7b4" },
+    { kind: "TaxConcept", title: "Canonical tax concepts", x: 390, color: "#b39af4" },
+    { kind: "FormField", title: "Forms, schedules & outputs", x: 752, color: "#8db5ef" }
+  ];
+  const nodePositions = new Map<string, { x: number; y: number; w: number; h: number; color: string }>();
+  for (const lane of lanes) {
+    const laneNodes = focusNodes.filter((node) => node.kind === lane.kind);
+    laneNodes.forEach((node, index) => nodePositions.set(node.id, {
+      x: lane.x, y: 52 + index * 76, w: 300, h: 54, color: lane.color
+    }));
+  }
+  const canvasHeight = Math.max(720, ...lanes.map((lane) => focusNodes.filter((node) => node.kind === lane.kind).length * 76 + 100));
+  const inbound = selectedNode ? graph.edges.filter((edge) => edge.target === selectedNode.id) : [];
+  const outbound = selectedNode ? graph.edges.filter((edge) => edge.source === selectedNode.id) : [];
+  const kindCounts = [...new Set(graph.nodes.map((node) => node.kind))].sort();
+  const relationshipCounts = [...new Set(graph.edges.map((edge) => edge.relationship))].sort();
+  const short = (value: string) => value.length > 42 ? value.slice(0, 39) + "…" : value;
   return <>
-    <PageHeader eyebrow="TAX ONTOLOGY & RELATIONSHIPS" title="Knowledge graph explorer" description="Trace IRS source documents through form fields, calculations and cross-form destinations."/>
-    <div className="notice-bar"><ShieldCheck size={17}/><span>All displayed relationships are extracted candidates, not reviewed tax rules. They remain excluded from default execution traversal.</span></div>
-    <div className="graph-toolbar"><div className="graph-filters"><span className="filter-chip">Tax year <strong>2025</strong></span><span className="filter-chip">Form 1040 <strong>{form1040Count} fields</strong></span><span className="filter-chip">Schedule 1 <strong>{schedule1Count} fields</strong></span><span className="filter-chip">Schedule 1-A <strong>{schedule1aCount} fields</strong></span><span className="filter-chip">Schedule 2 <strong>{schedule2Count} fields</strong></span><span className="filter-chip">Schedule 3 <strong>{schedule3Count} fields</strong></span><span className="filter-chip">Schedule A <strong>{scheduleACount} fields</strong></span><span className="filter-chip">Schedule C <strong>{scheduleCCount} fields</strong></span><span className="filter-chip">Schedule D <strong>{scheduleDCount} fields</strong></span><span className="filter-chip">Schedule E <strong>{scheduleECount} fields</strong></span><span className="filter-chip">Schedule B <strong>{scheduleBCount} fields</strong></span><span className="filter-chip">Schedule 8812 <strong>{schedule8812Count} fields</strong></span><span className="filter-chip">Schedule SE <strong>{scheduleSECount} fields</strong></span><span className="filter-chip">Schedule F <strong>{scheduleFCount} fields</strong></span><span className="filter-chip">Ontology <strong>{conceptCount} concepts</strong></span></div><span className="result-count">{graph.nodes.length} nodes · {graph.edges.length} relationships</span></div>
-    <div className="graph-stage"><div className="graph-grid-bg"/>
-      <svg className="taxgram-graph-svg" viewBox="0 0 1200 2130" role="img" aria-label="Source-to-form lineage graph for Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule C, Schedule D, Schedule E, Schedule B, Schedule 8812, Schedule SE and Schedule F">
-        <defs><marker id="taxgram-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#8b98aa"/></marker></defs>
-        {visibleEdges.map((edge) => {
-          const source = layout[edge.source];
-          const target = layout[edge.target];
-          const forward = source.x < target.x;
-          const x1 = forward ? source.x + source.w : source.x;
-          const x2 = forward ? target.x : target.x + target.w;
-          const y1 = source.y + source.h / 2;
-          const y2 = target.y + target.h / 2;
-          const stroke = edge.relationship === "POPULATES_FIELD" ? "#278b79" : edge.relationship === "INPUTS_FROM" ? "#9272bd" : "#9aa6b5";
-          return <line key={edge.id} x1={x1} y1={y1} x2={x2} y2={y2} stroke={stroke} strokeWidth={edge.relationship === "POPULATES_FIELD" ? 2.6 : 1.35} strokeDasharray={edge.relationship === "DEFINES_FIELD" ? "4 4" : undefined} markerEnd="url(#taxgram-arrow)" opacity=".82"><title>{edge.relationship}: {labels.get(edge.source)} → {labels.get(edge.target)}</title></line>;
-        })}
-        {visibleNodes.map((node) => {
-          const point = layout[node.id];
-          const selected = selectedNodeId === node.id;
-          return <g key={node.id} role="button" tabIndex={0} aria-label={"Inspect " + node.label} onClick={() => setSelectedNodeId(node.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") setSelectedNodeId(node.id); }} style={{ cursor: "pointer" }}>
-            <rect x={point.x} y={point.y} width={point.w} height={point.h} rx="8" fill={nodeColor(node.id)} stroke={selected ? "#263b5c" : nodeStroke(node.id)} strokeWidth={selected ? 2.8 : 1.35}/>
-            <text x={point.x + 11} y={point.y + 18} fill="#34445b" fontSize="10" fontWeight="700">{shortLabel(node.label)}</text>
-            <text x={point.x + 11} y={point.y + 34} fill="#7d8999" fontSize="8">{node.id.startsWith("source:") ? "IRS SOURCE · EXTRACTED" : "FORM FIELD · TAX YEAR 2025"}</text>
-          </g>;
-        })}
-      </svg>
-      <div className="graph-legend"><span><i className="dot source"/> IRS sources</span><span><i className="dot field"/> Form 1040</span><span><i className="dot" style={{background:"#bf8b3d"}}/> Schedule 1</span><span><i className="dot" style={{background:"#9474bd"}}/> Schedule 1-A</span><span><i className="dot" style={{background:"#398c9a"}}/> Schedule 2</span><span><i className="dot" style={{background:"#789a59"}}/> Schedule 3</span><span><i className="dot" style={{background:"#6678a5"}}/> Schedule A</span><span><i className="dot" style={{background:"#bf7777"}}/> Schedule C</span><span><i className="dot" style={{background:"#8f6ba8"}}/> Schedule D</span><span><i className="dot" style={{background:"#568d8c"}}/> Schedule E</span><span><i className="dot" style={{background:"#b58a44"}}/> Schedule B</span><span><i className="dot" style={{background:"#6f9c72"}}/> Schedule 8812</span><span><i className="dot" style={{background:"#6c7d9f"}}/> Schedule SE</span><span><i className="dot" style={{background:"#a47c50"}}/> Schedule F</span><span><i className="dot" style={{background:"#278b79"}}/> Output mapping</span></div>
+    <PageHeader eyebrow="TAX ONTOLOGY · LIVE GRAPH SNAPSHOT" title="Tax intelligence graph studio" description="Explore the actual tax graph as connected authority, concepts, form fields and year-specific relationships—not a hand-picked diagram."/>
+    <div className="notice-bar"><ShieldCheck size={17}/><span>Graph records are candidate assertions unless individually reviewed. Candidate relationships are visible for inspection but are not eligible for default tax execution.</span></div>
+    <section className="metrics-grid" aria-label="Graph inventory">
+      <Metric icon={Network} label="Graph nodes" value={graph.nodes.length.toLocaleString()} note="Live API snapshot"/>
+      <Metric icon={GitBranch} label="Relationships" value={graph.edges.length.toLocaleString()} note="Typed graph edges"/>
+      <Metric icon={Sparkles} label="Tax concepts" value={concepts.length.toLocaleString()} note="Canonical concept candidates"/>
+      <Metric icon={FileText} label="Form fields" value={fields.length.toLocaleString()} note="Year-specific field records"/>
+    </section>
+    <div className="panel" style={{padding:18,marginBottom:16}}>
+      <div className="panel-heading"><div><div className="eyebrow">GRAPH EXPLORATION CONTROLS</div><h2>Find and inspect any graph object</h2></div><span className="status-pill candidate">CANDIDATE GRAPH</span></div>
+      <div style={{display:"grid",gridTemplateColumns:"minmax(220px,2fr) minmax(150px,1fr) minmax(180px,1fr) auto",gap:10,alignItems:"center"}}>
+        <div className="search-field"><Search size={16}/><input aria-label="Search graph nodes" placeholder="Search concept, field, source or node ID…" value={search} onChange={(event)=>setSearch(event.target.value)}/></div>
+        <select aria-label="Filter graph node type" value={kindFilter} onChange={(event)=>setKindFilter(event.target.value)}><option value="all">All object types</option>{kindCounts.map((kind)=><option key={kind} value={kind}>{kind}</option>)}</select>
+        <select aria-label="Filter graph relationship" value={relationshipFilter} onChange={(event)=>setRelationshipFilter(event.target.value)}><option value="all">All relationships</option>{relationshipCounts.map((name)=><option key={name} value={name}>{name}</option>)}</select>
+        <button className="secondary-button" onClick={()=>setShowAll((value)=>!value)}>{showAll ? "Concept neighborhood" : "Expand graph view"}</button>
+      </div>
+      <div className="graph-selection-meta" style={{marginTop:12}}><span>{filteredNodes.length.toLocaleString()} matching objects</span><span>{filteredEdges.length.toLocaleString()} matching relationships</span><span>{sources.length} sources</span><span>{concepts.length} concepts</span><span>{fields.length} form fields</span></div>
     </div>
-    {selectedNode && <div className="panel graph-selection-panel"><div className="panel-heading"><div><div className="eyebrow">SELECTED GRAPH NODE</div><h2>{selectedNode.label}</h2></div><button className="text-button" onClick={() => setSelectedNodeId(null)}>Clear selection</button></div><div className="graph-selection-meta"><span>Kind: {selectedNode.kind}</span><span>Tax year: {selectedNode.tax_year ?? "Not specified"}</span><span>Source IDs: {selectedNode.source_ids.join(", ") || "None"}</span></div><div className="graph-selection-meta"><span>Node ID: <code>{selectedNode.id}</code></span></div></div>}
-    <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">SCHEDULE-TO-FORM LINEAGE</div><h2>Output mappings</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
-      {crossFormMappings.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">POPULATES_FIELD</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>)}
+    <div className="panel" style={{padding:16,marginBottom:16}}>
+      <div className="panel-heading"><div><div className="eyebrow">ONTOLOGY RELATIONSHIP MAP</div><h2>Authority → concept → tax form</h2></div><span className="result-count">{focusNodes.length} visible objects · {focusEdges.length} visible edges</span></div>
+      <div className="graph-legend" style={{position:"static",marginBottom:12,boxShadow:"none"}}>{lanes.map((lane)=><span key={lane.kind}><i className="dot" style={{background:lane.color}}/>{lane.title}</span>)}</div>
+      <div className="graph-stage" style={{height:Math.min(1600,Math.max(720,canvasHeight)),minHeight:620,overflow:"auto",background:"#f8fafc"}}>
+        <svg className="taxgram-graph-svg" viewBox={"0 0 1080 " + canvasHeight} role="img" aria-label="Interactive tax ontology graph showing source, concept and form field nodes" style={{minWidth:900,width:"100%",height:canvasHeight}}>
+          <defs><marker id="taxgram-studio-arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#8795a8"/></marker></defs>
+          {lanes.map((lane)=><g key={lane.kind}><text x={lane.x} y="28" fill="#526174" fontSize="13" fontWeight="700">{lane.title}</text><line x1={lane.x} y1="36" x2={lane.x+300} y2="36" stroke={lane.color} strokeWidth="3"/></g>)}
+          {focusEdges.map((edge)=>{
+            const source=nodePositions.get(edge.source); const target=nodePositions.get(edge.target);
+            if(!source||!target)return null;
+            const selected=selectedNodeId===edge.source||selectedNodeId===edge.target;
+            return <g key={edge.id}><path d={"M " + (source.x+source.w) + " " + (source.y+source.h/2) + " C " + (source.x+source.w+38) + " " + (source.y+source.h/2) + ", " + (target.x-38) + " " + (target.y+target.h/2) + ", " + target.x + " " + (target.y+target.h/2)} fill="none" stroke={selected?"#d97706":"#9aa8b8"} strokeWidth={selected?2.6:1.15} opacity={selected?1:.48} markerEnd="url(#taxgram-studio-arrow)"><title>{edge.relationship + ": " + labels.get(edge.source) + " → " + labels.get(edge.target) + " · " + edge.verification_status}</title></path></g>;
+          })}
+          {focusNodes.map((node)=>{
+            const point=nodePositions.get(node.id); if(!point)return null;
+            const selected=selectedNodeId===node.id;
+            return <g key={node.id} role="button" tabIndex={0} aria-label={"Inspect " + node.label} onClick={()=>setSelectedNodeId(node.id)} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" ")setSelectedNodeId(node.id);}} style={{cursor:"pointer"}}>
+              <rect x={point.x} y={point.y} width={point.w} height={point.h} rx="9" fill={selected?"#fff7ed":"#ffffff"} stroke={selected?"#d97706":point.color} strokeWidth={selected?3:1.7}/>
+              <text x={point.x+12} y={point.y+21} fill="#243449" fontSize="11" fontWeight="700">{short(node.label)}</text>
+              <text x={point.x+12} y={point.y+39} fill="#758397" fontSize="9">{node.kind + " · " + (node.tax_year ?? "year-neutral") + " · " + node.source_ids.length + " sources"}</text>
+            </g>;
+          })}
+        </svg>
+      </div>
+      <div className="footnote"><Network size={14}/> Select any node to inspect its full identity, properties, provenance and connected relationships. Use search and object filters to focus the graph. “Expand graph view” displays a broader graph slice (up to 240 objects).</div>
     </div>
-    <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">EXTRACTED ON-FORM RELATIONSHIPS</div><h2>Calculation dependencies</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
-      {dependencies.length ? dependencies.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">CALCULATED_FROM</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>) : <div className="table-empty">No calculation dependencies are available.</div>}
-    </div>
-    <div className="panel graph-data-panel"><div className="panel-heading"><div><div className="eyebrow">TAX ONTOLOGY MAPPINGS</div><h2>Concepts reported on Form 1040</h2></div><span className="status-pill candidate">NOT REVIEWED</span></div>
-      {conceptLinks.map((edge) => <div className="graph-edge-row" key={edge.id}><div className="graph-node-label">{labels.get(edge.source) ?? edge.source}</div><span className="edge-label">REPORTED_ON</span><div className="graph-node-label target">{labels.get(edge.target) ?? edge.target}</div><span className="status-pill candidate">{edge.verification_status}</span></div>)}
+    {selectedNode && <div className="panel graph-selection-panel" style={{padding:18,marginBottom:16}}>
+      <div className="panel-heading"><div><div className="eyebrow">OBJECT INSPECTOR</div><h2>{selectedNode.label}</h2></div><button className="text-button" onClick={()=>setSelectedNodeId(null)}>Clear selection</button></div>
+      <div className="graph-selection-meta"><span>Type: {selectedNode.kind}</span><span>Tax year: {selectedNode.tax_year ?? "Not specified"}</span><span>Source IDs: {selectedNode.source_ids.join(", ") || "None recorded"}</span></div>
+      <div style={{marginTop:12}}><strong>Canonical identifier</strong><p><code>{selectedNode.id}</code></p></div>
+      <div style={{marginTop:12}}><strong>Object properties</strong><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",background:"#f5f7fa",padding:12,borderRadius:8,fontSize:12}}>{JSON.stringify(selectedNode.attributes,null,2)}</pre></div>
+      <div className="graph-selection-meta"><span>{inbound.length} inbound relationships</span><span>{outbound.length} outbound relationships</span></div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:12,marginTop:12}}>
+        <div><strong>Connected from</strong>{inbound.slice(0,30).map((edge)=><div className="graph-edge-row" key={edge.id}><span>{labels.get(edge.source)??edge.source}</span><small>{edge.relationship}</small><span className="status-pill candidate">{edge.verification_status}</span></div>)}</div>
+        <div><strong>Connected to</strong>{outbound.slice(0,30).map((edge)=><div className="graph-edge-row" key={edge.id}><span>{labels.get(edge.target)??edge.target}</span><small>{edge.relationship}</small><span className="status-pill candidate">{edge.verification_status}</span></div>)}</div>
+      </div>
+    </div>}
+    <div className="panel graph-data-panel" style={{padding:18}}>
+      <div className="panel-heading"><div><div className="eyebrow">GRAPH OBJECT CATALOGUE</div><h2>Search results and relationship inventory</h2></div><span className="result-count">Showing {filteredNodes.slice(0,100).length} of {filteredNodes.length}</span></div>
+      <div className="table-panel"><table><thead><tr><th>OBJECT</th><th>TYPE</th><th>TAX YEAR</th><th>SOURCES</th><th>CONNECTED EDGES</th></tr></thead><tbody>{filteredNodes.slice(0,100).map((node)=><tr key={node.id}><td><button className="text-button" onClick={()=>setSelectedNodeId(node.id)}>{node.label}</button><small className="mono" style={{display:"block"}}>{node.id}</small></td><td>{node.kind}</td><td>{node.tax_year??"—"}</td><td>{node.source_ids.length}</td><td>{graph.edges.filter((edge)=>edge.source===node.id||edge.target===node.id).length}</td></tr>)}</tbody></table></div>
     </div>
   </>;
 }
