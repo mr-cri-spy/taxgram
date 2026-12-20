@@ -8,7 +8,7 @@
 - Append-only SQL extraction-run history with OCR-needed states.
 - Fourteen discovered 2025 IRS source candidates: Form 1040, instructions and twelve core supporting schedules.
 - 189 extracted Form 1040 (2025) fields covering tax period, special filing indicators, taxpayer/spouse identity and address, filing status, digital assets, four dependent columns, return lines, third-party designee, signatures and paid preparer.
-- 71 extracted Schedule 1 (2025) fields covering additional income and adjustments.
+- 73 extracted Schedule 1 (2025) fields covering additional income and adjustments.
 - 52 extracted Schedule 1-A (2025) fields covering MAGI, qualified tips, overtime, passenger vehicle loan interest and enhanced senior deductions.
 - 62 extracted Schedule 2 (2025) fields covering additional taxes, recaptures, checkboxes and tax totals.
 - 35 extracted Schedule 3 (2025) fields covering nonrefundable credits, refundable credits and payments.
