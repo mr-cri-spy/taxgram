@@ -50,6 +50,43 @@ source_extraction_runs = Table(
 )
 Index("ix_taxgram_source_extraction_source_time", source_extraction_runs.c.source_id, source_extraction_runs.c.extracted_at)
 
+calculation_rules = Table(
+    "taxgram_calculation_rules", metadata,
+    Column("rule_id", String(200), primary_key=True),
+    Column("version", String(80), primary_key=True),
+    Column("output_node_id", String(256), nullable=False),
+    Column("tax_year", Integer, nullable=False),
+    Column("spec_json", JSON, nullable=False),
+    Column("source_ids", JSON, nullable=False),
+    Column("authority_uris", JSON, nullable=False),
+    Column("valid_from", Date, nullable=True),
+    Column("valid_to", Date, nullable=True),
+    Column("registered_at", DateTime(timezone=True), nullable=False),
+)
+Index("ix_taxgram_calculation_rule_output_year", calculation_rules.c.output_node_id,
+      calculation_rules.c.tax_year)
+
+calculation_rule_review_events = Table(
+    "taxgram_calculation_rule_review_events", metadata,
+    Column("sequence", Integer, primary_key=True, autoincrement=True),
+    Column("event_id", String(64), nullable=False, unique=True),
+    Column("rule_id", String(200), nullable=False),
+    Column("version", String(80), nullable=False),
+    Column("decision", String(20), nullable=False),
+    Column("reviewer", String(200), nullable=False),
+    Column("rationale", String(4000), nullable=False),
+    Column("recorded_at", DateTime(timezone=True), nullable=False),
+    ForeignKeyConstraint(
+        ["rule_id", "version"],
+        ["taxgram_calculation_rules.rule_id", "taxgram_calculation_rules.version"],
+        ondelete="RESTRICT",
+    ),
+)
+Index("ix_taxgram_calculation_rule_review_time",
+      calculation_rule_review_events.c.rule_id,
+      calculation_rule_review_events.c.version,
+      calculation_rule_review_events.c.sequence)
+
 
 def create_engine_from_url(database_url: str) -> Engine:
     if not database_url.strip():
