@@ -156,7 +156,8 @@ class ReviewedGraphCalculationRuntime:
                 blockers.append(ExecutionBlocker(
                     "rule_tax_year_mismatch", node_id,
                     (
-                        f"Rule tax year {rule.spec.tax_year} does not match requested tax year {tax_year}."
+                        f"Rule tax year {rule.spec.tax_year} does not match requested "
+                        f"tax year {tax_year}."
                     ),
                 ))
                 continue
