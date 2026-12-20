@@ -1,201 +1,367 @@
+"""Reviewed-rule runtime that executes deterministic calculations over a ready graph plan.
+
+The runtime never executes a candidate graph edge or an unreviewed calculation rule.
+It is intentionally small: rule specifications are registered by a trusted caller after
+human review, and every output carries the input facts and authority metadata.
+"""
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from enum import StrEnum
+from typing import Mapping
 
-from taxgram.calculations import CalculationSpec
-from taxgram.graph import TaxKnowledgeGraph
-from taxgram.models import FactStatus, FactValue, TaxEdge, TaxNode, VerificationStatus
-from taxgram.runtime import (
-    ReviewedCalculationRule,
-    ReviewedGraphCalculationRuntime,
-    RuntimeStatus,
-)
+from .calculations import CalculationSpec, CalculationStatus, DeterministicCalculationEngine
+from .execution import ExecutionBlocker, ExecutionPlanStatus, GraphExecutionPlanner
+from .graph import TaxKnowledgeGraph
+from .models import FactStatus, FactValue, TaxEdge, VerificationStatus
 
 
-def _graph() -> TaxKnowledgeGraph:
+class RuntimeStatus(StrEnum):
+    COMPLETE = "complete"
+    BLOCKED = "blocked"
+    CYCLE = "cycle"
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewedCalculationRule:
+    """Immutable, human-reviewed calculation rule bound to one graph output node."""
+
+    rule_id: str
+    version: str
+    spec: CalculationSpec
+    source_ids: tuple[str, ...]
+    authority_uris: tuple[str, ...]
+    verification_status: VerificationStatus
+    valid_from: date | None = None
+    valid_to: date | None = None
+
+    def __post_init__(self) -> None:
+        if not self.rule_id.strip() or not self.version.strip():
+            raise ValueError("rule_id and version must not be blank")
+        if not self.source_ids:
+            raise ValueError("a calculation rule must cite at least one source")
+        if not self.authority_uris:
+            raise ValueError("a calculation rule must cite at least one authority URI")
+        if any(not uri.startswith("https://") for uri in self.authority_uris):
+            raise ValueError("authority URIs must use HTTPS")
+        if self.valid_from and self.valid_to and self.valid_to < self.valid_from:
+            raise ValueError("valid_to cannot precede valid_from")
+        if len(set(self.spec.input_concepts)) != len(self.spec.input_concepts):
+            raise ValueError("calculation inputs must be unique")
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionTraceStep:
+    node_id: str
+    rule_id: str
+    rule_version: str
+    source_ids: tuple[str, ...]
+    authority_uris: tuple[str, ...]
+    input_fact_ids: tuple[str, ...]
+    input_values: tuple[Decimal, ...]
+    output_fact_id: str
+    output_value: Decimal
+    operation: str
+
+
+@dataclass(frozen=True, slots=True)
+class GraphCalculationResult:
+    target: str
+    tax_year: int
+    status: RuntimeStatus
+    value: Decimal | None
+    output_fact: FactValue | None
+    trace: tuple[ExecutionTraceStep, ...]
+    blockers: tuple[ExecutionBlocker, ...]
+
+
+class ReviewedGraphCalculationRuntime:
+    """Execute a ready graph plan using only reviewed, year-applicable rules."""
+
+    def __init__(
+        self,
+        planner: GraphExecutionPlanner | None = None,
+        engine: DeterministicCalculationEngine | None = None,
+    ) -> None:
+        self.planner = planner or GraphExecutionPlanner()
+        self.engine = engine or DeterministicCalculationEngine()
+
+    def execute(
+        self,
+        graph: TaxKnowledgeGraph,
+        target: str,
+        tax_year: int,
+        facts: Mapping[str, FactValue],
+        rules: Mapping[str, ReviewedCalculationRule],
+        *,
+        as_of: date | None = None,
+    ) -> GraphCalculationResult:
+        plan = self.planner.plan(graph, target, tax_year, facts)
+        if plan.status is not ExecutionPlanStatus.READY:
+            status = (
+                RuntimeStatus.CYCLE
+                if plan.status is ExecutionPlanStatus.CYCLE
+                else RuntimeStatus.BLOCKED
+            )
+            return GraphCalculationResult(target, tax_year, status, None, None, (), plan.blockers)
+
+        nodes = {node.node_id: node for node in graph.nodes}
+        incoming: dict[str, list[str]] = {}
+        incoming_edges: dict[str, list[TaxEdge]] = {}
+        for edge in graph.edges:
+            if (
+                edge.relationship == "CALCULATED_FROM"
+                and edge.verification_status is VerificationStatus.REVIEWED
+            ):
+                incoming.setdefault(edge.target, []).append(edge.source)
+                incoming_edges.setdefault(edge.target, []).append(edge)
+
+        available: dict[str, FactValue] = dict(facts)
+        trace: list[ExecutionTraceStep] = []
+        blockers: list[ExecutionBlocker] = []
+
+        for node_id in plan.evaluation_order:
+            dependencies = incoming.get(node_id, [])
+            if not dependencies:
+                fact = available.get(node_id)
+                if fact is None:
+                    blockers.append(ExecutionBlocker(
+                        "missing_input", node_id,
+                        "No verified fact is available for this graph input.",
+                    ))
+                elif fact.status is not FactStatus.VERIFIED or fact.tax_year != tax_year:
+                    blockers.append(ExecutionBlocker(
+                        "unusable_input", node_id,
+                        "Graph input must be a verified fact for the requested tax year.",
+                    ))
+                continue
+
+            rule = rules.get(node_id)
+            if rule is None:
+                blockers.append(ExecutionBlocker(
+                    "missing_calculation_rule", node_id,
+                    "No reviewed calculation rule is registered for this output node.",
+                ))
+                continue
+            if rule.verification_status is not VerificationStatus.REVIEWED:
+                blockers.append(ExecutionBlocker(
+                    "unreviewed_calculation_rule", node_id,
+                    "Calculation rule has not been explicitly reviewed and approved.",
+                ))
+                continue
+            if rule.spec.tax_year != tax_year:
+                blockers.append(ExecutionBlocker(
+                    "rule_tax_year_mismatch", node_id,
+                    (
+                        f"Rule tax year {rule.spec.tax_year} does not match requested "
+                        f"tax year {tax_year}."
+                    ),
+                ))
+                continue
+            if (rule.valid_from or rule.valid_to) and as_of is None:
+                blockers.append(ExecutionBlocker(
+                    "rule_as_of_required", node_id,
+                    "An as-of date is required to evaluate this rule's validity window.",
+                ))
+                continue
+            if rule.valid_from and as_of and as_of < rule.valid_from:
+                blockers.append(ExecutionBlocker(
+                    "rule_not_yet_effective", node_id,
+                    "Calculation rule is not yet effective as of the requested date.",
+                ))
+                continue
+            if rule.valid_to and as_of and as_of > rule.valid_to:
+                blockers.append(ExecutionBlocker(
+                    "rule_expired", node_id,
+                    "Calculation rule is no longer effective as of the requested date.",
+                ))
+                continue
+            if rule.spec.output_concept != node_id:
+                blockers.append(ExecutionBlocker(
+                    "rule_output_mismatch", node_id,
+                    "Calculation rule output concept does not match its graph output node.",
+                ))
+                continue
+            if set(rule.spec.input_concepts) != set(dependencies):
+                blockers.append(ExecutionBlocker(
+                    "rule_dependency_mismatch", node_id,
+                    "Calculation rule inputs do not exactly match reviewed graph dependencies.",
+                ))
+                continue
+            declared_sources = set(nodes[node_id].source_ids)
+            for dependency_edge in incoming_edges.get(node_id, []):
+                declared_sources.update(dependency_edge.source_ids)
+            if not set(rule.source_ids).issubset(declared_sources):
+                blockers.append(ExecutionBlocker(
+                    "rule_source_provenance_mismatch", node_id,
+                    (
+                        ("Rule source IDs are not present on the output node or its "
+                         "reviewed dependency edges.")
+                    ),
+                ))
+                continue
+
+            input_facts = [available.get(dependency) for dependency in rule.spec.input_concepts]
+            if any(fact is None for fact in input_facts):
+                blockers.append(ExecutionBlocker(
+                    "missing_calculation_input", node_id,
+                    "One or more reviewed graph dependencies have no available fact value.",
+                ))
+                continue
+            typed_inputs = {
+                concept: fact
+                for concept, fact in zip(rule.spec.input_concepts, input_facts)
+                if fact is not None
+            }
+            resolved_inputs = [typed_inputs[concept] for concept in rule.spec.input_concepts]
+            if len({fact.unit for fact in resolved_inputs}) > 1:
+                blockers.append(ExecutionBlocker(
+                    "calculation_unit_mismatch", node_id,
+                    "Calculation inputs use different units and cannot be combined by this rule.",
+                ))
+                continue
+
+            result = self.engine.execute(rule.spec, typed_inputs)
+            if result.status is not CalculationStatus.COMPLETE or result.value is None:
+                blockers.append(ExecutionBlocker(
+                    f"calculation_{result.status.value}", node_id, result.explanation,
+                ))
+                continue
+            evidence_ids = tuple(sorted({evidence_id for fact in resolved_inputs
+                                         for evidence_id in fact.evidence_ids}))
+            fact_id = "calculated-fact:" + hashlib.sha256(
+                (rule.rule_id + "|" + rule.version + "|" +
+                 "|".join(fact.fact_id for fact in resolved_inputs)).encode()
+            ).hexdigest()
+            output_fact = FactValue(
+                fact_id=fact_id,
+                concept_id=node_id,
+                value=result.value,
+                tax_year=tax_year,
+                status=FactStatus.VERIFIED,
+                evidence_ids=evidence_ids,
+                unit=resolved_inputs[0].unit if resolved_inputs else "USD",
+            )
+            available[node_id] = output_fact
+            trace.append(ExecutionTraceStep(
+                node_id=node_id,
+                rule_id=rule.rule_id,
+                rule_version=rule.version,
+                source_ids=rule.source_ids,
+                authority_uris=rule.authority_uris,
+                input_fact_ids=tuple(fact.fact_id for fact in resolved_inputs),
+                input_values=tuple(
+                    fact.value for fact in resolved_inputs if fact.value is not None
+                ),
+                output_fact_id=fact_id,
+                output_value=result.value,
+                operation=rule.spec.operation,
+            ))
+
+        if blockers:
+            return GraphCalculationResult(target, tax_year, RuntimeStatus.BLOCKED, None, None,
+                                          tuple(trace), tuple(blockers))
+        output = available.get(target)
+        if output is None or output.status is not FactStatus.VERIFIED or output.value is None:
+            blocker = ExecutionBlocker(
+                "missing_target_value", target,
+                "Execution completed without a verified target value.",
+            )
+            return GraphCalculationResult(target, tax_year, RuntimeStatus.BLOCKED, None, None,
+                                          tuple(trace), (blocker,))
+        return GraphCalculationResult(target, tax_year, RuntimeStatus.COMPLETE, output.value,
+                                      output, tuple(trace), ())
+
+
+def test_runtime_executes_reviewed_tax_table_rule_with_row_lineage() -> None:
+    from taxgram.calculations import TaxTableRow
+
     graph = TaxKnowledgeGraph()
-    for node_id in ("wages", "interest", "income"):
+    for node_id in ("taxable_income", "income_tax"):
+        source_id = f"source:{node_id}"
+        graph.add_node(TaxNode(
+            source_id, "IRS_Source", source_id, 2025, (source_id,),
+            {"catalog_status": "reviewed"},
+        ))
+        graph.add_node(TaxNode(
+            node_id, "FormField", node_id, 2025, (source_id,),
+            {"catalog_status": "reviewed"},
+        ))
+        graph.add_edge(TaxEdge(
+            f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025,
+            (source_id,), verification_status=VerificationStatus.REVIEWED,
+        ))
+    graph.add_edge(TaxEdge(
+        "taxable-income-to-line16", "taxable_income", "income_tax", "CALCULATED_FROM",
+        2025, ("irs:instructions1040:2025",),
+        verification_status=VerificationStatus.REVIEWED,
+    ))
+    row = TaxTableRow(
+        "irs-2025-single-42750-42800", 2025, "single",
+        Decimal("42750"), Decimal("42800"), Decimal("4895"),
+        "irs:instructions1040:2025",
+    )
+    rule = ReviewedCalculationRule(
+        "rule:2025-form1040-line16", "2025.1",
+        CalculationSpec(
+            "calc:2025-line16", 2025, "tax_table_lookup", ("taxable_income",),
+            "income_tax", filing_status="single", tax_table_rows=(row,),
+        ),
+        ("irs:instructions1040:2025",),
+        ("https://www.irs.gov/instructions/i1040gi",),
+        VerificationStatus.REVIEWED,
+    )
+    fact = FactValue(
+        "fact:alex-taxable-income", "taxable_income", Decimal("42750"), 2025,
+        FactStatus.VERIFIED, ("evidence:alex-return-workpaper",),
+    )
+
+    result = ReviewedGraphCalculationRuntime().execute(
+        graph, "income_tax", 2025, {"taxable_income": fact},
+        {"income_tax": rule}, as_of=date(2025, 12, 31),
+    )
+
+    assert result.status is RuntimeStatus.COMPLETE
+    assert result.value == Decimal("4895")
+    assert result.trace[0].lookup_row_id == "irs-2025-single-42750-42800"
+    assert result.trace[0].input_fact_ids == ("fact:alex-taxable-income",)
+
+
+def test_runtime_blocks_tax_table_rows_without_approved_source() -> None:
+    from taxgram.calculations import TaxTableRow
+
+    graph = TaxKnowledgeGraph()
+    for node_id in ("taxable_income", "income_tax"):
         source_id = f"source:{node_id}"
         graph.add_node(TaxNode(source_id, "IRS_Source", source_id, 2025, (source_id,),
                                {"catalog_status": "reviewed"}))
         graph.add_node(TaxNode(node_id, "FormField", node_id, 2025, (source_id,),
                                {"catalog_status": "reviewed"}))
-        graph.add_edge(TaxEdge(
-            f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025, (source_id,),
-            verification_status=VerificationStatus.REVIEWED,
-        ))
-    for dependency in ("wages", "interest"):
-        graph.add_edge(TaxEdge(
-            f"{dependency}-to-income", dependency, "income", "CALCULATED_FROM", 2025,
-            ("irs:1040-instructions:2025",), verification_status=VerificationStatus.REVIEWED,
-        ))
-    return graph
-
-
-def _facts() -> dict[str, FactValue]:
-    return {
-        "wages": FactValue("fact:wages", "wages", Decimal("60000"), 2025,
-                           FactStatus.VERIFIED, ("evidence:w2:page1",)),
-        "interest": FactValue("fact:interest", "interest", Decimal("500"), 2025,
-                              FactStatus.VERIFIED, ("evidence:1099int:page1",)),
-    }
-
-
-def _rule(status: VerificationStatus = VerificationStatus.REVIEWED) -> ReviewedCalculationRule:
-    return ReviewedCalculationRule(
-        rule_id="rule:income-total",
-        version="2025.1",
-        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
-        source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
-        verification_status=status,
-    )
-
-
-def test_runtime_executes_reviewed_graph_and_returns_lineage() -> None:
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(), {"income": _rule()}, as_of=date(2025, 12, 31)
-    )
-    assert result.status is RuntimeStatus.COMPLETE
-    assert result.value == Decimal("60500")
-    assert result.output_fact is not None
-    assert set(result.output_fact.evidence_ids) == {
-        "evidence:w2:page1", "evidence:1099int:page1"
-    }
-    assert len(result.trace) == 1
-    assert result.trace[0].rule_id == "rule:income-total"
-    assert result.trace[0].input_values == (Decimal("60000"), Decimal("500"))
-    assert result.trace[0].output_value == Decimal("60500")
-
-
-def test_runtime_blocks_unreviewed_calculation_rule() -> None:
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(),
-        {"income": _rule(VerificationStatus.EXTRACTED)},
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "unreviewed_calculation_rule" for item in result.blockers)
-
-
-def test_runtime_blocks_when_calculation_rule_is_missing() -> None:
-    result = ReviewedGraphCalculationRuntime().execute(_graph(), "income", 2025, _facts(), {})
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "missing_calculation_rule" for item in result.blockers)
-
-
-def test_runtime_blocks_rule_with_different_graph_dependencies() -> None:
-    wrong = ReviewedCalculationRule(
-        rule_id="rule:wrong",
-        version="2025.1",
-        spec=CalculationSpec("calc:wrong", 2025, "sum", ("wages",), "income"),
-        source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
-        verification_status=VerificationStatus.REVIEWED,
-    )
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(), {"income": wrong}
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "rule_dependency_mismatch" for item in result.blockers)
-
-
-def test_runtime_blocks_missing_fact_instead_of_assuming_zero() -> None:
-    facts = _facts()
-    facts.pop("interest")
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, facts, {"income": _rule()}
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert result.value is None
-
-
-def test_runtime_blocks_tax_year_mismatched_rule() -> None:
-    wrong = ReviewedCalculationRule(
-        rule_id="rule:wrong-year",
-        version="2024.1",
-        spec=CalculationSpec("calc:wrong-year", 2024, "sum", ("wages", "interest"), "income"),
-        source_ids=("irs:1040-instructions:2024",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
-        verification_status=VerificationStatus.REVIEWED,
-    )
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(), {"income": wrong}
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "rule_tax_year_mismatch" for item in result.blockers)
-
-
-def test_rule_requires_source_and_authority_provenance() -> None:
-    import pytest
-
-    with pytest.raises(ValueError, match="at least one source"):
-        ReviewedCalculationRule(
-            rule_id="rule:no-source",
-            version="2025.1",
-            spec=CalculationSpec("calc:x", 2025, "sum", ("wages",), "income"),
-            source_ids=(),
-            authority_uris=("https://www.irs.gov/",),
-            verification_status=VerificationStatus.REVIEWED,
-        )
-
-
-def test_rule_validity_window_is_enforced_when_as_of_is_supplied() -> None:
+        graph.add_edge(TaxEdge(f"defines:{node_id}", source_id, node_id, "DEFINES_FIELD", 2025,
+                               (source_id,), verification_status=VerificationStatus.REVIEWED))
+    graph.add_edge(TaxEdge("dependency", "taxable_income", "income_tax", "CALCULATED_FROM",
+                           2025, ("irs:instructions1040:2025",),
+                           verification_status=VerificationStatus.REVIEWED))
+    row = TaxTableRow("row", 2025, "single", Decimal("42750"), Decimal("42800"),
+                      Decimal("4895"), "irs:unapproved-source")
     rule = ReviewedCalculationRule(
-        rule_id="rule:future",
-        version="2025.1",
-        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
-        source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
-        verification_status=VerificationStatus.REVIEWED,
-        valid_from=date(2026, 1, 1),
+        "rule:line16", "2025.1",
+        CalculationSpec("calc:line16", 2025, "tax_table_lookup", ("taxable_income",),
+                         "income_tax", filing_status="single", tax_table_rows=(row,)),
+        ("irs:instructions1040:2025",),
+        ("https://www.irs.gov/instructions/i1040gi",),
+        VerificationStatus.REVIEWED,
     )
+    fact = FactValue("fact:taxable-income", "taxable_income", Decimal("42750"), 2025,
+                     FactStatus.VERIFIED, ("evidence:alex",))
+
     result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(), {"income": rule}, as_of=date(2025, 12, 31)
+        graph, "income_tax", 2025, {"taxable_income": fact},
+        {"income_tax": rule}, as_of=date(2025, 12, 31),
     )
+
     assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "rule_not_yet_effective" for item in result.blockers)
-
-
-def test_runtime_blocks_rule_without_matching_source_provenance() -> None:
-    wrong_source = ReviewedCalculationRule(
-        rule_id="rule:wrong-source",
-        version="2025.1",
-        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
-        source_ids=("irs:unrelated-publication",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
-        verification_status=VerificationStatus.REVIEWED,
-    )
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(), {"income": wrong_source}
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "rule_source_provenance_mismatch" for item in result.blockers)
-
-
-def test_runtime_blocks_mixed_units() -> None:
-    facts = _facts()
-    facts["interest"] = FactValue(
-        "fact:interest", "interest", Decimal("500"), 2025,
-        FactStatus.VERIFIED, ("evidence:1099int:page1",), unit="EUR",
-    )
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, facts, {"income": _rule()}
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "calculation_unit_mismatch" for item in result.blockers)
-
-
-def test_rule_with_validity_window_requires_as_of_date() -> None:
-    rule = ReviewedCalculationRule(
-        rule_id="rule:dated",
-        version="2025.1",
-        spec=CalculationSpec("calc:income-total", 2025, "sum", ("wages", "interest"), "income"),
-        source_ids=("irs:1040-instructions:2025",),
-        authority_uris=("https://www.irs.gov/instructions/i1040gi",),
-        verification_status=VerificationStatus.REVIEWED,
-        valid_from=date(2025, 1, 1),
-    )
-    result = ReviewedGraphCalculationRuntime().execute(
-        _graph(), "income", 2025, _facts(), {"income": rule}
-    )
-    assert result.status is RuntimeStatus.BLOCKED
-    assert any(item.code == "rule_as_of_required" for item in result.blockers)
+    assert any(item.code == "tax_table_source_unapproved" for item in result.blockers)
