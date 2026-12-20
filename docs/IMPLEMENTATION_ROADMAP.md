@@ -82,9 +82,14 @@
 - [x] React/TypeScript workspace and API-backed source/form/graph pages.
 - [x] Form 1040, Schedule 1, Schedule 1-A, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Schedule E, Schedule F, Schedule SE and Schedule 8812 field explorer pages.
 - [ ] Evidence review, ontology studio and calculation workbench.
-- [ ] Authentication, RBAC, tenant isolation, audit and secure storage.
+- [x] OIDC RS256/JWKS token verification and verified principal mapping.
+- [x] Tenant, taxpayer and role authorization policy primitives.
+- [x] Protected identity probe and gated taxpayer PDF upload API (disabled by default; durable storage required).
+- [ ] Apply authentication and resource-derived tenant/taxpayer checks to evidence listing, fact review, calculation and return APIs.
+- [ ] Database row-level tenant isolation, encrypted durable storage, key management, malware scanning, audit, retention and independent security review.
 
 ## M6 — Demonstration and deployment
 - [ ] Synthetic end-to-end tax scenarios.
-- [ ] Security/privacy tests, CI and deployment runbook.
+- [x] CI test/migration/frontend/container build and read-only demo deployment runbook/blueprint (not deployed).
+- [ ] Production deployment with persistent database and storage, configured OIDC provider and security acceptance.
 - [ ] Tax-professional review before any filing-oriented claims.
