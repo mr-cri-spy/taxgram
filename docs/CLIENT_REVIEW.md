@@ -12,7 +12,7 @@ Run Alembic migrations against DATABASE_URL. Set TAXGRAM_EVIDENCE_STORE to an ac
 
 1. Sign in as a preparer and select an assigned client. Check the empty register. Upload 2025 input PDFs as From-Account, then preparer copies separately as To-Account. Only a preparer may attach a reference. Clients see input receipts only. Reviewers have read access.
 2. Compare supported W-2 and 1099-INT/DIV boxes with five 1040 lines. The mapping is layout-specific. A matching sum is provisional. Verify the owner, year and source boxes manually. No image OCR, filing status inference, K-1 allocation or complete tax computation.
-3. Multiple sources for a line block that sum pending an explicit decision on each. Include distinct payers or exclude superseded records. Preview selections are transient. Refresh to discard them. Do not treat these as recorded approvals.
+3. Multiple sources for a line block that sum pending an explicit decision on each. Include distinct payers or exclude superseded records. Refresh discards unsaved edits. Saved selections never approve a return.
 4. Check a second client and a second firm. No previous values should appear. Test denied grants and disabled configuration. Keep each case within 100 documents and 100 MB for this synchronous review. Storage is persistent even if preview fails.
 
 Automation tests are in tests/test_case_review.py. Production approval requires an independent privacy and tax review.
@@ -22,3 +22,11 @@ Automation tests are in tests/test_case_review.py. Production approval requires 
 The public /sample#schedules case uses synthetic fixtures only. In the private pilot upload the supported 2025 1099-Bs, 1099-DIV and partnership K-1s as inputs, and any 8949, 8582, D, E, Schedule 1 and 1040 as preparer copies. Include each distinct K-1 after review. The date comparison supports one A lot and one D lot, paired by category and exact proceeds and basis against the first 8949 row per page. Confirm security identity separately. Check carryovers and other transactions. The previews assume no additional amounts on intervening lines. They do not calculate adjusted sales or final net loss limits.
 
 Box 4c is counted once after checking 4a plus 4b. Nonzero rental activity blocks the partnership result. A separate illustration may show the effect of zero allowed rental loss. No deduction decision is made from a prepared 8582. Obtain outside basis, participation, at-risk and prior carryover evidence. Existing CLI archives need reimport in a fresh case for the new mappings. The web review reads the original PDFs on each request.
+
+## Private reviewer history
+
+After the normal database migrations, run `python -m taxgram.review_ledger` once with the private DATABASE_URL set. This creates the optional taxgram_document_decisions table if missing. Grant the application SELECT and INSERT only on this table. Protect and back up reasons and actor IDs as private data. Without this table the preview remains available and saving is disabled. The synthetic service has no private routes.
+
+Only assigned reviewers may record a reason and document selection changes. The server scopes history to firm, client and year and checks both the document snapshot and revision. Reload after a conflict. Uploading while editing clears the unsaved preview. The panel lists the latest 20 revisions. The evidence snapshot covers content and document roles at read time. Concurrent uploads may complete during a save and are detected on the next refresh. This is a decision history, not a signed filing approval.
+
+The 2025 income check adds selected wages, taxable interest, ordinary dividends, capital gain and Schedule 1 income in the illustrative zero-allowed-rental-loss case. Qualified dividends are already part of ordinary dividends. The preparer amount is comparison-only. Lines 1z and 9 remain blocked until the additional wage and taxable distribution fields are supported and confirmed. Check date conflicts and loss limits separately.

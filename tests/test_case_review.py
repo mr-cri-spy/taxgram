@@ -61,11 +61,36 @@ def test_scoped_review(tmp_path):
         assert c.post(path + "/b/2025", json={}).json()["documents"] == []
         assert c.post(path + "/x/2025", json={}).status_code == 403
         assert c.post(path + "/a/2025", json={"decisions":{"stale":"exclude"}}).status_code == 409
+        endpoint = path + "/a/2025/decisions"
+        state = r.json()["ledger"]
+        digest = r.json()["documents"][0]["digest"]
+        payload = dict(revision=0, snapshot=state["snapshot"], reason="Superseded copy",
+                       decisions={digest:"exclude"})
+        assert c.post(endpoint, json=payload).status_code == 403
+        login("firm", TaxGramRole.REVIEWER)
+        assert c.post(endpoint, json={**payload,"reason":"  "}).status_code == 422
+        saved = c.post(endpoint, json=payload)
+        assert saved.status_code == 200, saved.text
+        assert c.post(endpoint, json=payload).status_code == 409
+        reload = c.post(path+"/a/2025", json={}).json()
+        assert reload["documents"][0]["decision"] == "exclude"
+        assert reload["ledger"]["history"][0]["actor"]=="subject"
+        assert c.post(path+"/b/2025",json={}).json()["ledger"]["revision"]==0
+        payload.update(revision=1, decisions={digest:"pending"},reason="Recheck")
+        assert c.post(endpoint,json=payload).status_code == 200
+        payload.update(revision=2, decisions={digest:"include"})
+        extra = PdfWriter()
+        extra.add_blank_page(width=400,height=300)
+        stream = BytesIO()
+        extra.write(stream)
+        service.ingest_pdf("firm","a",2025,"OTHER","extra.pdf",stream.getvalue())
+        assert c.post(endpoint,json=payload).status_code == 409
+        assert c.post(path+"/a/2025",json={}).json()["ledger"]["evidence_changed"]
         login("other", TaxGramRole.REVIEWER)
         assert c.post(path + "/a/2025", json={}).json()["documents"] == []
         login("firm", TaxGramRole.TAXPAYER)
         result = c.post(path + "/a/2025", json={}).json()
-        assert len(result["documents"]) == 1
+        assert len(result["documents"]) == 2 and "ledger" not in result
         assert "facts" not in result["documents"][0] and "checks" not in result
         assert c.post(path + "/a/2025", json={"decisions":{"x":"include"}}).status_code == 403
     engine.dispose()

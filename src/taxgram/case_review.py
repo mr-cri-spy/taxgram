@@ -13,6 +13,7 @@ from .evidence import EvidenceDocument, EvidenceStatus, _safe_identity
 from .evidence_api import EvidenceUploadUnavailable, get_evidence_ingestion
 from .persistence import evidence_documents as documents
 from .private_case import extract, preview
+from .review_ledger import journal
 
 router = APIRouter(prefix="/v1/private")
 STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
@@ -20,7 +21,13 @@ STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
 
 class Preview(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    decisions: dict[str, Literal["include", "exclude"]] = Field(default_factory=dict, max_length=100)
+    decisions: dict[str, Literal["include", "exclude", "pending"]] = Field(default_factory=dict, max_length=100)
+
+
+class SaveReview(Preview):
+    revision: int = Field(ge=0, strict=True)
+    snapshot: str = Field(pattern="^[a-f0-9]{64}$")
+    reason: str = Field(min_length=1, max_length=500)
 
 
 def access(response: Response, principal: AuthenticatedPrincipal = Depends(require_authenticated_principal)):
@@ -81,6 +88,17 @@ def read_case(service, tenant, client, staff):
 
 @router.post("/clients/{client}/2025")
 def review(client: str, body: Preview, principal: AuthenticatedPrincipal = Depends(access)):
+    return build_review(client, body, principal)
+
+
+@router.post("/clients/{client}/2025/decisions")
+def save_review(client: str, body: SaveReview, principal: AuthenticatedPrincipal = Depends(access)):
+    if TaxGramRole.REVIEWER not in principal.roles:
+        raise HTTPException(403, "Reviewer role required to record decisions")
+    return build_review(client, body, principal, True)
+
+
+def build_review(client, body, principal, saving=False):
     try:
         require_taxpayer_scope(principal, principal.tenant_id, client)
         if _safe_identity(client, "client") != client:
@@ -91,7 +109,11 @@ def review(client: str, body: Preview, principal: AuthenticatedPrincipal = Depen
     if body.decisions and not staff:
         raise HTTPException(403, "Reviewer role required")
     try:
-        records = read_case(get_evidence_ingestion(), principal.tenant_id, client, staff)
+        service = get_evidence_ingestion()
+        records = read_case(service, principal.tenant_id, client, staff)
+        if staff:
+            ledger = journal(service.repository.engine, principal, client, records, body if saving else None)
+            ledger["can_save"] = ledger["enabled"] and TaxGramRole.REVIEWER in principal.roles
     except (EvidenceUploadUnavailable, SQLAlchemyError, OSError, PermissionError, ValueError) as exc:
         raise HTTPException(503, "Private evidence unavailable") from exc
     if not staff:
@@ -101,6 +123,8 @@ def review(client: str, body: Preview, principal: AuthenticatedPrincipal = Depen
     if body.decisions.keys() - records.keys():
         raise HTTPException(409, "Document selection is stale")
     from .atlas import review_graph
-    report = preview(client, records, body.decisions)
+    selected = {key:value for key,value in ledger["selections"].items() if key in records}
+    report = preview(client, records, {**selected, **body.decisions})
+    report["ledger"] = ledger
     report["graph"] = review_graph(report)
     return report

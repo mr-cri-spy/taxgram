@@ -9,10 +9,10 @@ summary{cursor:pointer;padding:14px;background:#e7f3f2;font-size:15px;font-weigh
 <div role="status" id="message"></div><div id="body"></div>
 </main><script>
 const $=id=>document.getElementById(id),demo=location.pathname==='/sample',money=v=>v==null?'—':(v/100).toLocaleString('en-US',{style:'currency',currency:'USD'}),names={'1a':'Wages','2b':'Taxable interest','3a':'Qualified dividends','3b':'Ordinary dividends','25a':'W-2 withholding'};
-let decisions={},seq=0,rights;
+let baseline=null,reason='',decisions={},seq=0,rights;
 function el(tag,parent,text,cls){const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;parent.append(a);return a}
 function table(parent,cols){const t=el('table',parent),r=el('tr',el('thead',t));for(const c of cols)el('th',r,c);return el('tbody',t)}
-async function request(url,options={}){const r=await fetch(url,{cache:'no-store',redirect:'error',...options});if(!r.ok)throw Error(({401:'Sign in through your firm’s identity provider.',403:'Access denied for this client.',409:'Conflicting records. Reset and review document roles.',503:'Private storage or authentication unavailable.'})[r.status]||'Unable to process request. Check document format and size.');return r.json()}
+async function request(url,options={}){const r=await fetch(url,{cache:'no-store',redirect:'error',...options});if(!r.ok)throw Error(({401:'Sign in through your firm’s identity provider.',403:'Access denied for this client.',409:'Case conflict. Reset preview and check the latest evidence and decisions.',503:'Private storage or authentication unavailable.'})[r.status]||'Unable to process request. Check document format and size.');return r.json()}
 function showPaths(host,a){
  if(!a?.paths)return;
  const panel=el('section',host);el('h2',panel,'2025 · Schedule reconciliation');
@@ -35,6 +35,40 @@ function showPaths(host,a){
  const ul=el('ul',panel);a.issues.forEach(s=>el('li',ul,s))
 }
 
+function showJournal(host,l,docs){
+ if(!l)return;
+ const box=el('section',host);
+ el('h2',box,l.enabled?'Document decisions · revision '+l.revision:'Preview only · history unavailable');
+ if(l.evidence_changed)el('p',box,'Documents changed since the last saved review. Recheck your selections.');
+ const stale=baseline&&(baseline.revision!==l.revision||baseline.snapshot!==l.snapshot);
+ if(stale)el('p',box,'The case changed during review. Reset the preview and check the latest documents.');
+ if(l.can_save&&!stale){
+  const edits=Object.entries(decisions).filter(([k,v])=>v!==(l.selections[k]||'pending'));
+  if(edits.length){
+   const row=el('div',box,null,'row'),label=el('label',row,'Reason · omit personal details'),input=el('input',label);
+   input.maxLength=500;input.value=reason;input.oninput=()=>reason=input.value;
+   const save=el('button',row,'Record '+edits.length+' changes');
+   save.onclick=async()=>{
+    if(!reason.trim()){input.focus();$('message').textContent='Enter a reason first.';return}
+    const url='/v1/private/clients/'+encodeURIComponent($('client').value)+'/2025/decisions';
+    const payload={...baseline,reason,decisions:Object.fromEntries(edits)};
+    ++seq;host.inert=true;$('client').disabled=$('reset').disabled=$('upload').inert=true;
+    try{const data=await request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+     clearDraft();render(data);$('message').textContent='Recorded revision '+data.ledger.revision+'. Return remains under review.'}
+    catch(e){$('message').textContent=e.message}
+    finally{host.inert=false;$('client').disabled=$('reset').disabled=$('upload').inert=false}
+   }
+  }
+ }
+ if(l.history.length){
+  const history=el('details',box);el('summary',history,'Recent decisions · '+l.history.length);
+  for(const h of l.history){
+   el('p',history,'Revision '+h.revision+' · '+h.actor+' · '+new Date(h.recorded).toLocaleString()+' · '+h.reason);
+   for(const v of h.changes)el('small',history,'Document #'+(docs.find(d=>d.digest===v.document)?.revision??'unavailable')+' · '+v.previous+' → '+v.current)
+  }
+ }
+}
+function clearDraft(){baseline=null;reason='';decisions={}}
 function render(d){
  const host=$('body');host.replaceChildren();
  if(!d.documents.length){el('section',host,'This case is empty. No evidence or values were carried over.');return}
@@ -43,6 +77,16 @@ function render(d){
  expand.ontoggle=()=>{if(!expand.open||expand.querySelector('iframe'))return;
  const f=el('iframe',expand);f.title='Evidence graph';f.style='width:100%;height:760px;border:0';f.onload=()=>f.contentWindow.postMessage({type:'case-review',graph:d.graph},location.origin);f.src='/atlas.html#embedded'}
  }
+ const income=d.graph?.income;
+ if(income){
+  const panel=el('section',host);el('h2',panel,'Form 1040 · Line 9 · On hold');
+  const t=table(panel,['Assuming no rental loss allowed and no other income','Preparer copy','Scenario difference']),r=el('tr',t);
+  for(const value of [income.scenario,income.reference,income.scenario==null||income.reference==null?null:income.scenario-income.reference])el('td',r,money(value));
+  el('p',panel,income.note);
+  for(const issue of income.issues)el('small',panel,issue);
+  for(const a of d.graph.alerts)el('p',panel,a.key+' · '+a.action+' → '+a.affects.filter(k=>k.startsWith('1040')).join(', '));
+ }
+ showJournal(host,d.ledger,d.documents);
  showPaths(host,d.analysis);
  if(d.checks?.length){
  const box=el('section',host);el('h2',box,'Form 1040 · '+d.checks.filter(x=>x.status==='match').length+' of 5 input checks match');
@@ -61,8 +105,8 @@ function render(d){
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
  const cell=el('td',r);if(demo&&(doc.revision>2||d.case==='Schedules')){cell.textContent='Fixed sample';continue}
  const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));field.value=doc.decision;
- field.onchange=()=>{decisions[doc.digest]=field.value;load()}}
- if(d.tasks&&d.checks.length){const side=el('section',g);el('h2',side,'Review queue · '+d.tasks.length);if(!d.tasks.length)el('p',side,'No outstanding basic input checks. Review schedule exceptions separately.');const ul=el('ul',side);for(const task of d.tasks)el('li',ul,task);el('small',side,'Decisions affect this preview only. No files are removed and no return is approved.')}
+ field.onchange=()=>{if(d.ledger&&!baseline)baseline={revision:d.ledger.revision,snapshot:d.ledger.snapshot};decisions[doc.digest]=field.value;load()}}
+ if(d.tasks&&d.checks.length){const side=el('section',g);el('h2',side,'Review queue · '+d.tasks.length);if(!d.tasks.length)el('p',side,'No outstanding basic input checks. Review schedule exceptions separately.');const ul=el('ul',side);for(const task of d.tasks)el('li',ul,task);el('small',side,'Changes stay in preview until a reviewer records them. No files are removed and no return is approved.')}
 }
 async function load(){
  const n=++seq,client=$('client').value;$('message').textContent='Checking evidence…';$('body').replaceChildren();
@@ -70,12 +114,12 @@ async function load(){
  const data=demo?await request(client==='Schedules'?'/sample/schedules':'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
  if(seq!==n)return;if(demo)$('notice').textContent=client==='Schedules'?'Synthetic review · Inspect the broker date discrepancy and the unresolved rental loss. Both K-1s are included in this example.':client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic correction · Exclude the original W-2 and include the corrected W-2 below.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
-function reset(){decisions={};$('upload').reset();load()}
+function reset(){clearDraft();$('upload').reset();load()}
 $('reset').onclick=reset;$('client').onchange=reset;
 $('upload').onsubmit=async e=>{e.preventDefault();if(demo||!rights.upload)return;const id=$('client').value,files=Array.from($('files').files),role=$('role').value;
  $('client').disabled=$('reset').disabled=true;$('upload').hidden=true;let count=0;let error='';++seq;$('body').replaceChildren();
  try{for(const file of files){$('message').textContent='Storing PDF '+(count+1)+' of '+files.length;const b=new FormData();b.set('file',file);b.set('document_type',role);b.set('tax_year','2025');await request('/v1/taxpayers/'+encodeURIComponent(id)+'/evidence',{method:'POST',body:b});count++}}
- catch(e){error=e.message}finally{$('client').disabled=$('reset').disabled=false;$('upload').hidden=false;$('upload').reset();decisions={};await load();$('message').textContent=count+' of '+files.length+' processed. '+error+' '+$('message').textContent}};
+ catch(e){error=e.message}finally{$('client').disabled=$('reset').disabled=false;$('upload').hidden=false;$('upload').reset();clearDraft();await load();$('message').textContent=count+' of '+files.length+' processed. '+error+' '+$('message').textContent}};
 async function start(){
  $('notice').textContent=demo?'Synthetic training case · A corrected W-2 arrived. Exclude the original and include the correction below, then check wages and withholding. Sample B starts empty.':'Private pilot · Select an assigned client. Limited 2025 layouts only. Confirm both K-1s individually when applicable. Check each source before using a result.';
  $('reset').disabled=true;

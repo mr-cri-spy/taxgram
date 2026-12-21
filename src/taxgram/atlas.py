@@ -74,6 +74,46 @@ def exercise(snapshot, baseline=None):
     return graph
 
 
+def income_review(nodes, edges, report):
+    """Check limited income paths without reading tax treatment from the reference."""
+    idx={n["id"]:n for n in nodes}
+    if not {"1040 7a","1040 8","1040 1a","1040 2b","1040 3b"} <= idx.keys():
+        return None
+    ref=[d for d in report["documents"] if d["role"]=="reference" and d["form"]=="1040"
+         and d.get("decision")!="exclude"]
+    expected=ref[0].get("path",{}).get("reference",{}).get("1040 9") if len(ref)==1 else None
+    keys=["1040 1a","1040 2b","1040 3b","1040 7a","1040 8"]
+    values=[idx[k]["value"] for k in keys]
+    missing=[k for k in keys if idx[k]["value"] is None]
+    issues=[]
+    if idx.get("1040 3a",{}).get("value") is not None and values[2] is not None and idx["1040 3a"]["value"]>values[2]:
+        issues.append("Qualified dividends exceed ordinary dividends. Verify the 1099-DIV boxes.")
+    for item in report.get("analysis",{}).get("dates",[]):
+        if item["source"] != item["reference"]:
+            issues.append(f"8949 {item['category']} {item['field']} differs. Check the broker record before accepting 7a.")
+    if missing:
+        issues.append("Unresolved inputs: "+", ".join(missing))
+    scenario=None
+    for name,steps in report["analysis"]["paths"].items():
+        if name.startswith("Scenario") and steps[-1]["value"] is not None and None not in values[:-1]:
+            scenario=sum(values[:-1])+steps[-1]["value"]
+    subtotal=None if missing else sum(values)
+    explanation=("Line 3a is included in 3b. Confirm lines 1b–1h, 4b, 5b and 6b, plus carryovers "
+                 "and all other schedule items. No unverified amount is treated as zero in the final graph.")
+    for key,label,inputs in [("Other wages","Other wage amounts",[]),("1040 1z","Total wages",["1040 1a","Other wages"]),
+                             ("Other distributions","Taxable IRA, pension and Social Security amounts",[]),
+                             ("1040 9","Total income",["1040 1z",*keys[1:],"Other distributions"])]:
+        nodes.append(dict(id=key,kind="Return" if inputs else "Decision",label=label,locator=key,
+                          state="Blocked" if inputs else "Missing",operation="Sum" if inputs else "Confirm omitted amounts",
+                          authority="https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1",
+                          expected=expected if key=="1040 9" else None,value=None,
+                          note=explanation if key=="1040 9" else "Confirm amounts or explicit non-applicability."))
+        edges.extend(link(dep,key) for dep in inputs)
+    if expected is not None:
+        edges.append(link("doc-"+str(ref[0]["revision"]),"1040 9","checks"))
+    return dict(subtotal=subtotal,scenario=scenario,reference=expected,issues=issues,note=explanation)
+
+
 def review_graph(report):
     """Build only inside the selected case. Never read filenames or global state."""
     nodes, edges=[], []
@@ -119,7 +159,20 @@ def review_graph(report):
         edges.append(link("K1 2","Allowed rental"))
         edges.extend(link("doc-"+str(d["revision"]),"K1 2","supports") for d in report["documents"]
                      if d["role"]=="input" and d.get("decision")!="exclude" and d["form"]=="SCHEDULE K-1")
-    graph=project(2025,nodes,edges,"2025.review.1")
+    income=income_review(nodes,edges,report)
+    graph=project(2025,nodes,edges,"2025.review.3")
+    graph["income"]=income
+    graph["alerts"]=[]
+    for date in analysis.get("dates",[]):
+        if date["source"]!=date["reference"]:
+            key="8949 "+date["category"]
+            if key in graph["nodes"]:
+                graph["alerts"].append(dict(key=key,label=date["field"]+" date mismatch",
+                       affects=graph["nodes"][key]["impact"],action="Verify broker confirmation"))
+    for key,n in graph["nodes"].items():
+        if n["state"] in ("Difference","difference","review") or n["kind"]=="Decision":
+            graph["alerts"].append(dict(key=key,label=n["label"],affects=n["impact"],
+                                        action=n.get("note") or "Verify the underlying evidence"))
     graph.update(stage="review",case=report["case"],scope="Review only. Confirm all evidence before use.",
                  issues=analysis.get("issues",[])+report.get("tasks",[]),dates=analysis.get("dates",[]))
     return graph

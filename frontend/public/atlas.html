@@ -23,7 +23,7 @@ const colors={Evidence:'#6fe5cc',Schedule:'#c2a6ff',Return:'#83c4ff',Decision:'#
 let g,selected='15',stage='run',stack=[],expanded=false,table=false,ticket=0,zoom=1,left=0,topY=0,drag,box,privateCase=false,preview={},busy=false;
 const N=k=>g.nodes[k], all=()=>Object.values(g.nodes),bad=n=>['Missing','Blocked','Conflict','Difference','difference','review','blocked'].includes(n.state),val=n=>n.flag!=null?(n.flag?'Yes':'No'):n.value!=null?cash(n.value):bad(n)?n.state:n.kind==='Document'?n.operation:'—';
 const short=n=>g.stage==='review'?n.id:n.kind==='Evidence'?n.locator:n.id.startsWith('S')?'1-A · '+n.id.slice(1):'1040 · '+n.id;
-const end=()=>g.stage==='review'?(N('1040 7a')?'1040 7a':'1040 1a'):g.target;
+const end=()=>g.stage==='review'?(N('1040 9')?'1040 9':N('1040 7a')?'1040 7a':'1040 1a'):g.target;
 function pick(k,save=true){if(!g||!N(k))return;if(save&&selected!==k)stack.push(selected);selected=k;$('search').value='';$('results').hidden=true;table=false;draw()}
 function related(p,k){const n=N(k),b=el('button',p,null,'link');el('span',b,short(n)+'  '+(short(n)===n.label?'':n.label));el('b',b,val(n));b.onclick=()=>pick(k)}
 function group(p,name,keys,fold=false){if(!keys.length)return;el('hr',p);let h=p;if(fold)h=el('details',p);el(fold?'summary':'h3',h,name+' · '+keys.length);keys.forEach(k=>related(h,k))}
@@ -31,6 +31,10 @@ function inspect(){
  const n=N(selected),p=$('detail'),simple=$('mode').selectedIndex===1;p.replaceChildren();
  const header=el('div',p,null,'row');el('span',header,short(n),'eyebrow');el('span',header,n.state,bad(n)?'push warn':'push badge');
  el('h2',p,n.label);el('div',p,val(n),'amount');
+ if(n.id==='1040 9'&&g.income){
+  if(g.income.scenario!=null)el('p',p,'Illustration · '+cash(g.income.scenario)+' assuming no allowed rental loss and no additional income.','accent');
+  for(const issue of g.income.issues)el('p',p,issue,'warn');
+ }
  if(n.delta)el('p',p,cash(n.delta)+(g.case==='sandbox'?' from prior revision · was ':' from original · was ')+cash(n.value-n.delta),'accent');
  if(n.expected!=null)el('p',p,'Preparer copy '+cash(n.expected)+(n.value==null?' · hold':' · difference '+cash(n.value-n.expected)));
  if(n.note)el('div',p,n.note+(n.alternatives?.length?' · '+n.alternatives.map(cash).join(' vs '):''),'warn');
@@ -105,7 +109,13 @@ function display(data,keep){
  if(!keep||!N(selected))selected=g.stage==='review'||$('case').value==='blank'?end():'15';
  $('focus').replaceChildren();for(const n of all())$('focus').add(new Option(short(n)+' · '+n.label,n.id));
  const issues=[...(g.issues||[]),...all().filter(n=>n.kind==='Evidence'&&n.note).map(n=>n.note)];
- $('review').hidden=!issues.length;$('review').open=!!issues.length;$('reviewTitle').textContent=issues.length+' review items';$('notes').replaceChildren();
+ const count=issues.length+(g.alerts||[]).length; $('review').hidden=!count;$('review').open=!!issues.length;$('reviewTitle').textContent=count+' review items';$('notes').replaceChildren();
+ for(const a of g.alerts||[]){
+  const row=el('div',$('notes'),null,'row');
+  el('button',row,a.key+' · '+a.label).onclick=()=>pick(a.key);
+  el('span',row,a.action);
+  for(const key of a.affects.filter(k=>k.startsWith('1040')))el('button',row,'→ '+key).onclick=()=>pick(key);
+ }
  for(const s of issues)el('p',$('notes'),s);
  for(const d of g.dates||[])if(d.source!==d.reference)el('p',$('notes'),d.category+' · '+d.field+' · broker '+d.source+' / preparer '+(d.reference||'missing'),'warn');
  $('save').disabled=false;$('save').hidden=privateCase;draw()

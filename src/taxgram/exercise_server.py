@@ -85,12 +85,19 @@ def sample_schedules():
                                        "D 13":25000,"D 15":255000,"D 16":375000})),
         ("SCHEDULE E", dict(reference={"E 30":3800000,"E 32":3800000,"E 41":3800000})),
         ("SCHEDULE 1", dict(reference={"Sch 1 5":3800000,"Sch 1 10":3800000})),
-        ("1040", dict(reference={"1040 7a":375000,"1040 8":3800000})),
+        ("1040", dict(reference={"1040 7a":375000,"1040 8":3800000,"1040 9":9660000})),
     ]
     records = {str(i):dict(revision=i,digest=str(i),form=form,filename=form,role="input" if i<=5 else "reference",
                            facts={},path=path) for i,(form,path) in enumerate(rows,1)}
+    records["11"]=dict(revision=11,digest="11",form="W-2",filename="Wage statement",
+                       role="input",facts={"1a":dict(box="1",cents=5400000),"25a":dict(box="2",cents=630000)})
+    records["12"]=dict(revision=12,digest="12",form="1099-INT",filename="Bank interest",
+                       role="input",facts={"2b":dict(box="1",cents=25000)})
+    records["3"]["facts"]={"3a":dict(box="1b",cents=35000),"3b":dict(box="1a",cents=60000)}
+    records["10"]["facts"]={k:dict(box=k,cents=v) for k,v in
+                           zip(("1a","25a","2b","3a","3b"),(5400000,630000,25000,35000,60000))}
     report = preview("Schedules", records, {key:"include" for key in records})
-    report.update(checks=[],tasks=[])
+
     from .atlas import review_graph
     report["graph"] = review_graph(report)
     return report
