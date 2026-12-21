@@ -71,3 +71,17 @@ def test_table_pages_and_boundaries():
             else:
                 lo,hi,tax=run["table_hit"]["band"]
                 assert lo<=income<hi and run["values"]["16"]==tax
+
+
+def test_new_case_graph_revisions():
+    c=TestClient(app)
+    original=dict(wages=80000,interest=300,premium=0,confirmed=True)
+    body=dict(effective="2025-12-31", revision=2, revisions=[original,dict(original,interest=600)])
+    path="/v1/exercise/sandbox/2025"
+    g=c.post(path,json=body).json()["graph"]
+    assert g["nodes"]["15"]["delta"]==30000
+    assert g["nodes"]["24"]["delta"]>0
+    assert g["nodes"]["16"]["authority"].endswith("#page=75")
+    blank=c.post(path,json=dict(body,revision=0,revisions=[])).json()["graph"]
+    assert blank["nodes"]["24"]["value"] is None
+    assert blank["nodes"]["wages"]["state"]=="Missing"

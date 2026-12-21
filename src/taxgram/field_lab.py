@@ -287,6 +287,10 @@ def sandbox(year: int, timeline: Timeline, target: str = "",
     response = traverse(year, stage, target or ("24" if year == 2025 else "24a"),
                         facts, "sandbox", {}, timeline.effective)
     response.update(revision=len(history), history=history)
+    from .atlas import exercise
+    previous = (traverse(year, stage, response["target"], history[-2], "sandbox", {}, timeline.effective)
+                if len(history) > 1 and stage == "run" else None)
+    response["graph"] = exercise(response, previous)
     return response
 
 
