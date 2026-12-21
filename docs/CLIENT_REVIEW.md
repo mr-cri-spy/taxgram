@@ -43,4 +43,10 @@ Refresh evidence compares basic candidates, action titles, document count and th
 
 The 2025 reviewer screen compares selected mortgage interest, property tax payments and gift records with Schedule A lines 8a, 5b and 11. Check payment year, account ownership, overlapping annual and single receipts, eligibility, adjustments and completeness. Multiple sources require explicit inclusion. Preparer references never enter candidate arithmetic. Use /sample#schedules for a fictional difference.
 
-Page and field observations cover selected templates only. Counts mean at least one mapping per document. They do not measure tax accuracy. An insurance responsibility, optical charge or prescription amount is not proof of unreimbursed payment. Form 5498-SA box 2 is informational. Verify form year, revision and account type. Unrecognized templates, scans, payment vouchers and due diligence forms require manual review. Reimport old offline archives separately for new mappings.
+Page and field observations cover selected templates only. Counts mean at least one mapping per document. They do not measure tax accuracy. An insurance responsibility, optical charge or prescription amount is not proof of unreimbursed payment. Form 5498-SA box 2 is informational. Verify form year, revision and account type. Unrecognized templates and scans require manual reading. Reimport old offline archives separately for new mappings.
+
+## Preparer checks
+
+Only reference documents participate. Compare the supported single-page 2025 printed 1040-V Dollars region against the selected preparer 1040 page 2 line 37. Multiple active copies block this comparison. Verify version, partial payments and actual payment records independently. The comparison never updates tax or payment fields.
+
+For the November 2024 Form 8867 template, inspect the year field, four benefit checkboxes and question 15. Blank or mismatched years require confirmation. Inconsistent appearance and value states block extraction. A positive certification does not validate the underlying answers. Both checks remain internal and require manual review.

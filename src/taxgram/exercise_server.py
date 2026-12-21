@@ -118,6 +118,14 @@ def sample_schedules(revised: bool = False, support: bool = False):
             records[str(n)] = dict(revision=n,digest=str(n),form=form,filename=form,role=role,
                                    facts={},observations=supplement(form,role,fields,[text]))
             decisions[str(n)] = "include"
+        records["10"]["observations"]=[dict(label="1040 line 37",cents=180000,page=2,locator="f2_35")]
+        for form,info in [
+            ("1040-V",dict(observations=[dict(label="Voucher amount",cents=195000,page=1,locator="Dollars")])),
+            ("FORM 8867",dict(checklist=dict(year_verified=False,claims=["CTC/ACTC/ODC"],certification="Yes"))),
+        ]:
+            n=len(records)+1
+            records[str(n)]=dict(revision=n,digest=str(n),form=form,filename=form,role="reference",facts={},**info)
+            decisions[str(n)]="include"
     report = preview("Schedules", records, decisions)
     report["revised"] = revised
 
