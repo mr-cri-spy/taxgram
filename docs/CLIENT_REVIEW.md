@@ -16,3 +16,9 @@ Run Alembic migrations against DATABASE_URL. Set TAXGRAM_EVIDENCE_STORE to an ac
 4. Check a second client and a second firm. No previous values should appear. Test denied grants and disabled configuration. Keep each case within 100 documents and 100 MB for this synchronous review. Storage is persistent even if preview fails.
 
 Automation tests are in tests/test_case_review.py. Production approval requires an independent privacy and tax review.
+
+## Schedule review
+
+The public /sample#schedules case uses synthetic fixtures only. In the private pilot upload the supported 2025 1099-Bs, 1099-DIV and partnership K-1s as inputs, and any 8949, 8582, D, E, Schedule 1 and 1040 as preparer copies. Include each distinct K-1 after review. The date comparison supports one A lot and one D lot, paired by category and exact proceeds and basis against the first 8949 row per page. Confirm security identity separately. Check carryovers and other transactions. The previews assume no additional amounts on intervening lines. They do not calculate adjusted sales or final net loss limits.
+
+Box 4c is counted once after checking 4a plus 4b. Nonzero rental activity blocks the partnership result. A separate illustration may show the effect of zero allowed rental loss. No deduction decision is made from a prepared 8582. Obtain outside basis, participation, at-risk and prior carryover evidence. Existing CLI archives need reimport in a fresh case for the new mappings. The web review reads the original PDFs on each request.
