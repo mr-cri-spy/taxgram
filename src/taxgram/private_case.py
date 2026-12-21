@@ -10,7 +10,7 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 
-from pypdf import PdfReader
+
 
 # Reviewed template slots only. Unrecognized layouts remain in the review queue.
 SLOTS = {
@@ -29,6 +29,7 @@ def cents(value):
 
 
 def extract(blob, role):
+    from pypdf import PdfReader
     pdf = PdfReader(io.BytesIO(blob))
     if pdf.is_encrypted or not 1 <= len(pdf.pages) <= 100:
         raise ValueError("Unsupported PDF")
@@ -105,6 +106,10 @@ def report(db, case, cutoff):
     docs = [dict(json.loads(raw), revision=n, digest=digest, recorded_at=stamp)
             for n, digest, raw, stamp in db.execute(
                 "SELECT id,digest,record,stamp FROM docs WHERE id<=? ORDER BY id", (cutoff,))]
+    return reconcile(case, docs)
+
+
+def reconcile(case, docs):
     checks = []
     for line in REFERENCE:
         inputs = [d for d in docs if d["role"] == "input" and line in d["facts"]]
@@ -122,6 +127,35 @@ def report(db, case, cutoff):
                            else "match" if amount == expected else "difference"))
     return dict(case=case, year=2025, documents=docs, checks=checks,
                 scope="Partial input sums only. Review all documents and possible duplicate or corrected forms before use. No filing.")
+
+
+def preview(client, records, decisions):
+    if decisions.keys() - records.keys():
+        raise ValueError("Document selection is stale")
+    items = list(records.values())
+    for item in items:
+        item["decision"] = decisions.get(item["digest"], "pending")
+    result = reconcile(client, [d for d in items if d["decision"] != "exclude"])
+    result["documents"] = items
+    result["tasks"] = []
+    for d in items:
+        if not d["facts"] and d["decision"] != "exclude":
+            result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
+    for check in result["checks"]:
+        line = check["line"]
+        for role, key in (("input", "candidate_cents"), ("reference", "expected_cents")):
+            group = [d for d in items if d["role"] == role and line in d["facts"]]
+            if len(group) > 1 and any(d["decision"] == "pending" for d in group):
+                check[key] = None
+                check["status"] = "review"
+                result["tasks"].append(f"Line {line} has multiple {role} documents. Include or exclude each.")
+        if not check["inputs"]:
+            result["tasks"].append(f"Line {line} needs evidence or confirmation it does not apply.")
+        if len(check["references"]) > 1:
+            result["tasks"].append(f"Line {line} needs one reference return.")
+        if check["status"] == "difference":
+            result["tasks"].append(f"Reconcile the difference on line {line} before proceeding.")
+    return result
 
 
 def main():

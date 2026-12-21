@@ -12,6 +12,7 @@ from .authorization import AuthorizationError, TaxGramRole, require_taxpayer_sco
 from .evidence_api import EvidenceUploadUnavailable, get_evidence_ingestion
 from .authorization import AuthenticatedPrincipal
 from .field_lab import router as exercise_router
+from .case_review import router as review_router
 from .forms import FORM1040_2025
 from .execution import GraphExecutionPlanner
 from .graph_seed import build_form1040_candidate_graph
@@ -32,6 +33,7 @@ from .schedule_f import SCHEDULEF_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
 app.include_router(exercise_router)
+app.include_router(review_router)
 graph = build_form1040_candidate_graph()
 
 
@@ -554,6 +556,8 @@ async def upload_taxpayer_evidence(
     except EvidenceUploadUnavailable as exc:
         raise HTTPException(status_code=503, detail="Durable evidence storage is not configured") from exc
 
+    if document_type == "PREPARED_RETURN" and TaxGramRole.PREPARER not in principal.roles:
+        raise HTTPException(status_code=403, detail="Only preparers may attach reference returns")
     content = await file.read(_MAX_EVIDENCE_UPLOAD_BYTES + 1)
     if len(content) > _MAX_EVIDENCE_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Evidence PDF exceeds the 20 MiB upload limit")

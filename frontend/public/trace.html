@@ -9,7 +9,7 @@ button,select,input{font:inherit;color:inherit;border:1px solid #cdd7df;backgrou
 #review{margin:15px 0;scroll-margin:12px}#verdict{font-size:23px;letter-spacing:-.6px}#reason{margin:7px 0 15px}.sheet{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right}th,td{padding:6px 10px;border-bottom:1px solid #e4ebee}th{background:#132f40;color:white}td:first-child,th:first-child{text-align:left}td button{border:0;background:transparent;color:#016c63;padding:2px 0;white-space:nowrap}td button:hover{text-decoration:underline}td small{margin-right:8px}.move{background:#f1f7fb}.grand{background:#d8f5eb;font-weight:700}.compact tbody tr:not(.move,.grand):has(td:last-child:is(.zero)){display:none}#compare{background:#14364a;color:white}
 @media print{body{background:white;font-size:10px}header,main>*:not(#review),#review .row{display:none!important}#review{border:none;margin:0;padding:0}main{width:100%;margin:0}td,th,td button{padding:1px 3px;color:black}#review tbody tr{display:table-row!important}.sheet{overflow:visible}#verdict{font-size:16px}td small{font-size:9px}}
 #editor{margin:12px 0}#editor label{display:grid;gap:5px;font-size:13px}#editor .row{flex-wrap:wrap}#editor input{max-width:165px}#editor .confirm{display:flex;align-items:center;margin:14px 0}#editor .confirm input{width:auto}#editor button[type=submit]{background:#086857;color:white}#editor p{line-height:1.5}#explain small{overflow-wrap:anywhere}</style>
-<header><strong><i>◈</i> TaxGram</strong><span> / Federal individual tax</span><span class="push" id="mode">Server execution</span><a href="/" id="home">Workspace ↗</a></header>
+<header><strong><i>◈</i> TaxGram</strong><span> / Federal individual tax</span><a class="push" id="cases" href="/clients.html">Client review ↗</a><span id="mode">Server execution</span><a href="/" id="home">Workspace ↗</a></header>
 <main><div class="row"><div><h1>Form 1040 field trace</h1><p class="muted">Synthetic exercise · Single filer · Through total tax</p></div>
 <select id="year" class="push" aria-label="Tax year"><option>2025</option><option>2026</option></select>
 <select id="scenario" aria-label="From-Account scenario"><option value="sandbox">Blank case · synthetic</option><option selected value="alex">Alex · complete facts</option><option value="correction">Simulation · $450 interest</option><option value="missing">Missing interest</option><option value="conflict">Conflicting interest</option></select></div>
@@ -115,5 +115,5 @@ $('rows').onclick=e=>{const b=e.target.closest('[data-line]');if(!b)return;$('ye
 $('closeReview').onclick=()=>{++reviewSeq;$('review').hidden=true};
 $('only').onchange=()=>{$('review').classList.toggle('compact',$('only').checked)};
 $('print').onclick=()=>window.print();
-if(location.pathname==='/')$('home').remove();if(archive){$('mode').textContent='Offline · saved server traces';$('home').remove()}load()
+if(location.pathname==='/')$('cases').href='/sample';if(location.pathname==='/')$('home').remove();if(archive){$('mode').textContent='Offline · saved server traces';$('home').remove()}load()
 </script></html>
