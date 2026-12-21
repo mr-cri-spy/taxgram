@@ -159,6 +159,15 @@ def review_graph(report):
         edges.append(link("K1 2","Allowed rental"))
         edges.extend(link("doc-"+str(d["revision"]),"K1 2","supports") for d in report["documents"]
                      if d["role"]=="input" and d.get("decision")!="exclude" and d["form"]=="SCHEDULE K-1")
+    for row in report.get("support",[]):
+        k = row["target"]
+        state = "Blocked" if row["difference"] is None else "Difference" if row["difference"] else "Candidate"
+        nodes.append(dict(id=k,kind="Schedule",label=row["label"],locator="Schedule "+k,
+                          state=state,operation="Selected evidence subtotal",value=row["candidate"],
+                          expected=row["expected"],authority="https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf",
+                          note="Compare selected documents. Verify eligibility and completeness before use."))
+        edges.extend(link("doc-"+str(n),k,"supports") for n in row["sources"])
+        edges.extend(link("doc-"+str(n),k,"checks") for n in row["references"])
     income=income_review(nodes,edges,report)
     graph=project(2025,nodes,edges,"2025.review.3")
     graph["income"]=income

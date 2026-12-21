@@ -29,6 +29,110 @@ def cents(value):
     return int(Decimal(raw.replace(",", "")) * 100)
 
 
+# Scope: selected 2025 templates. Supplemental observations never populate 1040 facts.
+EXTRA = {
+    "SCHEDULE A": ("Itemized Deductions", {"A 1":"f1_3", "A 5b":"f1_8", "A 8a":"f1_15",
+                                          "A 11":"f1_23", "A 17":"f1_30"}),
+    "SCHEDULE B": ("Interest and Ordinary Dividends", {"B 4":"f1_33", "B 6":"f1_64"}),
+    "SCHEDULE SE": ("Self-Employment Tax", {"SE 12":"f1_21", "SE 13":"f1_22"}),
+    "SCHEDULE 2": ("Additional Taxes", {"Schedule 2 line 21":"f2_24"}),
+    "SCHEDULE 8812": ("Credits for Qualifying Children", {"8812 line 14":"f1_19"}),
+    "FORM 2441": ("Child and Dependent Care Expenses", {"2441 line 7":"f1_31"}),
+    "FORM 8889": ("Health Savings Accounts", {"8889 line 13":"f1_14"}),
+    "FORM 8959": ("Additional Medicare Tax", {"8959 line 18":"f1_20"}),
+    "FORM 8960": ("Net Investment Income Tax", {"8960 line 17":"f1_27"}),
+    "FORM 8995": ("Qualified Business Income Deduction", {"8995 line 15":"f1_31"}),
+}
+RECEIPTS = [
+    ("PATIENT VISIT RECEIPT", "Date of Service:", "Amount Paid:", "Clinic payment"),
+    ("PRESCRIPTION RECEIPT", "Date Filled:", "YOU PAY:", "Prescription charge"),
+    ("OPTICAL PURCHASE RECEIPT", "Date:", "TOTAL CHARGED:", "Optical charge"),
+]
+CURRENCY = r"\$([0-9,]+\.\d{2})(?=\s|$)"
+
+
+def supplement(kind, role, fields, pages):
+    from .return_paths import parse_date
+    def slot(key):
+        return fields.get(key+"[0]")
+
+    text = " ".join(pages[0].split())
+    if role == "reference":
+        if kind not in EXTRA or "2025" not in text:
+            return []
+        title, mapping = EXTRA[kind]
+        if title.lower() not in text.lower():
+            return []
+        return [dict(label=k, cents=cents(slot(v)), page=int(v[1]), locator=v)
+                for k,v in mapping.items() if cents(slot(v)) is not None]
+    if role != "input":
+        return []
+    if kind == "FORM 1098" and "Mortgage Interest Statement" in text and str(slot("f2_1"))=="2025":
+        value = cents(slot("f2_11"))
+        return [] if value is None else [dict(label="Mortgage interest", cents=value, page=1,
+                                                locator="1098 box 1 · f2_11")]
+    if kind == "FORM 5498-SA" and str(slot("CopyHeader"))=="2025" and "Total contributions" in text:
+        value = cents(slot("f1_21"))
+        return [] if value is None else [dict(label="Calendar year contributions", cents=value,
+                    page=1, locator="5498-SA box 2 · f1_21 · verify revision and account type")]
+    result = []
+    for title,date,anchor,label in RECEIPTS:
+        if title not in text:
+            continue
+        for page, raw in enumerate(pages,1):
+            blocks = raw.split(title)[1:]
+            if not blocks or raw.count(anchor)!=len(blocks):
+                return []
+            for i, block in enumerate(blocks,1):
+                dates = re.findall(re.escape(date)+r"\s*(\d{2}/\d{2}/\d{4})\b",block)
+                values = re.findall(re.escape(anchor)+r"\s*"+CURRENCY,block)
+                if len(dates)!=1 or not (parse_date(dates[0]) or "").startswith("2025-"):
+                    return []
+                if len(values)!=1 or cents(values[0]) is None:
+                    return []
+                result.append(dict(label=label, cents=cents(values[0]), page=page,
+                                   locator=f"{anchor} entry {i} · {dates[0]}"))
+        return result
+    for title, year, anchor, label in [
+        ("OFFICIAL DONATION RECEIPT",r"Donation Date: [A-Za-z]+ \d{1,2}, 2025\b","Donation Amount","Gift"),
+        ("ANNUAL CONTRIBUTION STATEMENT",r"Tax Year January 1 [–-] December 31, 2025\b","TOTAL CONTRIBUTIONS","Gift"),
+        ("EXPLANATION OF BENEFITS",r"\b2025\b","YOUR TOTAL RESPONSIBILITY:","EOB responsibility only"),
+        ("PROPERTY TAX STATEMENT",r"Tax Year: 2025\b","Amount Paid","Property payment"),
+    ]:
+        if title not in text or not re.search(year,text):
+            continue
+        if sum(p.count(anchor) for p in pages)!=1:
+            return []
+        if label=="Property payment":
+            match = re.search(r"Amount Paid Method Confirmation \d{2}/\d{2}/\d{4} ✓ PAID (\d{2}/\d{2}/2025) ",text)
+            if not match or not parse_date(match[1]):
+                return []
+            anchor = match[0].strip()
+        values = re.findall(re.escape(anchor)+r"\s*"+CURRENCY,text)
+        if len(values)==1 and cents(values[0]) is not None:
+            return [dict(label=label, cents=cents(values[0]), page=1,
+                         locator=anchor if label!="Property payment" else "Amount paid · "+match[1])]
+    return []
+
+
+def support_review(docs):
+    rows = []
+    for label, target in [("Gift","A 11"),("Property payment","A 5b"),("Mortgage interest","A 8a")]:
+        def entries(key,role):
+            return [(d,field["cents"]) for d in docs if d["role"]==role and d["decision"]!="exclude"
+                    for field in d.get("observations",[]) if field["label"]==key]
+        sources,refs = entries(label,"input"),entries(target,"reference")
+        if not (sources or refs):
+            continue
+        confirmed = sources and (len(sources)==1 or all(d["decision"]=="include" for d,_ in sources))
+        candidate = sum(v for _,v in sources) if confirmed else None
+        expected = refs[0][1] if len(refs)==1 else None
+        rows.append(dict(label=label, target=target, sources=[d["revision"] for d,_ in sources],
+                         references=[d["revision"] for d,_ in refs], candidate=candidate, expected=expected,
+                         difference=None if None in (candidate,expected) else candidate-expected))
+    return rows
+
+
 def extract(blob, role):
     from pypdf import PdfReader
     pdf = PdfReader(io.BytesIO(blob))
@@ -77,7 +181,7 @@ def extract(blob, role):
         value = cents(fields.get(slot + "[0]"))
         if value is not None:
             facts[line] = dict(box=box, slot=slot, cents=value)
-    return dict(form=kind, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
+    return dict(form=kind, observations=supplement(kind,role,fields,pages), pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
                 facts=facts, role=role, review=True, path=parse_path(kind, role, fields, text))
 
 
@@ -180,7 +284,11 @@ def review_actions(report):
         add("coverage", "Confirm remaining income sources", ["1z","9"], [],
             "Please confirm whether you had any additional wages, IRA or pension distributions, "
             "Social Security benefits or other income in 2025. If so, share the related statements.")
-    manual = [d["revision"] for d in docs if not d["facts"] and not d.get("path")]
+    for row in report.get("support", []):
+        if row["difference"] != 0:
+            add("support-"+row["target"], "Check Schedule "+row["target"]+" evidence", [],
+                row["sources"]+row["references"])
+    manual = [d["revision"] for d in docs if not d["facts"] and not d.get("path") and not d.get("observations")]
     if manual:
         add("manual", "Inspect documents without mapped fields", [], manual)
     return actions
@@ -196,7 +304,7 @@ def preview(client, records, decisions):
     result["documents"] = items
     result["tasks"] = []
     for d in items:
-        if not d["facts"] and not d.get("path") and d["decision"] != "exclude":
+        if not d["facts"] and not d.get("path") and not d.get("observations") and d["decision"] != "exclude":
             result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
     for check in result["checks"]:
         line = check["line"]
@@ -212,6 +320,7 @@ def preview(client, records, decisions):
             result["tasks"].append(f"Line {line} needs one reference return.")
         if check["status"] == "difference":
             result["tasks"].append(f"Reconcile the difference on line {line} before proceeding.")
+    result["support"] = support_review(items)
     result["actions"] = review_actions(result)
     return result
 

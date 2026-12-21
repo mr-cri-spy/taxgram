@@ -122,10 +122,38 @@ function desk(host,d){
  update();
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);note.textContent='Copied · nothing sent'}catch{area.select();note.textContent='Use your device’s copy command'}}
 }
+function showSupport(host,d){
+ if(!d.checks||!d.documents.some(doc=>doc.observations?.length))return;
+ const box=el('section',host);el('h2',box,'Document coverage · 2025');
+ const active=d.documents.filter(doc=>doc.decision!=='exclude');
+ const mapped=active.filter(doc=>doc.observations?.length||Object.keys(doc.facts).length||Object.keys(doc.path||{}).length);
+ el('p',box,mapped.length+' of '+active.length+' active documents have selected mappings. '+(active.length-mapped.length)+' need manual reading. Verify every field before use.');
+ if(d.support?.length){
+  const a=el('a',box,'Schedule A · evidence comparison ↗');a.href='https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf';a.target='_blank';a.rel='noopener';
+  const t=table(box,['Line','Input evidence','Subtotal','Preparer copy','Evidence minus copy','Check']);
+  for(const r of d.support){
+   const row=el('tr',t);el('td',row,r.target+' · '+r.label);
+   const docs=el('td',row);for(const n of r.sources)el('a',docs,'#'+n+' ').href='#doc'+n;
+   el('td',row,money(r.candidate));const copy=el('td',row,money(r.expected));
+   for(const n of r.references)el('a',copy,' #'+n).href='#doc'+n;
+   el('td',row,money(r.difference));
+   el('span',el('td',row),r.difference==null?'Check selections':r.difference?'Review gap':'Amounts agree','tag '+(r.difference==null?'':r.difference?'difference':'match'))
+  }
+  el('p',box,'Include each distinct source when multiple documents support a line. Differences may reflect missing records. These subtotals do not establish a deduction.')
+ }
+ const group=el('details',box);el('summary',group,'Inspect extracted amounts by page and field');
+ const tableBody=table(group,['Source','Role','Field','Amount','Page','Location']);
+ for(const doc of active)for(const o of doc.observations||[]){
+  const row=el('tr',tableBody);el('a',el('td',row),'#'+doc.revision+' · '+doc.form).href='#doc'+doc.revision;
+  for(const v of [doc.role,o.label,money(o.cents),o.page,o.locator])el('td',row,v)
+ }
+ el('small',group,'Medical charges and insurance responsibility remain separate. Verify payments, reimbursements and overlapping records. Verify HSA account type and year.')
+}
 function render(d){
  const host=$('body');host.replaceChildren();
  if(!d.documents.length){previous=null;skipped.clear();el('section',host,'This case is empty. No evidence or values were carried over.');return}
  desk(host,d);
+ showSupport(host,d);
  if(d.graph){
  const expand=el('details',host);el('summary',expand,'Explore evidence graph · '+Object.keys(d.graph.nodes).length+' objects ↗');
  expand.ontoggle=()=>{if(!expand.open||expand.querySelector('iframe'))return;
@@ -138,7 +166,7 @@ function render(d){
   for(const value of [income.scenario,income.reference,income.scenario==null||income.reference==null?null:income.scenario-income.reference])el('td',r,money(value));
   el('p',panel,income.note);
   for(const issue of income.issues)el('small',panel,issue);
-  for(const a of d.graph.alerts)el('p',panel,a.key+' · '+a.action+' → '+a.affects.filter(k=>k.startsWith('1040')).join(', '));
+  for(const a of d.graph.alerts)el('p',panel,a.key+' · '+a.action+(a.affects.length?' → '+a.affects.filter(k=>k.startsWith('1040')).join(', '):''));
  }
  showJournal(host,d.ledger,d.documents);
  showPaths(host,d.analysis);
@@ -155,6 +183,7 @@ function render(d){
  for(const doc of d.documents){const r=el('tr',t);r.id='doc'+doc.revision;const f=el('td',r,'#'+doc.revision+' · '+doc.filename);el('small',f,doc.form);
  if(!d.checks){el('td',r,doc.recorded_at);continue}
  el('td',r,doc.role);const amounts=el('td',r);for(const v of Object.values(doc.facts))el('div',amounts,v.box+' · '+money(v.cents));
+ for(const o of doc.observations||[])el('div',amounts,o.label+' · '+money(o.cents));
  if(doc.path)for(const [k,v] of Object.entries(doc.path.reference||doc.path))if(typeof v==='number')el('div',amounts,k+' · '+money(v));
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
  const cell=el('td',r);if(demo&&(doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':'Fixed sample';continue}
@@ -165,7 +194,7 @@ function render(d){
 async function load(){
  const n=++seq,client=$('client').value;$('message').textContent='Checking evidence…';$('body').replaceChildren();
  try{const query=new URLSearchParams({second:client==='Sample B',original:decisions.demo1==='include',corrected:decisions.demo2==='include',omit_original:decisions.demo1==='exclude',omit_corrected:decisions.demo2==='exclude'});
- const data=demo?await request(client==='Schedules'?'/sample/schedules?revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
+ const data=demo?await request(client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
  if(seq!==n)return;if(demo)$('notice').textContent=client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic correction · Exclude the original W-2 and include the corrected W-2 below.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
 function reset(){previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}

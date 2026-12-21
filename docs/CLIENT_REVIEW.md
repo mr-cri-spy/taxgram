@@ -38,3 +38,9 @@ Open /sample#schedules and choose Try revised 8949. The simulation replaces the 
 The private staff screen derives suggestions from the current document selection. Verify them against the detailed queue. Only selected, fixed wording enters the clipboard on explicit copy. Review the text and confirm a secure client channel before sharing it. Nothing is sent by TaxGram. Internal actions, names, dollar amounts, filenames, reviewer notes and client identifiers stay out of the draft. The suggestions cover selected conflicts and do not certify completeness.
 
 Refresh evidence compares basic candidates, action titles, document count and the income illustration with the last view in this tab. Switching clients or resetting clears this comparison and question choices. An absent warning can also reflect missing evidence. Recheck source coverage. Only the separate reviewer decision ledger is persistent.
+
+## Supplemental evidence
+
+The 2025 reviewer screen compares selected mortgage interest, property tax payments and gift records with Schedule A lines 8a, 5b and 11. Check payment year, account ownership, overlapping annual and single receipts, eligibility, adjustments and completeness. Multiple sources require explicit inclusion. Preparer references never enter candidate arithmetic. Use /sample#schedules for a fictional difference.
+
+Page and field observations cover selected templates only. Counts mean at least one mapping per document. They do not measure tax accuracy. An insurance responsibility, optical charge or prescription amount is not proof of unreimbursed payment. Form 5498-SA box 2 is informational. Verify form year, revision and account type. Unrecognized templates, scans, payment vouchers and due diligence forms require manual review. Reimport old offline archives separately for new mappings.

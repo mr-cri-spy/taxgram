@@ -67,7 +67,7 @@ def sample_review(second: bool = False, original: bool = False, corrected: bool 
 
 
 @app.get("/sample/schedules")
-def sample_schedules(revised: bool = False):
+def sample_schedules(revised: bool = False, support: bool = False):
     """Fictional two-lot exercise with a date difference and an unresolved rental loss."""
     from .private_case import preview
     rows = [
@@ -104,6 +104,20 @@ def sample_schedules(revised: bool = False):
         updated["path"]["dates"]["A"][1] = "2025-08-12"
         records["13"] = updated
         decisions.update({"6":"exclude", "13":"include"})
+    if support:
+        from .private_case import supplement
+        examples = [
+            ("Contribution","input",{}, "OFFICIAL DONATION RECEIPT Donation Date: May 1, 2025 Donation Amount $450.00"),
+            ("Property tax","input",{}, "PROPERTY TAX STATEMENT Tax Year: 2025 Amount Paid Method Confirmation "
+             "01/15/2026 ✓ PAID 11/12/2025 $3,175.00"),
+            ("FORM 1098","input",{"f2_1[0]":"2025","f2_11[0]":"9800"}, "Mortgage Interest Statement"),
+            ("SCHEDULE A","reference",{"f1_8[0]":"3175","f1_15[0]":"9800","f1_23[0]":"650"},
+             "SCHEDULE A Itemized Deductions 2025"),
+        ]
+        for n,(form,role,fields,text) in enumerate(examples,len(records)+1):
+            records[str(n)] = dict(revision=n,digest=str(n),form=form,filename=form,role=role,
+                                   facts={},observations=supplement(form,role,fields,[text]))
+            decisions[str(n)] = "include"
     report = preview("Schedules", records, decisions)
     report["revised"] = revised
 
