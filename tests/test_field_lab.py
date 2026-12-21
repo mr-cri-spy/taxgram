@@ -75,6 +75,7 @@ class TestFieldLab(unittest.TestCase):
         for y in (2025, 2026):
             graph = client.get(f"/v1/exercise/{y}").json()
             nodes = graph["nodes"]
+            self.assertEqual(nodes["S1"]["inputs"], ["11b"])
             for k, node in nodes.items():
                 self.assertEqual(node["valid_from"], f"{y}-01-01")
                 self.assertEqual(node["valid_until"], f"{y+1}-01-01")
