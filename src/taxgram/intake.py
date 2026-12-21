@@ -97,3 +97,50 @@ def source_comparisons(items):
             group["manual_reason"] = reason
         groups.append(group)
     return groups
+
+
+def reconciliation_groups(items):
+    """Compare whole statements within one scoped case. Never choose a winner by order."""
+    groups = []
+    for form, lines in LINES.items():
+        docs = sorted((d for d in items if d["role"] == "input" and d["form"] == form),
+                      key=lambda d: d["revision"])
+        if len(docs) < 2:
+            continue
+
+        def readings(d):
+            return tuple(d["facts"].get(line, {}).get("cents") for line in lines)
+
+        pairs = []
+        for i, right in enumerate(docs):
+            related = set(right.get("related", ()))
+            values = readings(right)
+            for left in docs[:i]:
+                linked = left["revision"] in related
+                # Different known identities are independent. A scan can lack both IDs.
+                if not linked and left.get("identity_known") and right.get("identity_known"):
+                    continue
+                old = readings(left)
+                equal = None not in values and old == values
+                marked = bool(left.get("correction") or right.get("correction"))
+                if not (linked or equal or marked):
+                    continue
+                risk = equal or marked or (linked and form == "W-2")
+                status = "correction" if marked else "duplicate" if equal else "changed"
+                involved = [left["decision"], right["decision"]]
+                pairs.append(dict(documents=[left["revision"], right["revision"]],
+                                  signal=status, linked=linked, requires_distinct=risk,
+                                  held=risk and "exclude" not in involved and
+                                  involved != ["distinct", "distinct"]))
+
+        active = [d for d in docs if d["decision"] != "exclude"]
+        pending = any(d["decision"] == "pending" for d in docs)
+        blocked = list(lines) if pending or any(p["held"] for p in pairs) else []
+        # Never match a subtotal when another retained statement lacks the same field.
+        for line in lines:
+            if line not in blocked and any(line not in d["facts"] for d in active):
+                blocked.append(line)
+        groups.append(dict(form=form, lines=list(lines), pairs=pairs,
+                           documents=[d["revision"] for d in docs], blocked=blocked,
+                           pending=pending))
+    return groups

@@ -1,5 +1,5 @@
 """Isolated exercise deployment with no document or account routes."""
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.responses import FileResponse
 from .field_lab import router, inspect_field
 from .investigation import Scenario, catalog, investigate
@@ -235,6 +235,38 @@ def sample_scan(confirmed: bool = False):
     }
     report = preview("Scan review", records, {})
     report["scan_example"] = dict(**scan, verified=bool(facts))
+    report["graph"] = review_graph(report)
+    report["answers"] = answer_book(report)
+    return report
+
+
+@app.get("/sample/reconcile")
+def sample_reconcile(choices: str = Query(default="pppp", pattern="^[pied]{4}$")):
+    """Four fixed synthetic wage statements. Only the preview choices can change."""
+    from .atlas import review_graph
+    from .private_case import preview
+
+    rows = [
+        ("Harbor · Original", 52000, 5100, []),
+        ("Harbor · Second export", 52000, 5100, [1]),
+        ("Harbor · Revised statement", 52500, 5100, [1, 2]),
+        ("Juniper · Second employer", 12000, 900, []),
+    ]
+    records, decisions = {}, {}
+    for n, (name, pay, tax, prior) in enumerate(rows, 1):
+        key = f"wage{n}"
+        records[key] = dict(revision=n, digest=key, filename=name, role="input", form="W-2",
+                            recorded_at="Synthetic", related=prior, identity_known=True,
+                            correction="Correction heading" if n == 3 else None,
+                            facts={"1a": dict(box="1", cents=pay * 100),
+                                   "25a": dict(box="2", cents=tax * 100)})
+        decisions[key] = dict(p="pending", i="include", e="exclude", d="distinct")[choices[n-1]]
+    for n, doc in enumerate(sample_review()["documents"][2:], 5):
+        key = f"other{n}"
+        records[key] = dict(doc, revision=n, digest=key)
+    records["other7"]["facts"]["1a"]["cents"] = 6450000
+    records["other7"]["facts"]["25a"]["cents"] = 600000
+    report = preview("Reconciliation", records, decisions)
     report["graph"] = review_graph(report)
     report["answers"] = answer_book(report)
     return report

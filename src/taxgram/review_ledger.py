@@ -39,6 +39,10 @@ def journal(engine, principal, client, records, save=None):
         revision=rows[0]["revision"] if rows else 0
         selections=dict(rows[0]["selections"]) if rows else {}
         changed_set=bool(rows and rows[0]["snapshot"]!=snapshot)
+        if changed_set:
+            # A confirmation applies only to the exact evidence and OCR revisions reviewed.
+            selections = {key: "pending" if value == "distinct" else value
+                          for key, value in selections.items()}
         if save:
             if revision!=save.revision or snapshot!=save.snapshot:
                 raise HTTPException(409,"Evidence or decisions changed. Refresh this case.")

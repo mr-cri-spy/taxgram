@@ -81,7 +81,7 @@ def income_review(nodes, edges, report):
         return None
     ref=[d for d in report["documents"] if d["role"]=="reference" and d["form"]=="1040"
          and d.get("decision")!="exclude"]
-    expected=ref[0].get("path",{}).get("reference",{}).get("1040 9") if len(ref)==1 else None
+    expected=ref[0].get("path",{}).get("reference",{}).get("1040 9") if len(ref)==1 and not report.get("copy_hold") else None
     keys=["1040 1a","1040 2b","1040 3b","1040 7a","1040 8"]
     values=[idx[k]["value"] for k in keys]
     missing=[k for k in keys if idx[k]["value"] is None]

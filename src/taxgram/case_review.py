@@ -16,6 +16,7 @@ from .evidence import EvidenceDocument, EvidenceStatus, _safe_identity
 from .evidence_api import EvidenceUploadUnavailable, get_evidence_ingestion
 from .persistence import evidence_documents as documents
 from .private_case import extract, preview
+from .intake import LINES
 from .review_ledger import journal
 from .investigation import Scenario, catalog, investigate
 from .answers import answer_book
@@ -32,7 +33,7 @@ intake_locks = [Lock() for _ in range(32)]
 
 class Preview(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    decisions: dict[str, Literal["include", "exclude", "pending"]] = Field(default_factory=dict, max_length=100)
+    decisions: dict[str, Literal["include", "exclude", "pending", "distinct"]] = Field(default_factory=dict, max_length=100)
 
 
 class SaveReview(Preview):
@@ -135,6 +136,13 @@ def build_review(client, body, principal, saving=False):
         service = get_evidence_ingestion()
         records = read_case(service, principal.tenant_id, client, staff)
         if staff:
+            for key, choice in body.decisions.items():
+                if key not in records:
+                    raise HTTPException(409, "Document selection is stale")
+                doc = records[key]
+                if choice == "distinct" and (doc["role"] != "input" or doc["form"] not in LINES
+                                             or not doc["facts"]):
+                    raise HTTPException(422, "Select a mapped input to confirm separate sources")
             ledger = journal(service.repository.engine, principal, client, records, body if saving else None)
             ledger["can_save"] = ledger["enabled"] and TaxGramRole.REVIEWER in principal.roles
     except (EvidenceUploadUnavailable, SQLAlchemyError, OSError, PermissionError, ValueError) as exc:
@@ -143,8 +151,6 @@ def build_review(client, body, principal, saving=False):
         return dict(case=client, year=2025, documents=[
             {k: d[k] for k in ("revision", "form", "filename", "recorded_at")}
             for d in records.values()])
-    if body.decisions.keys() - records.keys():
-        raise HTTPException(409, "Document selection is stale")
     from .atlas import review_graph
     selected = {key:value for key,value in ledger["selections"].items() if key in records}
     report = preview(client, records, {**selected, **body.decisions})
