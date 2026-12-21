@@ -14,7 +14,7 @@ def test_checkpoints_and_dates():
 
 def test_reference_never_enters_calculation():
     docs = sample_schedules()["documents"]
-    docs[-1]["path"]["reference"]["1040 7a"]=1
+    next(d for d in docs if d["form"]=="1040")["path"]["reference"]["1040 7a"]=1
     result = analyze(docs)["paths"]["Capital gains"][-1]
     assert result["expected"] == 1 and result["value"] == 375000
     only = analyze(docs[:5])["paths"]["Capital gains"][-1]
@@ -49,3 +49,19 @@ def test_lot_parser():
     fields["f2_18[0]"]="02/01/2026"
     assert not run()["supported"]
     assert amount("(120.05)")==-12005 and amount("1,0") is None
+
+
+def test_income_scenario_is_independent_and_blocked():
+    from taxgram.atlas import review_graph
+    report = sample_schedules()
+    graph = report["graph"]
+    assert graph["income"]["scenario"] == 9660000
+    assert graph["nodes"]["1040 9"]["value"] is None
+    assert {"1040 7a","1040 9"} <= set(graph["nodes"]["8949 A"]["impact"])
+    assert "1040 9" in graph["nodes"]["Allowed rental"]["impact"]
+    next(d for d in report["documents"] if d["form"]=="1040")["path"]["reference"]["1040 9"]=50
+    next(c for c in report["checks"] if c["line"]=="3a")["candidate_cents"]=100
+    revised = review_graph(report)["income"]
+    assert revised["scenario"]==9660000 and revised["reference"]==50
+    next(c for c in report["checks"] if c["line"]=="2b")["candidate_cents"]=None
+    assert review_graph(report)["income"]["scenario"] is None
