@@ -381,8 +381,13 @@ function intakePanel(host,d){
   el('p',panel,f.manual?'Review the corrected form manually. Verify the supported replacement before excluding records.':'Check payer, recipient, account and correction status. Distinct accounts may both be valid. Review the document register below.')
  }
 }
+function portalLink(host,client){
+ const a=el('a',host,demo?'Try the client portal ↗':'Document requests ↗');
+ a.href=demo?'/portal':'/portal.html#'+encodeURIComponent(client);
+}
 function render(d){
  const host=$('body');host.replaceChildren();
+ portalLink(host,d.case);
  intakePanel(host,d);
  if(!d.documents.length){previous=null;skipped.clear();el('section',host,'This case is empty. No evidence or values were carried over.');return}
  copilot(host,d);
@@ -489,7 +494,7 @@ function board(){
  const filter=el('div',host,null,'row controls');
  const query=el('input',filter);query.placeholder='Find client or reviewer';query.setAttribute('aria-label','Find client or reviewer');
  const view=el('select',filter);view.setAttribute('aria-label','Filter cases');
- for(const s of ['All cases','Priority','Mine','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
+ for(const s of ['All cases','Priority','Mine','Submitted','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
  const total=el('small',filter);
  const layout=el('div',host,null,'boardgrid'),list=el('div',layout),panel=el('section',layout);
  let rows=[],chosen='',fail='',pending=0;
@@ -509,7 +514,7 @@ function board(){
   const q=query.value.trim().toLowerCase(),v=view.value;
   const rank=r=>!r.work?-2:r.work.stage==='Recheck'?-1:({Priority:0,Review:1,Intake:2,Matched:3})[r.priority];
   const filtered=rows.filter(r=>(r.client+' '+(r.work?.owner||'')).toLowerCase().includes(q)&&
-   (v==='All cases'||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
+   (v==='All cases'||v==='Submitted'&&r.portal?.submitted>0||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
    .sort((a,b)=>rank(a)-rank(b)||(b.holds?.length||0)-(a.holds?.length||0)||a.client.localeCompare(b.client));
   total.textContent=filtered.length+' shown';
   if(!filtered.some(r=>r.client===chosen))chosen=filtered[0]?.client;
@@ -524,12 +529,15 @@ function board(){
    el('div',b,(w.mine?'You':w.owner||'No reviewer')+' · '+w.stage);
    const meta=el('div',b,null,'row');el('small',meta,row.documents+' active docs · '+row.questions.length+' client questions');
    el('small',meta,row.matched+'/'+row.checks+' basic checks','right');
+   if(row.portal?.submitted)el('strong',b,row.portal.submitted+' submissions to review','tag');
    const meter=el('progress',b);meter.max=row.checks;meter.value=row.matched;meter.setAttribute('aria-label','Matching basic input checks')
   }
   const r=filtered.find(x=>x.client===chosen);if(!r)return;
   const heading=el('div',panel,null,'row');el('h2',heading,r.client);el('button',heading,'Open case ↗','right').onclick=()=>openClient(r.client);
   if(!r.work){el('p',panel,'Summary unavailable. Check the case and access permissions.');return}
   const w=r.work;
+  if(demo||r.portal)portalLink(panel,r.client);
+  if(r.portal)el('p',panel,r.portal.waiting+' awaiting client · '+r.portal.submitted+' awaiting review · '+r.portal.accepted+' accepted');
   el('p',panel,r.reason);
   const status=el('div',panel,null,'owner');el('strong',status,'Reviewer · '+(w.mine?'You':w.owner||'Unassigned'));
   el('div',status,w.stage==='Recheck'?'Recheck · Evidence or saved decisions changed':w.stage);

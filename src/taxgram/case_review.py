@@ -20,6 +20,7 @@ from .review_ledger import journal
 from .investigation import Scenario, catalog, investigate
 from .answers import answer_book
 from .operations import summarize
+from .portal import Change, counts, inputs, portal_data
 from .assignments import Update, assignment
 
 router = APIRouter(prefix="/v1/private")
@@ -165,10 +166,11 @@ def case_work(client: str, body: Update | None = None, principal: AuthenticatedP
     report = build_review(client,Preview(),principal)
     try:
         engine = get_evidence_ingestion().repository.engine
+        progress = counts(engine,principal,client)
         work = assignment(engine,principal,report,reviewer,body)
     except (EvidenceUploadUnavailable, SQLAlchemyError) as exc:
         raise HTTPException(503,"Case work unavailable") from exc
-    return dict(**summarize(report),work=work)
+    return dict(**summarize(report),work=work,portal=progress)
 
 
 @router.post("/clients/{client}/2025/intake")
@@ -194,7 +196,7 @@ def receive(client: str, file: UploadFile = File(...), role: Literal["input","re
     try:
         service=get_evidence_ingestion()
         with intake_locks[hash((tenant,client))%len(intake_locks)]:
-            query=select(documents.c.sha256,documents.c.document_type,documents.c.size_bytes).where(
+            query=select(documents.c.sha256,documents.c.document_type,documents.c.size_bytes,documents.c.evidence_id).where(
                 documents.c.tenant_id==tenant,documents.c.taxpayer_id==client,documents.c.tax_year==2025)
             with service.repository.engine.connect() as conn:
                 rows=conn.execute(query.limit(101)).all()
@@ -202,7 +204,7 @@ def receive(client: str, file: UploadFile = File(...), role: Literal["input","re
             if any((r.document_type=="PREPARED_RETURN")!=(role=="reference") for r in same):
                 raise HTTPException(409,"Check document role")
             if same:
-                return dict(status="duplicate",form=None)
+                return dict(status="duplicate",form=None,attachment=same[0].evidence_id)
             if len(rows)>=100 or sum(r.size_bytes for r in rows)+len(blob)>100_000_000:
                 raise HTTPException(413,"Case capacity reached")
             try:
@@ -213,11 +215,59 @@ def receive(client: str, file: UploadFile = File(...), role: Literal["input","re
             typed={"W-2":"W2","1099-INT":"1099_INT","1099-DIV":"1099_DIV",
                    "FORM 1099-B":"1099_B","FORM 1098":"1098","SCHEDULE K-1":"K1"}
             label="PREPARED_RETURN" if role=="reference" else typed.get(kind,"OTHER")
-            service.ingest_pdf(tenant,client,2025,label,file.filename or "upload.pdf",blob)
+            result=service.ingest_pdf(tenant,client,2025,label,file.filename or "upload.pdf",blob)
         mapped=any(parsed.get(k) for k in ("facts","path","observations","checklist"))
         status="correction" if parsed.get("correction") else "mapped" if mapped else "manual"
-        return dict(status=status,form=kind)
+        return dict(status=status,form=kind,attachment=result.document.evidence_id)
     except (ValueError,PdfReadError) as exc:
         raise HTTPException(400,"Unsupported file") from exc
     except (SQLAlchemyError,EvidenceUploadUnavailable,OSError) as exc:
         raise HTTPException(503,"Storage unavailable") from exc
+
+
+def portal_service(principal,client):
+    try:
+        require_taxpayer_scope(principal,principal.tenant_id,client)
+        if _safe_identity(client,"client")!=client:
+            raise PermissionError
+        return get_evidence_ingestion()
+    except (PermissionError,ValueError) as exc:
+        raise HTTPException(403,"Access denied") from exc
+    except EvidenceUploadUnavailable as exc:
+        raise HTTPException(503,"Storage unavailable") from exc
+
+
+@router.post("/clients/{client}/2025/portal")
+def portal(client: str, body: Change | None = None, principal: AuthenticatedPrincipal = Depends(access)):
+    service=portal_service(principal,client)
+    try:
+        return portal_data(service.repository.engine,principal,client,body)
+    except SQLAlchemyError as exc:
+        raise HTTPException(503,"Storage unavailable") from exc
+
+
+class ViewInput(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    evidence: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+@router.post("/clients/{client}/2025/portal/file")
+def portal_file(client: str, body: ViewInput, principal: AuthenticatedPrincipal = Depends(access)):
+    if not STAFF & principal.roles:
+        raise HTTPException(403,"Staff required")
+    service=portal_service(principal,client)
+    try:
+        with service.repository.engine.connect() as conn:
+            row=conn.execute(inputs(principal,client).where(
+                documents.c.evidence_id==body.evidence)).mappings().one_or_none()
+        if row is None:
+            raise HTTPException(404,"Input unavailable")
+        fields=dict(row)
+        if fields["received_at"].tzinfo is None:
+            fields["received_at"]=fields["received_at"].replace(tzinfo=UTC)
+        fields["status"]=EvidenceStatus(fields["status"])
+        blob=service.vault.read_pdf(EvidenceDocument(**fields),principal.tenant_id,client)
+    except (SQLAlchemyError,OSError,PermissionError,ValueError) as exc:
+        raise HTTPException(503,"Input unavailable") from exc
+    return Response(blob,media_type="application/pdf",headers={"Cache-Control":"private, no-store",
+        "Content-Disposition":'attachment; filename="evidence.pdf"',"X-Content-Type-Options":"nosniff"})

@@ -170,3 +170,8 @@ def intake_walkthrough(step: int = 0):
     report["answers"]=answer_book(report)
     report["step"]=step
     return report
+
+
+@app.get("/portal",include_in_schema=False)
+def portal_example():
+    return FileResponse("portal.html",headers={"Cache-Control":"no-store"})

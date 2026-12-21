@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TaxGram · Document requests</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183342;background:#f3f6f8;font:15px/1.55 system-ui}
+header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102b3c;color:white;padding:17px 5%}header strong{font-size:21px}a{color:#006759}header a{color:#b6f1e4}
+main{max-width:1130px;width:92%;margin:32px auto}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,36px);letter-spacing:-1.3px;line-height:1.25}h2{font-size:19px}h3{font-size:16px}
+p,small{color:#496374}small{font-size:13px}button,select,input{font:inherit;max-width:100%;border:1px solid #bbccd6;background:white;border-radius:8px;padding:9px 13px;color:inherit}
+button{background:#006f62;color:white;cursor:pointer;border-color:transparent;font-weight:600}button:hover{filter:brightness(.92)}button:disabled{opacity:.6;cursor:default}
+.light{background:#e6f4f1;color:#006456}.right{margin-left:auto}section,.box{background:white;border:1px solid #d9e5ea;border-radius:14px;padding:21px;overflow-wrap:anywhere}
+#demo{background:#e3f2f0;border-left:4px solid #007568;color:#164e4a;padding:12px 16px;margin-bottom:22px;font-size:14px}
+#hero{background:linear-gradient(115deg,#103044,#115356);padding:24px 28px;margin:22px 0;color:white;border-radius:15px;display:grid;grid-template-columns:1.4fr 1fr;gap:26px;align-items:center}
+#hero p,#hero small{color:#c1e8e5}#hero h2{font-size:25px;margin-bottom:5px}progress{display:block;width:100%;height:11px;border:0;border-radius:10px;background:#ffffff36;margin:10px 0;overflow:hidden;accent-color:#83ead3}
+progress::-webkit-progress-bar{background:#ffffff30}progress::-webkit-progress-value{background:#83ead3;border-radius:8px}
+#grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:22px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}.tag{font-size:13px;font-weight:650;border-radius:20px;padding:5px 11px;background:#fff0d8;color:#82480b}.Accepted{color:#006151;background:#dcf6e9}.Submitted{color:#344789;background:#e8edff}.Correction{color:#962918;background:#ffeae5}
+.card p{margin:8px 0 14px}.card{border-left:4px solid #dfa456}.card.done{border-left-color:#4cb997}.card.sent{border-left-color:#93a7dc}
+.file{padding:10px 0;border-top:1px solid #e3eaee;font-size:14px;overflow-wrap:anywhere}.file input{accent-color:#08786d;width:18px;height:18px;flex-shrink:0}
+.file span{flex:1;min-width:0}.extra{margin-top:14px}.fine{margin:22px 0;color:#516978;font-size:13px}
+#msg{color:#803802;font-weight:600;overflow-wrap:anywhere;margin-top:10px}.box h2{margin-bottom:8px}.over{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#33706b;font-weight:bold}
+#account{display:grid;font-size:13px;gap:3px}#account select{font-size:15px}#account span{color:#476371}
+[hidden]{display:none!important}@media(max-width:770px){main{margin:19px auto}#grid,#hero{grid-template-columns:1fr;gap:14px}#hero,section,.box{padding:16px}.right{margin-left:0}header strong{margin-right:auto}input[type=file]{width:100%}.card .row button{max-width:100%}.tag{font-size:12px}}
+</style>
+<header><strong>◈ TaxGram</strong><span id="mode">Document portal</span><a class="right" id="back" href="/clients.html">Workspace ↗</a></header>
+<main>
+<div class="row" id="demo" hidden><span>Interactive demo · Fictional documents only</span><button id="switch" class="right">Switch to reviewer</button><button class="light" id="restart">Restart</button></div>
+<div class="row"><div><div class="over">Federal individual tax · 2025</div><h1 id="title">Your document requests</h1></div>
+<label class="right" id="account" hidden><span>Client workspace</span><select id="client"></select></label><button class="light" id="refresh">Refresh</button></div>
+<div role="status" id="msg"></div>
+<div id="view"></div>
+<p class="fine">Progress covers document requests only. Your tax professional will confirm any filing or payment separately.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),demo=location.pathname==='/portal';
+const el=(parent,tag,text,cls)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;parent.append(a);return a};
+const button=(p,text,fn,cls)=>{const b=el(p,'button',text,cls);b.type='button';b.onclick=fn;return b};
+let state,busy=false;
+const drafts=new Map();
+function example(){
+ return {staff:false,reviewer:false,topics:{wages:['Wage statements','Include your current W-2s and any corrected statements.'],trades:['Broker confirmations','Include purchase and sale dates, proceeds and cost basis.'],interest:['Bank interest','Include a 1099-INT for each bank that issued one.'],gifts:['Donation receipts','Include dated acknowledgments and any annual statements.']},
+ reasons:['Include all pages','Use the requested tax year','Upload a legible copy','Provide the corrected statement'],
+ documents:{broker:'Broker-confirmations.pdf',bank:'Interest-statement.pdf'},
+ requests:[{topic:'wages',state:'Requested',revision:1,files:[]},{topic:'trades',state:'Submitted',revision:2,files:['broker']},{topic:'interest',state:'Accepted',revision:3,files:['bank']}]}
+}
+const base=()=>'/v1/private/clients/'+encodeURIComponent($('client').value)+'/2025';
+async function call(path,body,file=false){
+ const opts={cache:'no-store',redirect:'error'};
+ if(body!==undefined){opts.method='POST';if(body instanceof FormData)opts.body=body;
+ else if(body!==null){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(body)}}
+ const response=await fetch(path,opts);
+ if(!response.ok)throw Error(({400:'Check the PDF format.',401:'Sign in through your firm.',403:'Access denied. Refresh your session.',404:'File unavailable.',409:'This request changed or the file role conflicts. Refresh before continuing.',413:'File or case size limit reached.',422:'Check your selection.',503:'Portal storage is unavailable.'})[response.status]||'Unable to complete the request.');
+ return file?response.blob():response.json()
+}
+async function run(fn){
+ if(busy)return;busy=true;document.querySelector('main').inert=true;$('msg').textContent='Working…';
+ try{const note=await fn();$('msg').textContent=note||''}
+ catch(e){$('msg').textContent=e.message; $('msg').scrollIntoView({block:'nearest'})}
+ finally{document.querySelector('main').inert=false;busy=false}
+}
+async function load(){
+ if(!demo){if(!$('client').value)throw Error('Choose an assigned workspace.');drafts.clear();$('view').replaceChildren();state=null;state=await call(base()+'/portal',null)}
+ paint()
+}
+function change(r,action,files=[],reason=null){
+ const body={topic:r.topic,revision:r.revision,action,files,reason};
+ run(async()=>{
+  if(demo){
+   if(action==='request')state.requests.push(r);
+   if(action==='submit')r.files=files;
+   r.state=({request:'Requested',submit:'Submitted',accept:'Accepted',return:'Correction',reopen:'Correction'})[action];
+   r.reason=reason;r.revision++;r.recorded=new Date().toISOString()
+  }else state=await call(base()+'/portal',body);
+  drafts.delete(r.topic+'-'+body.revision);paint();return action==='submit'?'Submitted for review.':action==='request'?'Request posted in the portal.':'Request updated.'
+ })
+}
+function download(id){
+ run(async()=>{const file=await call(base()+'/portal/file',{evidence:id},true);
+ const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='evidence.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)})
+}
+function attach(card,r){
+ const draftKey=r.topic+'-'+r.revision;
+ const selected=drafts.get(draftKey)||new Set();drafts.set(draftKey,selected);
+ const options=el(card,'div');
+ const controls=el(card,'div',null,'row extra');
+ const send=button(controls,'Submit for review',()=>change(r,'submit',[...selected]));send.disabled=true;
+ function draw(){
+  options.replaceChildren();
+  for(const [id,name] of Object.entries(state.documents)){
+   const row=el(options,'label',null,'row file'),check=el(row,'input');check.type='checkbox';check.checked=selected.has(id);
+   check.onchange=()=>{if(check.checked)selected.add(id);else selected.delete(id);send.disabled=!selected.size};
+   el(row,'span',name)
+  }
+  send.disabled=!selected.size
+ }
+ draw();
+ if(demo){
+  button(controls,'Use sample PDF',()=>{
+   const id=r.topic+r.revision;state.documents[id]=r.topic+'-sample-'+r.revision+'.pdf';selected.add(id);paint()
+  },'light')
+ }else{
+  const file=el(controls,'input');file.type='file';file.accept='application/pdf';file.setAttribute('aria-label','Upload PDF for '+state.topics[r.topic][0]);
+  file.onchange=()=>{const f=file.files[0];if(!f)return;
+   run(async()=>{
+    const data=new FormData();data.set('role','input');data.set('file',f);
+    const receipt=await call(base()+'/intake',data);
+    const updated=await call(base()+'/portal',null);
+    if(updated.requests.find(x=>x.topic===r.topic)?.revision!==r.revision){state=updated;paint();return 'File stored. The request changed. Check the latest status.'}
+    state=updated;
+    if(receipt.attachment&&state.documents[receipt.attachment])selected.add(receipt.attachment);
+    paint();
+    const note=receipt.status==='duplicate'?'Already on file. Check the selected PDF and submit.':'PDF stored. Check your selection and submit for review.';
+    return note
+   })
+  }
+ }
+ const status=el(card,'p',demo?'Choose the sample PDF to try a submission.':'Select existing files or upload a PDF. Files are stored immediately. Submit to link them to this request.');
+ status.setAttribute('role','status')
+}
+function card(parent,r){
+ const c=el(parent,'section',null,'card '+(r.state==='Accepted'?'done':r.state==='Submitted'?'sent':''));
+ const header=el(c,'div',null,'row');el(header,'h2',state.topics[r.topic][0]);
+ el(header,'span',({Requested:'Action needed',Correction:'Correction needed',Submitted:'In review',Accepted:'Accepted'})[r.state],'right tag '+r.state);
+ el(c,'p',state.topics[r.topic][1]);
+ if(r.reason)el(c,'p','Requested change · '+r.reason,'tag Correction');
+ if(r.recorded)el(c,'small','Updated '+new Date(r.recorded).toLocaleString());
+ for(const id of r.files){
+  const row=el(c,'div',null,'row file');el(row,'span',(r.state==='Correction'?'Previous · ':'')+(state.documents[id]||'File unavailable'));
+  if(state.staff&&!demo&&state.documents[id])button(row,'Download PDF',()=>download(id),'light')
+ }
+ if(!state.staff&&['Requested','Correction'].includes(r.state))attach(c,r);
+ if(state.reviewer&&['Submitted','Accepted'].includes(r.state)){
+  const group=el(c,'div',null,'row extra');
+  if(r.state==='Submitted')button(group,'Accept evidence',()=>change(r,'accept'));
+  const reason=el(group,'select');reason.setAttribute('aria-label','Reason for correction');reason.add(new Option('Select reason',''));
+  for(const s of state.reasons)reason.add(new Option(s,s));
+  const ask=button(group,r.state==='Submitted'?'Request correction':'Reopen request',()=>change(r,r.state==='Submitted'?'return':'reopen',[],reason.value),'light');ask.disabled=true;
+  reason.onchange=()=>ask.disabled=!reason.value
+ }
+}
+function paint(){
+ const root=$('view');root.replaceChildren();
+ $('title').textContent=state.staff?'Manage evidence requests':'Your document requests';
+ $('mode').textContent=state.staff?'Firm review':'Client portal';
+ $('switch').textContent=state.staff?'Switch to client':'Switch to reviewer';
+ const rows=state.requests,total=rows.length,accepted=rows.filter(r=>r.state==='Accepted').length,submitted=rows.filter(r=>r.state==='Submitted').length,open=total-accepted-submitted;
+ const hero=el(root,'div');hero.id='hero';
+ const intro=el(hero,'div');el(intro,'h2',!total?'No requests yet':state.staff&&submitted?submitted+' awaiting review':open?open+(open===1?' request needs ':' requests need ')+(state.staff?'client action':'your attention'):submitted?'Your documents are in review':'All current requests accepted');
+ el(intro,'p',open+' awaiting client   ·   '+submitted+' in review   ·   '+accepted+' accepted');
+ const tracker=el(hero,'div');el(tracker,'strong',accepted+' of '+total+' requests accepted');
+ const meter=el(tracker,'progress');meter.max=Math.max(1,total);meter.value=accepted;meter.setAttribute('aria-label','Accepted requests');
+ el(tracker,'small','Current document collection progress');
+ const grid=el(root,'div');grid.id='grid';const list=el(grid,'div',null,'stack'),aside=el(grid,'aside',null,'stack');
+ if(!rows.length)el(list,'section',state.staff?'Create a request to start collecting documents.':'Your tax professional has no open requests for you.');
+ const order=state.staff?['Submitted','Correction','Requested','Accepted']:['Correction','Requested','Submitted','Accepted'];
+ for(const r of [...rows].sort((a,b)=>order.indexOf(a.state)-order.indexOf(b.state)))card(list,r);
+ if(state.reviewer){
+  const create=el(aside,'section',null,'stack');el(create,'h2','New request');
+  const topic=el(create,'select');topic.setAttribute('aria-label','Request type');
+  for(const [id,[label]] of Object.entries(state.topics))if(!rows.some(r=>r.topic===id))topic.add(new Option(label,id));
+  const preview=el(create,'p');topic.onchange=()=>preview.textContent=state.topics[topic.value]?.[1]||'All request types are in use.';topic.onchange();
+  button(create,'Post to client portal',()=>change({revision:0,topic:topic.value,files:[]},'request')).disabled=!topic.value;
+  el(create,'small','Visible in this client’s portal. No email is sent.')
+ }
+ const library=el(aside,'div',null,'box');el(library,'h2','Files on record · '+Object.keys(state.documents).length);
+ for(const label of Object.values(state.documents))el(library,'div',label,'file');
+ const help=el(aside,'div',null,'box');el(help,'h2','How review works');el(help,'p',demo?'Try the sample PDF, submit it and switch to reviewer to accept it or request a change. Restart clears the demo.':'Your reviewer checks each submission. Refresh to see new requests or updates. An accepted document can be reopened if more evidence is needed.')
+}
+$('switch').onclick=()=>{if(!demo)return;state.staff=!state.staff;state.reviewer=state.staff;$('msg').textContent='';paint()};
+$('restart').onclick=()=>{if(!demo)return;drafts.clear();state=example();$('msg').textContent='';paint()};
+$('refresh').onclick=()=>run(load);$('client').onchange=()=>run(load);
+run(async()=>{
+ if(demo){$('demo').hidden=false;$('back').href='/sample#firm';state=example()}
+ else{
+  const requested=decodeURIComponent(location.hash.slice(1));history.replaceState(null,'',location.pathname);
+  const rights=await call('/v1/private/clients');
+  if(!rights.clients.length)throw Error('No assigned clients.');
+  for(const id of rights.clients)$('client').add(new Option(id,id));
+  $('account').hidden=false;
+  if(requested&&!rights.clients.includes(requested)){$('client').selectedIndex=-1;throw Error('Client unavailable. Choose an assigned workspace.')}
+  if(requested)$('client').value=requested
+ }
+ await load()
+})
+</script></html>
