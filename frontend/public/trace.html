@@ -8,11 +8,17 @@ button,select,input{font:inherit;color:inherit;border:1px solid #cdd7df;backgrou
 @media(max-width:1080px){.grid{grid-template-columns:220px 1fr}#explain{grid-column:1/-1}}@media(max-width:720px){.grid{display:flex;flex-direction:column}.list{max-height:150px}.canvas{padding:14px;min-height:0}header{flex-wrap:wrap}.flow{grid-template-columns:1fr 26px 1fr}.node{padding:8px;font-size:12px}.node strong{font-size:16px}nav button{flex:1;padding:8px;font-size:12px}.push{margin-left:0}h1{font-size:24px}.row{justify-content:space-between}}
 #review{margin:15px 0;scroll-margin:12px}#verdict{font-size:23px;letter-spacing:-.6px}#reason{margin:7px 0 15px}.sheet{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right}th,td{padding:6px 10px;border-bottom:1px solid #e4ebee}th{background:#132f40;color:white}td:first-child,th:first-child{text-align:left}td button{border:0;background:transparent;color:#016c63;padding:2px 0;white-space:nowrap}td button:hover{text-decoration:underline}td small{margin-right:8px}.move{background:#f1f7fb}.grand{background:#d8f5eb;font-weight:700}.compact tbody tr:not(.move,.grand):has(td:last-child:is(.zero)){display:none}#compare{background:#14364a;color:white}
 @media print{body{background:white;font-size:10px}header,main>*:not(#review),#review .row{display:none!important}#review{border:none;margin:0;padding:0}main{width:100%;margin:0}td,th,td button{padding:1px 3px;color:black}#review tbody tr{display:table-row!important}.sheet{overflow:visible}#verdict{font-size:16px}td small{font-size:9px}}
-</style>
+#editor{margin:12px 0}#editor label{display:grid;gap:5px;font-size:13px}#editor .row{flex-wrap:wrap}#editor input{max-width:165px}#editor .confirm{display:flex;align-items:center;margin:14px 0}#editor .confirm input{width:auto}#editor button[type=submit]{background:#086857;color:white}#editor p{line-height:1.5}#explain small{overflow-wrap:anywhere}</style>
 <header><strong><i>◈</i> TaxGram</strong><span> / Federal individual tax</span><span class="push" id="mode">Server execution</span><a href="/" id="home">Workspace ↗</a></header>
 <main><div class="row"><div><h1>Form 1040 field trace</h1><p class="muted">Synthetic exercise · Single filer · Through total tax</p></div>
 <select id="year" class="push" aria-label="Tax year"><option>2025</option><option>2026</option></select>
-<select id="scenario" aria-label="From-Account scenario"><option value="alex">Alex · complete facts</option><option value="correction">Simulation · $450 interest</option><option value="missing">Missing interest</option><option value="conflict">Conflicting interest</option></select></div>
+<select id="scenario" aria-label="From-Account scenario"><option value="sandbox">Blank case · synthetic</option><option selected value="alex">Alex · complete facts</option><option value="correction">Simulation · $450 interest</option><option value="missing">Missing interest</option><option value="conflict">Conflicting interest</option></select></div>
+<form id="editor" class="panel pad" hidden>
+<div class="row"><h2>New case · <span id="caseYear"></span></h2><select class="push" id="revision" aria-label="Review revision"></select><button type="button" id="fresh">Start fresh</button></div>
+<p>Synthetic amounts only. No names or taxpayer IDs. Each year has separate revisions in this tab. Reloading clears them.</p>
+<div class="row"><label>W-2 box 1 · USD<input type="number" min="0" max="150000" id="wages"></label><label>1099-INT box 1 · USD<input type="number" min="0" max="1500" id="interest"></label><label>Qualified overtime in wages<input type="number" min="0" max="150000" id="premium"></label></div>
+<label class="confirm"><input type="checkbox" id="confirmed">Single, valid SSN, basic standard deduction, one employer, no other income, adjustments, deductions, taxes or credits.</label>
+<div class="row"><button type="submit">Apply revision</button><small>Blank means unknown. Enter 0 for an explicit zero. Limited tax tables apply.</small></div></form>
 <nav><button data-stage="schema"><b>1</b>Tax graph</button><button data-stage="bound"><b>2</b>Bind From-Account</button><button data-stage="run"><b>3</b>Calculate field</button><button id="compare">Compare returns</button><button class="push" id="reset">Reset</button></nav>
 <div class="summary" aria-live="polite" id="state">Loading graph…</div><div id="evidence"></div>
 <section class="panel pad" id="review" hidden><div class="row"><h2>1040 comparison</h2><label class="push"><input style="width:auto" type="checkbox" id="only"> Changes only</label><button id="print">Print worksheet</button><button id="closeReview">Close</button></div>
@@ -27,6 +33,28 @@ button,select,input{font:inherit;color:inherit;border:1px solid #cdd7df;backgrou
 const archive=null;
 const $=id=>document.getElementById(id),money=n=>n==null?'—':n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 let stage='schema',target='',historyKeys=[],data,seq=0;
+let books={2025:[],2026:[]};
+const custom=()=>$('scenario').value==='sandbox';
+const keys=['wages','interest','premium'];
+function displayRevision(){
+ const book=books[$('year').value],row=book[Number($('revision').value)-1]||{};
+ keys.forEach(k=>$(k).value=row[k]??'');$('confirmed').checked=!!row.confirmed;
+}
+function setup(){
+ $('editor').hidden=!custom();$('compare').disabled=custom();
+ const y=$('year').value;$('caseYear').textContent=y;
+ $('revision').replaceChildren(new Option('Original · empty','0'),...books[y].map((_,i)=>new Option('Revision '+(i+1),String(i+1))));
+ $('revision').value=String(books[y].length);displayRevision();
+}
+$('revision').onchange=()=>{displayRevision();stage='run';load()};
+$('fresh').onclick=()=>{books={2025:[],2026:[]};target='';historyKeys=[];stage='schema';setup();load()};
+$('editor').onsubmit=e=>{
+ e.preventDefault();const book=books[$('year').value];
+ const row=Object.fromEntries(keys.filter(k=>$(k).value!=='').map(k=>[k,Number($(k).value)]));
+ if(row.premium>row.wages)return alert('Overtime cannot exceed wages.');
+ if(book.length>=50)return alert('Revision limit reached. Export and start fresh.');
+ book.push({...row,confirmed:$('confirmed').checked});setup();stage='run';load();
+};
 const end=()=>$('year').value==='2025'?'24':'24a';
 const label=k=>k.startsWith('S')?'1-A · '+k.slice(1):/^\d/.test(k)?'1040 · '+k:'Evidence';
 const val=k=>data.blockers[k]?'Blocked':['eligible','standard'].includes(k)&&data.values[k]===1?'Yes':money(data.values[k]);
@@ -39,30 +67,34 @@ function draw(){
  const {nodes,values,order,blockers,year,status}=data,r=nodes[target],deps=r.inputs;
  const band=r.intervals?.find(([lo,hi])=>values['15']>=lo&&values['15']<hi);
  document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(stage===b.dataset.stage)));
- $('state').textContent=stage==='schema'?'Graph constructed · No taxpayer facts attached. Select a field or bind the example.':stage==='bound'?'Alex · Age 35 · Single · No dependents · Valid SSN · Facts attached. No rules executed.':(status==='blocked'?'Calculation stopped · '+blockers.interest:'Calculated '+label(target)+' · '+r.label+' · '+val(target))+' · '+year;
- $('evidence').innerHTML=stage==='schema'?'':Object.keys(nodes).filter(k=>nodes[k].operation==='input').map(k=>'<button data-key="'+k+'"><small>'+nodes[k].label+'</small><b>'+(k==='interest'&&data.conflicts.interest?'$500 / $550':k==='interest'&&values[k]==null?'Missing':val(k))+'</b></button>').join('');
+ $('state').textContent=stage==='schema'?'Graph constructed · No taxpayer facts attached. Select a field or bind the example.':stage==='bound'?custom()?'Synthetic revision '+data.revision+' · Facts attached':'Alex · Age 35 · Single · No dependents · Valid SSN · Facts attached. No rules executed.':(status==='blocked'?'Calculation stopped · '+(Object.entries(blockers).find(([k])=>nodes[k].operation==='input')?.[1]||Object.values(blockers)[0]):'Calculated '+label(target)+' · '+r.label+' · '+val(target))+' · '+year;
+ $('evidence').innerHTML=stage==='schema'?'':Object.keys(nodes).filter(k=>nodes[k].operation==='input').map(k=>'<button data-key="'+k+'"><small>'+nodes[k].label+'</small><b>'+(k==='interest'&&data.conflicts.interest?'$500 / $550':values[k]==null?'Missing':val(k))+'</b></button>').join('');
  fields();$('count').textContent=Object.keys(nodes).length+' nodes · '+year;
  $('graph').innerHTML='<div class="flow"><div class="feed">'+(deps.map(k=>node(k)).join('')||'<small>'+(r.operation==='input'?'From-Account':'IRS parameter')+'</small>')+'</div><div class="arrow">→</div>'+node(target,true)+'</div>';
- $('explain').innerHTML='<small>'+label(target)+' · '+data.version+'</small><h2>'+r.label+'</h2><div class="value">'+val(target)+'</div>'+(blockers[target]?'<div class="warn">'+blockers[target]+'</div>':'')+'<div class="rule"><b>'+r.operation+'</b><p>'+deps.map(k=>k+' '+val(k)).join(' · ')+'</p>'+(band?'Single · '+money(band[0])+' to under '+money(band[1])+' → '+money(band[2]):'')+(r.parameter==null?'':'Parameter '+money(r.parameter))+'</div>'+(r.source?'<a target="_blank" rel="noopener" href="'+r.source+'">IRS · '+r.locator+' ↗</a>':'Synthetic case statement')+'<hr><h2>Year mapping</h2><p>2025 · 1-A 21 → 38 → 1040 13b</p><p>2026 · 1-A 27 → 44 → 1040 13a</p><small>Overtime stays in wages. Its deduction reduces taxable income after AGI.</small>';
+ $('explain').innerHTML='<small>'+label(target)+' · '+data.version+'</small><h2>'+r.label+'</h2><div class="value">'+val(target)+'</div>'+(blockers[target]?'<div class="warn">'+blockers[target]+'</div>':'')+'<div class="rule"><b>'+r.operation+'</b><p>'+deps.map(k=>k+' '+val(k)).join(' · ')+'</p>'+(band?'Single · '+money(band[0])+' to under '+money(band[1])+' → '+money(band[2]):'')+(r.parameter==null?'':'Parameter '+money(r.parameter))+'</div>'+(r.source?'<a target="_blank" rel="noopener" href="'+r.source+'">IRS · '+r.locator+' ↗</a>':'Evidence · '+r.locator)+'<hr><h2>Year mapping</h2><p>2025 · 1-A 21 → 38 → 1040 13b</p><p>2026 · 1-A 27 → 44 → 1040 13a</p><small>Overtime stays in wages. Its deduction reduces taxable income after AGI.</small>';
+ if(r.valid_from)$('explain').insertAdjacentHTML('beforeend','<hr><h2>Rule history</h2><small>'+r.id+' · '+r.valid_from+' to '+r.valid_until+' (exclusive)</small><p>'+data.edges.filter(e=>e.downstream===r.id).map(e=>e.upstream+' → '+e.downstream+' · '+e.valid_from+' to '+e.valid_until).join('<br>')+'</p>');
  $('back').disabled=!historyKeys.length;
  $('trailTitle').textContent='Traversal order · '+order.length+' nodes visited';
  $('trail').innerHTML=order.map((k,i)=>'<button class="'+(blockers[k]?'bad':k===target?'hot':'')+'" data-key="'+k+'">'+(i+1)+'. '+k+' · '+val(k)+'</button>').join('')||'Select Calculate field to evaluate only the dependencies of the chosen line.';
 }
 async function load(){
  ++reviewSeq;$('review').hidden=true;const ticket=++seq,y=$('year').value,s=$('scenario').value;target=target||end();
- $('save').disabled=true;
+ $('save').disabled=true;data=null;$('state').textContent='Loading graph…';for(const id of ['graph','explain','fields','trail','evidence'])$(id).replaceChildren();
  try{
  let next;
- if(archive){const pack=archive[y],run=pack[s],order=stage==='run'?pack.orders[target]:[],keys=stage==='schema'?[]:[...pack.facts,...order],pick=obj=>Object.fromEntries(Object.entries(obj).filter(([k])=>keys.includes(k)));
+ if(custom()){
+ const response=await fetch('/v1/exercise/sandbox/'+y+'?'+new URLSearchParams({stage,target}),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({effective:y+'-12-31',revision:stage==='schema'?0:Number($('revision').value),revisions:stage==='schema'?[]:books[y]})});
+ if(!response.ok)throw Error();next=await response.json()
+ }else if(archive){const pack=archive[y],run=pack[s],order=stage==='run'?pack.orders[target]:[],keys=stage==='schema'?[]:[...pack.facts,...order],pick=obj=>Object.fromEntries(Object.entries(obj).filter(([k])=>keys.includes(k)));
  next={...pack.schema,stage,target,order,case:stage==='schema'?null:s,values:pick(run.values),blockers:stage==='run'?Object.fromEntries(Object.entries(run.blockers).filter(([k])=>order.includes(k))):{},conflicts:stage==='schema'?{}:run.conflicts,status:stage==='run'?(run.blockers[target]?'blocked':'complete'):stage};
  }else{const res=await fetch('/v1/exercise/'+y+'?'+new URLSearchParams({stage,scenario:s,target}));if(!res.ok)throw Error();next=await res.json()}
  if(ticket!==seq)return;data=next;draw();$('save').disabled=false;
  }catch{if(ticket===seq){$('state').textContent='Unable to load this graph. Reset to retry.';for(const id of ['graph','explain','fields','trail','evidence'])$(id).replaceChildren()}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.stage){stage=b.dataset.stage;load()}if(b.dataset.key&&b.dataset.key!==target){historyKeys.push(target);target=b.dataset.key;load()}});
-$('year').onchange=()=>{target='';historyKeys=[];load()};$('scenario').onchange=()=>{if(stage==='schema')stage='bound';load()};
+$('year').onchange=()=>{setup();target='';historyKeys=[];load()};$('scenario').onchange=()=>{setup();historyKeys=[];target='';if(stage==='schema')stage='bound';load()};
 $('query').oninput=()=>{if(data)fields()};$('total').onclick=()=>{target=end();historyKeys=[];load()};$('back').onclick=()=>{target=historyKeys.pop();load()};
-$('reset').onclick=()=>{stage='schema';target='';historyKeys=[];$('scenario').value='alex';$('query').value='';load()};
+$('reset').onclick=()=>{stage='schema';target='';historyKeys=[];books={2025:[],2026:[]};setup();$('query').value='';load()};
 $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='1040-'+data.year+'-'+target+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 let reviewSeq=0;
 async function review(){
