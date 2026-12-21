@@ -435,12 +435,23 @@ function render(d){
 }
 async function load(){
  const n=++seq,client=$('client').value;$('message').textContent='Checking evidence…';$('body').replaceChildren();
+ if(!demo){
+  if(!rights?.clients.includes(client)){$('message').textContent='Choose an assigned workspace.';return}
+  history.replaceState({client},'',location.pathname);
+ }
  try{const query=new URLSearchParams({second:client==='Sample B',original:decisions.demo1==='include',corrected:decisions.demo2==='include',omit_original:decisions.demo1==='exclude',omit_corrected:decisions.demo2==='exclude'});
  const data=demo?await request(client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
  if(seq!==n)return;if(demo)$('notice').textContent=client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic correction · Exclude the original W-2 and include the corrected W-2 below.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
 function reset(){receipts=[];intakeStep=0;previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
-$('reset').onclick=reset;$('client').onchange=reset;
+$('reset').onclick=reset;
+$('client').onchange=()=>{
+ if(!demo){
+  if(!rights?.clients.includes($('client').value))return;
+  $('upload').hidden=!rights.upload;$('reset').disabled=false;$('firmLink').hidden=!rights.review
+ }
+ reset()
+};
 $('upload').onsubmit=async e=>{
  e.preventDefault();if(demo||!rights.upload)return;
  const id=$('client').value,files=Array.from($('files').files),role=$('role').value;
@@ -626,9 +637,31 @@ function board(){
 async function start(){
  $('notice').textContent=demo?'Synthetic training case · A corrected W-2 arrived. Exclude the original and include the correction below, then check wages and withholding. Sample B starts empty.':'Private pilot · Select an assigned client. Limited 2025 layouts only. Confirm both K-1s individually when applicable. Check each source before using a result.';
  $('reset').disabled=true;
- try{rights=demo?{clients:['Sample A','Sample B','Schedules']}:await request('/v1/private/clients');if(!rights.clients.length)throw Error('No clients assigned.');for(const id of rights.clients)$('client').add(new Option(id,id));
- if(demo){$('client').add(new Option('Intake walkthrough','Intake'));if(location.hash==='#intake')$('client').value='Intake'}
- if(demo&&['#schedules','#investigate','#ask'].includes(location.hash))$('client').value='Schedules';$('reset').disabled=false;if(rights.reference)$('role').add(new Option('To-Account · preparer copy','PREPARED_RETURN'));$('upload').hidden=!rights.upload;$('firmLink').hidden=!(demo||rights.review);$('firmLink').onclick=board;
- if(location.hash==='#firm'&&(demo||rights.review))board();else await load()}catch(e){$('message').textContent=e.message}}
+ try{
+  const fromPortal=!demo&&location.hash.startsWith('#case=');
+  const requested=fromPortal?decodeURIComponent(location.hash.slice(6)):history.state?.client;
+  if(fromPortal)history.replaceState({client:requested},'',location.pathname);
+  rights=demo?{clients:['Sample A','Sample B','Schedules']}:await request('/v1/private/clients');
+  if(!rights.clients.length)throw Error('No clients assigned.');
+  for(const id of rights.clients)$('client').add(new Option(id,id));
+  if(rights.reference)$('role').add(new Option('To-Account · preparer copy','PREPARED_RETURN'));
+  $('firmLink').onclick=board;
+  if(demo){
+   $('client').add(new Option('Intake walkthrough','Intake'));
+   if(location.hash==='#intake')$('client').value='Intake';
+   if(['#schedules','#investigate','#ask'].includes(location.hash))$('client').value='Schedules'
+  }else if(requested){
+   if(!rights.clients.includes(requested)){
+    $('client').selectedIndex=-1;
+    throw Error('Client unavailable. Choose an assigned workspace.')
+   }
+   $('client').value=requested
+  }
+  $('reset').disabled=false;
+  $('upload').hidden=!rights.upload;
+  $('firmLink').hidden=!(demo||rights.review);
+  if(location.hash==='#firm'&&(demo||rights.review))board();else await load()
+ }catch(e){$('message').textContent=e.message}
+}
 start();
 </script></html>
