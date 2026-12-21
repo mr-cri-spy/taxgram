@@ -1,18 +1,20 @@
 """Optional Chromium tests of the private workflow with in-process, synthetic identities."""
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
-from pathlib import Path
 from os import environ
+from pathlib import Path
+from time import time
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
+import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pypdf import PdfWriter
 
-from taxgram.auth_dependencies import require_authenticated_principal
-from taxgram.authorization import AuthenticatedPrincipal, TaxGramRole
+from taxgram.authn import OIDCAuthConfig, OIDCAuthenticator
 from taxgram.case_review import router
 from taxgram.evidence import FilesystemEvidenceVault
 from taxgram.evidence_ingestion import TaxpayerEvidenceIngestion
@@ -25,7 +27,31 @@ ORIGIN = "https://taxgram.test"
 
 
 @pytest.fixture
-def sessions(tmp_path):
+def gateway():
+    """Provide test-only signed sessions upstream of the real bearer dependency."""
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public = jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key(), as_dict=True)
+    public.update(kid="synthetic", use="sig", alg="RS256")
+    config = OIDCAuthConfig("https://issuer.test", "taxgram-test", "https://issuer.test/keys")
+    auth = OIDCAuthenticator(config)
+    tokens = {}
+
+    def issue(page, role, *clients, expired=False):
+        now = int(time())
+        claims = dict(iss=config.issuer, aud=config.audience, sub="synthetic-" + role,
+                      tenant_id="test-firm", taxpayer_ids=list(clients), roles=[role],
+                      iat=now - 120, exp=now - 60 if expired else now + 600)
+        tokens[page] = jwt.encode(claims, key, algorithm="RS256", headers={"kid": "synthetic"})
+
+    with patch("taxgram.auth_dependencies.get_oidc_authenticator", return_value=auth), patch(
+        "jwt.PyJWKClient.fetch_data", return_value={"keys": [public]}
+    ):
+        yield issue, tokens
+
+
+@pytest.fixture
+def sessions(tmp_path, gateway):
+    issue, tokens = gateway
     engine = create_engine_from_url(f"sqlite:///{tmp_path / 'cases.db'}")
     create_schema(engine)
     service = TaxpayerEvidenceIngestion(
@@ -42,13 +68,10 @@ def sessions(tmp_path):
             # Each browser context has an independent app. No network listener or login route.
             app = FastAPI()
             app.include_router(router)
-            principal = AuthenticatedPrincipal(
-                "synthetic-" + role, "test-firm", frozenset(clients), frozenset({TaxGramRole(role)})
-            )
-            app.dependency_overrides[require_authenticated_principal] = lambda: principal
             api = TestClient(app)
             page = browser.new_page(viewport={"width": 390 if role == "taxpayer" else 1280,
                                               "height": 850})
+            issue(page, role, *clients)
             page.set_default_timeout(4000)
             page.on("pageerror", lambda error: errors.append(str(error)))
 
@@ -62,8 +85,10 @@ def sessions(tmp_path):
                     return route.fulfill(path=ROOT / "portal.html", content_type="text/html")
                 if path in ("/clients.html", "/portal.html"):
                     return route.fulfill(path=ROOT / path[1:], content_type="text/html")
-                res = api.request(req.method, path, content=req.post_data_buffer,
-                                  headers={"content-type": req.headers.get("content-type", "")})
+                # The synthetic gateway adds a bearer token outside the browser.
+                headers = {"content-type": req.headers.get("content-type", ""),
+                           "authorization": "Bearer " + tokens[page]}
+                res = api.request(req.method, path, content=req.post_data_buffer, headers=headers)
                 route.fulfill(status=res.status_code, body=res.content, headers=dict(res.headers))
 
             page.route("**/*", serve)
@@ -189,3 +214,60 @@ def test_sample_reminder_never_contacts_private_api(sessions):
     click(page, "Restart")
     pw.expect(page.locator("#view")).not_to_contain_text("Reminder ·")
     assert not calls
+
+
+def test_expired_session_clears_portal_before_retry(sessions, gateway):
+    session, _ = sessions
+    issue, _ = gateway
+    reviewer = session("reviewer", "beta")
+    reviewer.goto(ORIGIN + "/portal.html#beta")
+    click(reviewer, "Post to client portal")
+    pw.expect(reviewer.locator(".card")).to_contain_text("Wage statements")
+    issue(reviewer, "reviewer", "beta", expired=True)
+    with reviewer.expect_response(lambda r: r.url.endswith("/portal")) as response:
+        click(reviewer, "Post to client portal")
+    assert response.value.status == 401
+    pw.expect(reviewer.locator("#view")).to_be_empty(timeout=1200)
+    pw.expect(reviewer.locator("#client option")).to_have_count(0)
+    pw.expect(reviewer.locator("#msg")).to_contain_text("Sign in")
+    issue(reviewer, "reviewer", "beta")
+    click(reviewer, "Reload portal")
+    pw.expect(reviewer.locator(".card")).to_have_count(1)
+
+
+def test_removed_grant_clears_queue(sessions, gateway):
+    session, _ = sessions
+    issue, _ = gateway
+    reviewer = session("reviewer", "alpha", "beta")
+    reviewer.goto(ORIGIN + "/clients.html#firm")
+    pw.expect(reviewer.locator("#firm .casecard")).to_have_count(2)
+    issue(reviewer, "reviewer", "alpha")
+    with reviewer.expect_response(lambda r: "/beta/" in r.url) as response:
+        click(reviewer, "Refresh cases")
+    assert response.value.status == 403
+    pw.expect(reviewer.locator("#firm")).to_be_empty(timeout=1200)
+    pw.expect(reviewer.locator("#client option")).to_have_count(0)
+    pw.expect(reviewer.locator("#message")).to_contain_text("Access changed")
+    click(reviewer, "Reload workspace")
+    pw.expect(reviewer.locator("#firm .casecard")).to_have_count(1)
+    pw.expect(reviewer.locator("#firm")).not_to_contain_text("beta")
+
+
+def test_expired_session_stops_batch_upload(sessions, gateway):
+    session, _ = sessions
+    issue, _ = gateway
+    page = session("preparer", "alpha")
+    page.goto(ORIGIN + "/clients.html")
+    pw.expect(page.locator("#body")).to_contain_text("This case is empty")
+    page.locator("#files").set_input_files([
+        dict(name=name, mimeType="application/pdf", buffer=b"%PDF-test")
+        for name in ("one.pdf", "two.pdf")
+    ])
+    issue(page, "preparer", "alpha", expired=True)
+    sent = []
+    page.on("request", lambda r: sent.append(r.url) if "/clients/" in r.url else None)
+    click(page, "Store in client vault")
+    pw.expect(page.locator("#message")).to_contain_text("Sign in", timeout=1500)
+    pw.expect(page.locator("#upload")).to_be_hidden()
+    pw.expect(page.locator("#body")).to_be_empty()
+    assert len(sent) == 1 and sent[0].endswith("/intake")

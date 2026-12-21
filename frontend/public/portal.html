@@ -52,7 +52,16 @@ async function call(path,body,file=false){
  if(body!==undefined){opts.method='POST';if(body instanceof FormData)opts.body=body;
  else if(body!==null){opts.headers={'Content-Type':'application/json'};opts.body=JSON.stringify(body)}}
  const response=await fetch(path,opts);
- if(!response.ok)throw Error(({400:'Check the PDF format.',401:'Sign in through your firm.',403:'Access denied. Refresh your session.',404:'File unavailable.',409:'This request changed or the file role conflicts. Refresh before continuing.',413:'File or case size limit reached.',422:'Check your selection.',503:'Portal storage is unavailable.'})[response.status]||'Unable to complete the request.');
+ if(response.status===401||response.status===403){
+  state=null;drafts.clear();
+  $('view').replaceChildren();$('client').replaceChildren();
+  $('account').hidden=true;$('back').hidden=true;$('back').removeAttribute('href');
+  $('mode').textContent='Document portal';$('title').textContent='Check your access';
+  $('refresh').textContent='Reload portal';$('refresh').onclick=()=>location.reload();
+  throw Error(response.status===401?'Sign in through your firm, then reload the portal.':
+   'Access changed. Reload the portal to check your assignments.')
+ }
+ if(!response.ok)throw Error(({400:'Check the PDF format.',404:'File unavailable.',409:'This request changed or the file role conflicts. Refresh before continuing.',413:'File or case size limit reached.',422:'Check your selection.',503:'Portal storage is unavailable.'})[response.status]||'Unable to complete the request.');
  return file?response.blob():response.json()
 }
 async function run(fn){

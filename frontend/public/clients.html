@@ -16,7 +16,32 @@ const $=id=>document.getElementById(id),demo=location.pathname==='/sample',money
 let baseline=null,reason='',decisions={},seq=0,rights;
 function el(tag,parent,text,cls){const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;parent.append(a);return a}
 function table(parent,cols){const t=el('table',parent),r=el('tr',el('thead',t));for(const c of cols)el('th',r,c);return el('tbody',t)}
-async function request(url,options={}){const r=await fetch(url,{cache:'no-store',redirect:'error',...options});if(!r.ok)throw Error(({401:'Sign in through your firm’s identity provider.',403:'Access denied for this client.',409:'Case conflict. Reset preview and check the latest evidence and decisions.',503:'Private storage or authentication unavailable.'})[r.status]||'Unable to process request. Check document format and size.');return r.json()}
+let accessError='';
+function clearAccess(status){
+ if(accessError)return;
+ accessError=status===401?'Sign in through your firm, then reload the workspace.':
+  'Access changed. Reload the workspace to check your assignments.';
+ // Invalidate case loads and both queue workers before clearing their views.
+ ++seq;++batch;rights=null;receipts=[];previous=null;skipped.clear();clearDraft();
+ $('firm').hidden=true;$('firm').replaceChildren();$('firmLink').hidden=true;
+ $('body').replaceChildren();$('client').replaceChildren();$('client').disabled=true;
+ $('upload').reset();$('upload').hidden=true;
+ $('notice').textContent='Private review paused';
+ $('message').textContent=accessError;
+ document.querySelector('main').hidden=false;
+ $('reset').disabled=false;$('reset').textContent='Reload workspace';
+ $('reset').onclick=()=>location.reload()
+}
+async function request(url,options={}){
+ if(accessError)throw Error(accessError);
+ const r=await fetch(url,{cache:'no-store',redirect:'error',...options});
+ if(!demo&&(r.status===401||r.status===403))clearAccess(r.status);
+ if(accessError)throw Error(accessError);
+ if(!r.ok)throw Error(({409:'Case conflict. Reset preview and check the latest evidence and decisions.',503:'Private storage or authentication unavailable.'})[r.status]||'Unable to process request. Check document format and size.');
+ const data=await r.json();
+ if(accessError)throw Error(accessError);
+ return data
+}
 function showPaths(host,a){
  if(!a?.paths)return;
  const panel=el('section',host);el('h2',panel,'2025 · Schedule reconciliation');
@@ -60,7 +85,7 @@ function showJournal(host,l,docs){
     try{const data=await request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
      clearDraft();render(data);$('message').textContent='Recorded revision '+data.ledger.revision+'. Return remains under review.'}
     catch(e){$('message').textContent=e.message}
-    finally{host.inert=false;$('client').disabled=$('reset').disabled=$('upload').inert=false}
+    finally{host.inert=false;if(!accessError)$('client').disabled=$('reset').disabled=$('upload').inert=false}
    }
   }
  }
@@ -465,13 +490,15 @@ $('upload').onsubmit=async e=>{
    try{
     const r=await request('/v1/private/clients/'+encodeURIComponent(id)+'/2025/intake',{method:'POST',body:form});
     receipts.push({name:file.name,form:r.form,result:labels[r.status]||'Verify receipt'})
-   }catch(error){receipts.push({name:file.name,result:'Check upload · '+error.message,failed:true})}
+   }catch(error){if(accessError)break;receipts.push({name:file.name,result:'Check upload · '+error.message,failed:true})}
   }
  }finally{
-  $('upload').reset();clearDraft();await load();
-  $('client').disabled=$('reset').disabled=false;$('upload').hidden=false;
-  const failures=receipts.filter(x=>x.failed).length;
-  $('message').textContent=files.length+' checked · '+failures+' upload issues. '+$('message').textContent
+  if(!accessError){$('upload').reset();clearDraft();await load()}
+  if(!accessError){
+   $('client').disabled=$('reset').disabled=false;$('upload').hidden=false;
+   const failures=receipts.filter(x=>x.failed).length;
+   $('message').textContent=files.length+' checked · '+failures+' upload issues. '+$('message').textContent
+  }
  }
 };
 const demoWork=new Map(),sim={corrected:false,revised:false};
@@ -513,6 +540,7 @@ function board(){
  let rows=[],chosen='',fail='',pending=0;
  function endpoint(id){return '/v1/private/clients/'+encodeURIComponent(id)+'/2025/work'}
  function paint(){
+  if(accessError)return;
   const ready=rows.filter(r=>r.work),unavailable=rows.length-ready.length;
   banner.replaceChildren();
   for(const [label,n,hint] of [

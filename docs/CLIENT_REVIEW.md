@@ -116,4 +116,12 @@ python -m playwright install chromium
 python -m pytest -q tests/test_portal_browser.py
 ```
 
-Set `TAXGRAM_CHROMIUM` to use an existing Chromium executable. The checks route browser requests to in-process FastAPI test clients with synthetic principals and a temporary SQLite vault. They exercise the queue, reminder approval, correction and acceptance, case navigation and the sample portal. They do not exercise a deployed identity gateway.
+Set `TAXGRAM_CHROMIUM` to use an existing Chromium executable. The checks use isolated browser sessions, an in-process FastAPI app, a temporary SQLite database and temporary file storage. A test gateway supplies signed synthetic bearer tokens. The application verifies the signature and claims against a local test key set. Tests cover reminder approval, correction and acceptance, case navigation, access changes and sample portal isolation. They do not exercise a deployed identity gateway.
+
+### Session expiry and assignment changes
+
+Private API responses must return HTTP 401 for an expired session or 403 for denied access. Configure the gateway to return those statuses directly on API requests. A redirect to an HTML login page does not trigger these controls.
+
+On either response, the active page clears case details and client choices. The firm queue stops loading further cases and a batch upload stops before sending the next file. Already stored files remain in the vault. After signing in, reload the workspace and review receipts before retrying any uploads. A denied action is never replayed automatically.
+
+This behavior depends on the next API response. It does not detect expiry in an idle tab or sign the user out on other devices. Before using private data, repeat these checks on a protected staging service with separate test identities and the actual gateway.
