@@ -9,8 +9,8 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/v1/exercise")
-# Published Single table cells, lower inclusive, upper exclusive.
-ROWS = {2025: (42750, 42800, 4895), 2026: (42400, 42450, 4843)}
+from .single_tables import TABLES
+ROWS = tuple(TABLES)
 
 
 @dataclass(frozen=True)
@@ -26,14 +26,14 @@ class Rule:
 
 def construct(year: int) -> dict[str, Rule]:
     """Construct a schema from IRS rules alone. No case data is accepted."""
-    lo, hi, tax = ROWS[year]
+    lo, hi = 0, 100000
     prior = "https://www.irs.gov/pub/irs-prior/"
     form = f"{prior}f1040--{year}.pdf"
     schedule = f"{prior}f1040s1a--{year}.pdf"
-    table = (f"{prior}i1040gi--2025.pdf#page=73" if year == 2025
-             else "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf#page=7")
+    table = (f"{prior}i1040gi--2025.pdf#page=68" if year == 2025
+             else "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf#page=2")
     rules: dict[str, Rule] = {}
-    bands = ((lo - 50, lo, 4889 if year == 2025 else 4837), (lo, hi, tax))
+    bands = tuple((a,b,c) for a,b,c,_ in TABLES[year])
 
     def add(key: str, label: str, op: str, *inputs: str, value: int | None = None) -> None:
         source = schedule if key.startswith("S") else form
@@ -41,7 +41,7 @@ def construct(year: int) -> dict[str, Rule]:
         if op == "input":
             source, loc = "", "From-Account"
         if key == "16":
-            source, loc = table, f"{year} Single · {lo-50:,} to under {hi:,}"
+            source, loc = table, f"{year} Single · {lo:,} to under {hi:,}"
         if key in rules:
             raise ValueError(key)
         rules[key] = Rule(label, op, inputs, source, loc, value, bands if key == "16" else ())
@@ -177,7 +177,7 @@ def traverse(year, stage, target, facts, scenario, conflicts, effective):
                 "standard": "Basic deduction eligibility declaration",
                 "none": "Explicit exclusion of other amounts"}
     for k, rule in graph.items():
-        item = asdict(rule)
+        item = asdict(rule) if not rule.intervals else dict(vars(rule),intervals=())
         if k in evidence:
             item["locator"] = evidence[k]
         elif k != "16":
@@ -214,7 +214,11 @@ def traverse(year, stage, target, facts, scenario, conflicts, effective):
 
     if stage == "run":
         visit(target)
-    return dict(year=year, version=window["version"], effective=effective, edges=edges, stage=stage, target=target,
+    hit = None
+    if "16" in values and "15" in values:
+        a,b,tax,page = next(row for row in TABLES[year] if row[0]<=values["15"]<row[1])
+        hit=dict(band=[a,b,tax],page=page,source=graph["16"].source.split("#")[0]+f"#page={page}")
+    return dict(table_hit=hit, year=year, version=window["version"], effective=effective, edges=edges, stage=stage, target=target,
                 case=None if stage == "schema" else scenario,
                 conflicts=conflicts,
                 order=order, blockers=blocks, values=values, nodes=nodes,
@@ -246,7 +250,7 @@ def comparison(scenario: Literal["alex", "missing", "conflict", "correction"] = 
                           change=right-left if None not in (left, right) else None))
     return dict(lines=lines, scenario=scenario,
                 status="blocked" if any(s["blockers"] for s in snapshots.values()) else "complete",
-                sources=[GRAPHS[y]["16"].source for y in ROWS])
+                sources=[(snapshots[y]["table_hit"] or {}).get("source",GRAPHS[y]["16"].source) for y in ROWS])
 
 
 class Snapshot(BaseModel):
@@ -283,4 +287,17 @@ def sandbox(year: int, timeline: Timeline, target: str = "",
     response = traverse(year, stage, target or ("24" if year == 2025 else "24a"),
                         facts, "sandbox", {}, timeline.effective)
     response.update(revision=len(history), history=history)
+    from .atlas import exercise
+    previous = (traverse(year, stage, response["target"], history[-2], "sandbox", {}, timeline.effective)
+                if len(history) > 1 and stage == "run" else None)
+    response["graph"] = exercise(response, previous)
     return response
+
+
+@router.get("/atlas/{year}")
+def atlas(year: int, stage: Literal["schema", "bound", "run"] = "schema",
+          scenario: Literal["alex", "missing", "conflict", "correction"] = "alex"):
+    from .atlas import exercise
+    snapshot = inspect_field(year, stage, scenario)
+    baseline = inspect_field(year, "run") if stage == "run" and scenario == "correction" else None
+    return exercise(snapshot, baseline)

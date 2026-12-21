@@ -9,6 +9,7 @@ import sqlite3
 import zipfile
 from decimal import Decimal
 from pathlib import Path
+from .return_paths import analyze, parse_path
 
 
 
@@ -77,7 +78,7 @@ def extract(blob, role):
         if value is not None:
             facts[line] = dict(box=box, slot=slot, cents=value)
     return dict(form=kind, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
-                facts=facts, role=role, review=True)
+                facts=facts, role=role, review=True, path=parse_path(kind, role, fields, text))
 
 
 def ingest(db, archive):
@@ -125,7 +126,7 @@ def reconcile(case, docs):
                            references=[d["revision"] for d in refs], candidate_cents=amount,
                            expected_cents=expected, status="blocked" if None in (amount, expected)
                            else "match" if amount == expected else "difference"))
-    return dict(case=case, year=2025, documents=docs, checks=checks,
+    return dict(case=case, year=2025, documents=docs, checks=checks, analysis=analyze(docs),
                 scope="Partial input sums only. Review all documents and possible duplicate or corrected forms before use. No filing.")
 
 
@@ -139,7 +140,7 @@ def preview(client, records, decisions):
     result["documents"] = items
     result["tasks"] = []
     for d in items:
-        if not d["facts"] and d["decision"] != "exclude":
+        if not d["facts"] and not d.get("path") and d["decision"] != "exclude":
             result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
     for check in result["checks"]:
         line = check["line"]

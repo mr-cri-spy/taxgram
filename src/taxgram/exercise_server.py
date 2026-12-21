@@ -7,7 +7,12 @@ app = FastAPI(title="TaxGram | Synthetic Form 1040")
 app.include_router(router)
 
 
+@app.get("/atlas.html", include_in_schema=False)
 @app.get("/", include_in_schema=False)
+def atlas_home() -> FileResponse:
+    return FileResponse("atlas.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/trace.html", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse("trace.html", headers={"Cache-Control": "no-store"})
@@ -59,3 +64,33 @@ def sample_review(second: bool = False, original: bool = False, corrected: bool 
             elif (original, corrected)[i-1]:
                 decisions[key] = "include"
     return preview("Sample B" if second else "Sample A", records, decisions)
+
+
+@app.get("/sample/schedules")
+def sample_schedules():
+    """Fictional two-lot exercise with a date difference and an unresolved rental loss."""
+    from .private_case import preview
+    rows = [
+        ("FORM 1099-B", dict(code="A", acquired="2025-01-09", sold="2025-08-12",
+                             proceeds=670000, basis=550000, supported=True)),
+        ("FORM 1099-B", dict(code="D", acquired="2022-04-06", sold="2025-10-15",
+                             proceeds=910000, basis=680000, supported=True)),
+        ("1099-DIV", {"DIV 2a":25000}),
+        ("SCHEDULE K-1", {"1":3200000,"2":0,"3":0,"4a":600000,"4b":0,"4c":600000}),
+        ("SCHEDULE K-1", {"1":0,"2":-370000,"3":0,"4a":0,"4b":0,"4c":0}),
+        ("FORM 8949", dict(reference={"8949 A":120000,"8949 D":230000},
+                           dates={"A":["2025-01-09","2025-08-11",670000,550000],
+                                  "D":["2022-04-06","2025-10-15",910000,680000]})),
+        ("SCHEDULE D", dict(reference={"D 1b":120000,"D 7":120000,"D 8b":230000,
+                                       "D 13":25000,"D 15":255000,"D 16":375000})),
+        ("SCHEDULE E", dict(reference={"E 30":3800000,"E 32":3800000,"E 41":3800000})),
+        ("SCHEDULE 1", dict(reference={"Sch 1 5":3800000,"Sch 1 10":3800000})),
+        ("1040", dict(reference={"1040 7a":375000,"1040 8":3800000})),
+    ]
+    records = {str(i):dict(revision=i,digest=str(i),form=form,filename=form,role="input" if i<=5 else "reference",
+                           facts={},path=path) for i,(form,path) in enumerate(rows,1)}
+    report = preview("Schedules", records, {key:"include" for key in records})
+    report.update(checks=[],tasks=[])
+    from .atlas import review_graph
+    report["graph"] = review_graph(report)
+    return report

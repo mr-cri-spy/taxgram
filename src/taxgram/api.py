@@ -33,6 +33,8 @@ from .schedule_f import SCHEDULEF_2025
 
 app = FastAPI(title="TaxGram", version="0.1.0", description="Source-backed US tax intelligence platform")
 app.include_router(exercise_router)
+from .exercise_server import sample_schedules
+app.get("/sample/schedules")(sample_schedules)
 app.include_router(review_router)
 graph = build_form1040_candidate_graph()
 
