@@ -1,5 +1,7 @@
 """Read-only, synthetic 1040 exercise. No connection to the production approval ledger."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import date
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from graphlib import TopologicalSorter
 from types import MappingProxyType
 from typing import Literal
@@ -156,6 +158,38 @@ def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema"
         facts["interest"] = 450
     elif scenario != "alex":
         facts.pop("interest", None)
+    conflicts = {"interest": [500, 550]} if stage != "schema" and scenario == "conflict" else {}
+    return traverse(year, stage, target, facts, scenario, conflicts, date(year, 12, 31))
+
+
+def traverse(year, stage, target, facts, scenario, conflicts, effective):
+    graph = GRAPHS[year]
+    if not date(year, 1, 1) <= effective < date(year + 1, 1, 1):
+        raise HTTPException(422, "Date outside graph version")
+    if target not in graph:
+        raise HTTPException(404, "Unknown field")
+    window = dict(valid_from=f"{year}-01-01", valid_until=f"{year+1}-01-01",
+                  version=f"{year}.exercise.4")
+    nodes, edges = {}, []
+    evidence = {"wages": "W-2 box 1", "interest": "1099-INT box 1",
+                "premium": "Qualified premium included in wages",
+                "eligible": "Filing status and SSN declaration",
+                "standard": "Basic deduction eligibility declaration",
+                "none": "Explicit exclusion of other amounts"}
+    for k, rule in graph.items():
+        item = asdict(rule)
+        if k in evidence:
+            item["locator"] = evidence[k]
+        elif k != "16":
+            if k.startswith("S"):
+                page = (2 if k == "S38" else 1) if year == 2025 else (1 if k in ("S1", "S3") else 3 if k == "S44" else 2)
+            else:
+                page = 2 if k == "11b" or int("".join(c for c in k if c.isdigit())) >= 12 else 1
+            item["source"] += f"#page={page}"
+        nodes[k] = dict(**item, **window, id=f"{year}/{k}")
+        for dep in rule.inputs:
+            edges.append(dict(upstream=f"{year}/{dep}", downstream=f"{year}/{k}",
+                              relation="feeds", **window))
     order: list[str] = []
     values = dict(facts)
     blocks: dict[str, str] = {}
@@ -169,7 +203,7 @@ def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema"
         order.append(key)
         if rule.operation == "input":
             if key not in values:
-                blocks[key] = "Conflicting interest records" if scenario == "conflict" else "Missing interest"
+                blocks[key] = "Conflicting interest records" if key in conflicts else "Missing " + key
         elif any(d in blocks for d in rule.inputs):
             blocks[key] = "Blocked by " + ", ".join(d for d in rule.inputs if d in blocks)
         else:
@@ -180,10 +214,10 @@ def inspect_field(year: int, stage: Literal["schema", "bound", "run"] = "schema"
 
     if stage == "run":
         visit(target)
-    return dict(year=year, version=f"{year}.exercise.3", stage=stage, target=target,
+    return dict(year=year, version=window["version"], effective=effective, edges=edges, stage=stage, target=target,
                 case=None if stage == "schema" else scenario,
-                conflicts={"interest": [500, 550]} if stage != "schema" and scenario == "conflict" else {},
-                order=order, blockers=blocks, values=values, nodes=dict(graph),
+                conflicts=conflicts,
+                order=order, blockers=blocks, values=values, nodes=nodes,
                 status=("blocked" if blocks else "complete") if order else stage,
                 scope="Synthetic single-filer exercise only. No filing or professional approval.")
 
@@ -213,3 +247,40 @@ def comparison(scenario: Literal["alex", "missing", "conflict", "correction"] = 
     return dict(lines=lines, scenario=scenario,
                 status="blocked" if any(s["blockers"] for s in snapshots.values()) else "complete",
                 sources=[GRAPHS[y]["16"].source for y in ROWS])
+
+
+class Snapshot(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    wages: StrictInt | None = Field(default=None, ge=0, le=150000)
+    interest: StrictInt | None = Field(default=None, ge=0, le=1500)
+    premium: StrictInt | None = Field(default=None, ge=0, le=150000)
+    confirmed: bool = Field(default=False, strict=True)
+
+
+class Timeline(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    effective: date
+    revisions: list[Snapshot] = Field(max_length=50)
+    revision: StrictInt = Field(ge=0, le=50)
+
+
+@router.post("/sandbox/{year}")
+def sandbox(year: int, timeline: Timeline, target: str = "",
+            stage: Literal["schema", "bound", "run"] = "run") -> dict:
+    """Stateless replay of full replacement snapshots. Revision zero is always blank."""
+    if year not in GRAPHS or timeline.revision > len(timeline.revisions):
+        raise HTTPException(422, "Invalid year or revision")
+    facts = {}
+    history = []
+    if stage != "schema":
+        for snapshot in timeline.revisions[:timeline.revision]:
+            facts = snapshot.model_dump(exclude_none=True)
+            if facts.pop("confirmed"):
+                facts.update(eligible=1, standard=1, none=0)
+            if facts.get("premium", 0) > facts.get("wages", 150000):
+                raise HTTPException(422, "Overtime cannot exceed wages")
+            history.append(dict(facts))
+    response = traverse(year, stage, target or ("24" if year == 2025 else "24a"),
+                        facts, "sandbox", {}, timeline.effective)
+    response.update(revision=len(history), history=history)
+    return response
