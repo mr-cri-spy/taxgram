@@ -494,10 +494,10 @@ function board(){
  const filter=el('div',host,null,'row controls');
  const query=el('input',filter);query.placeholder='Find client or reviewer';query.setAttribute('aria-label','Find client or reviewer');
  const view=el('select',filter);view.setAttribute('aria-label','Filter cases');
- for(const s of ['All cases','Priority','Mine','Submitted','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
+ for(const s of ['All cases','Priority','Mine','Submitted','Reminders due','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
  const total=el('small',filter);
  el('small',host,'Client follow-up · 7+ days awaiting documents. Review backlog · 2+ days awaiting staff. Oldest first in these views.');
- const ageField={'Client follow-up':'client_days','Review backlog':'review_days',Submitted:'review_days'};
+ const ageField={'Reminders due':'client_days','Client follow-up':'client_days','Review backlog':'review_days',Submitted:'review_days'};
  const layout=el('div',host,null,'boardgrid'),list=el('div',layout),panel=el('section',layout);
  let rows=[],chosen='',fail='',pending=0;
  function endpoint(id){return '/v1/private/clients/'+encodeURIComponent(id)+'/2025/work'}
@@ -516,7 +516,7 @@ function board(){
   const q=query.value.trim().toLowerCase(),v=view.value;
   const rank=r=>!r.work?-2:r.work.stage==='Recheck'?-1:({Priority:0,Review:1,Intake:2,Matched:3})[r.priority];
   const filtered=rows.filter(r=>(r.client+' '+(r.work?.owner||'')).toLowerCase().includes(q)&&
-   (v==='All cases'||v==='Client follow-up'&&r.portal?.client_days>=7||
+   (v==='All cases'||v==='Reminders due'&&r.portal?.reminders_due>0||v==='Client follow-up'&&r.portal?.client_days>=7||
     v==='Review backlog'&&r.portal?.review_days>=2||v==='Submitted'&&r.portal?.submitted>0||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
    .sort((a,b)=>(b.portal?.[ageField[v]]??-1)-(a.portal?.[ageField[v]]??-1)||rank(a)-rank(b)||(b.holds?.length||0)-(a.holds?.length||0)||a.client.localeCompare(b.client));
   total.textContent=filtered.length+' shown';
@@ -532,6 +532,7 @@ function board(){
    el('div',b,(w.mine?'You':w.owner||'No reviewer')+' · '+w.stage);
    const meta=el('div',b,null,'row');el('small',meta,row.documents+' active docs · '+row.questions.length+' client questions');
    el('small',meta,row.matched+'/'+row.checks+' basic checks','right');
+   if(row.portal?.reminders_due)el('strong',b,row.portal.reminders_due+' due for reminder approval','tag');
    if(row.portal?.submitted)el('strong',b,row.portal.submitted+' awaiting review','tag');
    for(const [field,label,limit] of [['client_days','Awaiting client',7],['review_days','Awaiting review',2]]){
     const days=row.portal?.[field];
@@ -598,7 +599,7 @@ function board(){
      if(!demoWork.has(r.client))demoWork.set(r.client,{owner:null,mine:false,editable:true,stage:'Unassigned',history:[]});
      // Illustrative queue ages only. The standalone portal sandbox resets separately.
      r.portal=({
-      'Sample A':{waiting:1,submitted:1,accepted:0,client_days:7,review_days:2},
+      'Sample A':{waiting:1,submitted:1,accepted:0,reminders_due:1,client_days:7,review_days:2},
       'Sample B':{waiting:1,submitted:0,accepted:0,client_days:12,review_days:null},
       Schedules:{waiting:0,submitted:1,accepted:1,client_days:null,review_days:1}
      })[r.client];

@@ -133,3 +133,50 @@ def test_queue_age_uses_full_days_and_oldest_open_request():
     assert queue_summary([rows[0]], now)["client_days"] == 6
     assert queue_summary([rows[-1]], now)["review_days"] == 1
     assert queue_summary([event("Requested", -1)], now)["client_days"] == 0
+
+
+def test_reminder_approval_history_and_cooldown(session):
+    c, login = session
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+    login("reviewer")
+    with patch("taxgram.portal.datetime", wraps=datetime) as clock:
+        clock.now.return_value = start
+        assert act(c, "request", 0).status_code == 200
+        clock.now.return_value = start + timedelta(days=7, seconds=-1)
+        assert act(c, "remind", 1).status_code == 409
+        clock.now.return_value = start + timedelta(days=7)
+        assert c.post(base+"/work").json()["portal"]["reminders_due"] == 1
+        for role in ["taxpayer", "preparer"]:
+            login(role)
+            assert act(c, "remind", 1).status_code == 403
+        login("reviewer")
+        assert act(c, "remind", 1, reason="custom").status_code == 422
+        assert act(c, "remind", 1, files=["abc"]).status_code == 422
+        assert act(c, "remind", 1).json()["history"][0]["action"] == "Reminder posted"
+        assert act(c, "remind", 1).status_code == 409
+        assert act(c, "remind", 2).status_code == 409
+        q = c.post(base+"/work").json()["portal"]
+        assert q["client_days"] == 7 and q["reminders_due"] == 0
+        login("taxpayer")
+        response = c.post(url)
+        assert response.json()["requests"][0]["reminded"]
+        assert not response.json()["history"] and "private-actor" not in response.text
+        login("reviewer", firm="other")
+        assert c.post(url).json()["history"] == []
+        login("reviewer")
+        clock.now.return_value = start + timedelta(days=14)
+        assert act(c, "remind", 2).status_code == 200
+        assert c.post(base+"/work").json()["portal"]["client_days"] == 14
+        login("taxpayer")
+        f = upload(c)
+        assert act(c, "submit", 3, files=[f]).status_code == 200
+        login("reviewer")
+        clock.now.return_value += timedelta(days=8)
+        assert act(c, "remind", 4).status_code == 409
+        assert act(c, "return", 4, reason=REASONS[0]).status_code == 200
+        clock.now.return_value += timedelta(days=7)
+        data = act(c, "remind", 5).json()
+        row = data["requests"][0]
+        assert row["reason"] == REASONS[0] and row["files"] == [f]
+        assert row["state"] == "Correction" and not row["reminder_due"]
+        assert sorted(e["revision"] for e in data["history"]) == list(range(1, 7))

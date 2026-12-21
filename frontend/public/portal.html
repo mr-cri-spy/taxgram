@@ -40,10 +40,11 @@ const button=(p,text,fn,cls)=>{const b=el(p,'button',text,cls);b.type='button';b
 let state,busy=false;
 const drafts=new Map();
 function example(){
- return {staff:false,reviewer:false,topics:{wages:['Wage statements','Include your current W-2s and any corrected statements.'],trades:['Broker confirmations','Include purchase and sale dates, proceeds and cost basis.'],interest:['Bank interest','Include a 1099-INT for each bank that issued one.'],gifts:['Donation receipts','Include dated acknowledgments and any annual statements.']},
+ const start=new Date(Date.now()-8*86400000).toISOString();
+ return {history:[{topic:'wages',revision:1,action:'Requested',recorded:start,actor:'Demo reviewer',file_count:0}],staff:false,reviewer:false,topics:{wages:['Wage statements','Include your current W-2s and any corrected statements.'],trades:['Broker confirmations','Include purchase and sale dates, proceeds and cost basis.'],interest:['Bank interest','Include a 1099-INT for each bank that issued one.'],gifts:['Donation receipts','Include dated acknowledgments and any annual statements.']},
  reasons:['Include all pages','Use the requested tax year','Upload a legible copy','Provide the corrected statement'],
  documents:{broker:'Broker-confirmations.pdf',bank:'Interest-statement.pdf'},
- requests:[{topic:'wages',state:'Requested',revision:1,files:[]},{topic:'trades',state:'Submitted',revision:2,files:['broker']},{topic:'interest',state:'Accepted',revision:3,files:['bank']}]}
+ requests:[{topic:'wages',state:'Requested',revision:1,files:[],recorded:start,since:start,reminder_due:true},{topic:'trades',state:'Submitted',revision:2,files:['broker']},{topic:'interest',state:'Accepted',revision:3,files:['bank']}]}
 }
 const base=()=>'/v1/private/clients/'+encodeURIComponent($('client').value)+'/2025';
 async function call(path,body,file=false){
@@ -70,10 +71,14 @@ function change(r,action,files=[],reason=null){
   if(demo){
    if(action==='request')state.requests.push(r);
    if(action==='submit')r.files=files;
-   r.state=({request:'Requested',submit:'Submitted',accept:'Accepted',return:'Correction',reopen:'Correction'})[action];
-   r.reason=reason;r.revision++;r.recorded=new Date().toISOString()
+   r.reminded=action==='remind';r.reminder_due=false;
+   if(!r.reminded)r.state=({request:'Requested',submit:'Submitted',accept:'Accepted',return:'Correction',reopen:'Correction'})[action];
+   r.revision++;r.recorded=new Date().toISOString();
+   if(!r.reminded){r.reason=reason;r.since=r.recorded}
+   state.history.unshift({topic:r.topic,revision:r.revision,action:r.reminded?'Reminder posted':r.state,
+    recorded:r.recorded,actor:state.staff?'Demo reviewer':'Demo client',reason:r.reason,file_count:r.files.length})
   }else state=await call(base()+'/portal',body);
-  drafts.delete(r.topic+'-'+body.revision);paint();return action==='submit'?'Submitted for review.':action==='request'?'Request posted in the portal.':'Request updated.'
+  drafts.delete(r.topic+'-'+body.revision);paint();return action==='remind'?'Reminder posted in the client portal.':action==='submit'?'Submitted for review.':action==='request'?'Request posted in the portal.':'Request updated.'
  })
 }
 function download(id){
@@ -125,7 +130,18 @@ function card(parent,r){
  el(header,'span',({Requested:'Action needed',Correction:'Correction needed',Submitted:'In review',Accepted:'Accepted'})[r.state],'right tag '+r.state);
  el(c,'p',state.topics[r.topic][1]);
  if(r.reason)el(c,'p','Requested change · '+r.reason,'tag Correction');
- if(r.recorded)el(c,'small','Updated '+new Date(r.recorded).toLocaleString());
+ if(r.recorded)el(c,'small',(r.reminded?'Waiting since ':'Updated ')+new Date(r.since||r.recorded).toLocaleString());
+ const reminder='Reminder · Please provide '+state.topics[r.topic][0].toLowerCase()+' for 2025.'+(r.reason?' '+r.reason+'.':'');
+ if(r.reminded){
+  el(c,'p',reminder,'tag Correction');
+  el(c,'small','Posted '+new Date(r.recorded).toLocaleString())
+ }
+ if(state.reviewer&&r.reminder_due){
+  const draft=el(c,'div',null,'box');
+  el(draft,'strong','Reminder ready for approval');el(draft,'p',reminder);
+  el(draft,'small','Visible in this portal only. No email will be sent.');
+  button(draft,'Approve and post reminder',()=>change(r,'remind'))
+ }
  for(const id of r.files){
   const row=el(c,'div',null,'row file');el(row,'span',(r.state==='Correction'?'Previous · ':'')+(state.documents[id]||'File unavailable'));
   if(state.staff&&!demo&&state.documents[id])button(row,'Download PDF',()=>download(id),'light')
@@ -163,6 +179,16 @@ function paint(){
   const preview=el(create,'p');topic.onchange=()=>preview.textContent=state.topics[topic.value]?.[1]||'All request types are in use.';topic.onchange();
   button(create,'Post to client portal',()=>change({revision:0,topic:topic.value,files:[]},'request')).disabled=!topic.value;
   el(create,'small','Visible in this client’s portal. No email is sent.')
+ }
+ if(state.staff){
+  const log=el(aside,'details',null,'box');
+  el(log,'summary','Request activity · '+(state.history||[]).length);
+  for(const e of state.history||[]){
+   const item=el(log,'div',null,'file');
+   el(item,'strong',state.topics[e.topic][0]+' · '+e.action);
+   el(item,'p',e.actor+' · '+new Date(e.recorded).toLocaleString());
+   el(item,'small','Revision '+e.revision+' · '+e.file_count+' files'+(e.reason?' · '+e.reason:''))
+  }
  }
  const library=el(aside,'div',null,'box');el(library,'h2','Files on record · '+Object.keys(state.documents).length);
  for(const label of Object.values(state.documents))el(library,'div',label,'file');

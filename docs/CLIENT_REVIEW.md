@@ -92,3 +92,14 @@ Private setup uses the protected service and identity gateway described above. A
 Open /portal.html or use Document requests in the firm queue. A reviewer selects a predefined topic and posts the request to that case. No email is sent. Preparers have read access. The taxpayer can upload PDFs and select one or more current case inputs. Upload stores each document immediately. Submit for review attaches the selected set to the specific topic. Refresh or changing clients clears unsent selections while preserving uploaded documents. A reviewer can accept a submission, return it with a fixed reason or reopen an accepted request. Submitting a correction replaces the request's attachment list. Prior events and originals are retained. The private workflow records the actor, UTC time and revision and rejects stale transitions. Only request fields, safe filenames and scoped attachment identifiers are shown to the client.
 
 Use the Submitted filter in the private firm queue to find new responses. Refresh after activity elsewhere. Acceptance and request counts measure collection progress only. Reviewers must still resolve document selections and tax treatment independently. A portal response does not automatically exclude previous evidence, clear graph holds or approve filing.
+
+
+### Reviewer-approved reminders
+
+Refresh the firm queue and select **Reminders due**. Open Document requests to preview each reminder. **Approve and post reminder** publishes it immediately on that request in the client portal. Clients see the reminder on their next load or refresh. The pilot sends no email or SMS and runs no background job.
+
+The server computes eligibility on read and checks again at approval. Requested and correction items qualify after seven full days in UTC. Each approval starts a new seven-day reminder interval. The original waiting time stays visible under Client follow-up. Submission ends that waiting period. If a revision changes while you are working, refresh before retrying.
+
+Staff can expand **Request activity** to see the case’s request revisions, actors, times, correction reasons and attachment counts. Clients receive no staff history. A reminder appends a revision with the same open state, reason and attachment IDs. Reserve consecutive identical open states for this action. No schema migration is required for an existing portal.
+
+In the synthetic /portal walkthrough, switch to reviewer, approve the wage reminder and switch back to client. Restart clears the example.
