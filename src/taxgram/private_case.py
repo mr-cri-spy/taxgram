@@ -10,7 +10,7 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 from .return_paths import analyze, parse_path
-from .intake import identity, signals, intake_findings, LINES
+from .intake import identity, signals, intake_findings, LINES, source_comparisons
 
 
 
@@ -406,6 +406,7 @@ def preview(client, records, decisions):
     items = list(records.values())
     for item in items:
         item["decision"] = decisions.get(item["digest"], "pending")
+    comparisons = source_comparisons(items)
     findings=intake_findings(items)
     held={f["document"] for f in findings if f["held"]}
     blocked={line for f in findings if f["held"]
@@ -420,11 +421,25 @@ def preview(client, records, decisions):
                 if d["revision"] in held and d["form"]=="FORM 1099-B" else d for d in active]
     result = reconcile(client, active)
     result["intake"]=findings
+    result["comparisons"] = comparisons
     result["documents"] = items
     result["tasks"] = []
     for d in items:
         if not d["facts"] and not d.get("path") and not d.get("observations") and not d.get("checklist") and d["decision"] != "exclude":
             result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
+    # A partial replacement must not turn a different payer's subtotal into a match.
+    retained = {d["revision"] for d in active}
+    for group in comparisons:
+        for field in group["fields"]:
+            if all(value is None for value in field["amounts"]):
+                continue
+            for number, value in zip(group["documents"], field["amounts"]):
+                if number in retained and value is None:
+                    blocked.add(field["line"])
+                    result["tasks"].append(
+                        f"Check document #{number} for line {field['line']}. "
+                        "A related statement has a value but this box could not be read."
+                    )
     for check in result["checks"]:
         line = check["line"]
         for role, key in (("input", "candidate_cents"), ("reference", "expected_cents")):

@@ -125,3 +125,11 @@ Private API responses must return HTTP 401 for an expired session or 403 for den
 On either response, the active page clears case details and client choices. The firm queue stops loading further cases and a batch upload stops before sending the next file. Already stored files remain in the vault. After signing in, reload the workspace and review receipts before retrying any uploads. A denied action is never replayed automatically.
 
 This behavior depends on the next API response. It does not detect expiry in an idle tab or sign the user out on other devices. Before using private data, repeat these checks on a protected staging service with separate test identities and the actual gateway.
+
+### Compare statements and trace the line preview
+
+Open the synthetic `/sample` case. Choose **Preview #1 only** to compare the original wages with the preparer copy. Choose **Preview #2 only** to see wages rise by $500 while withholding stays at $5,100. Each line links to the contributing document numbers and the comparison copy. **Reset this pair** restores its saved selections or the initial pending state. Neither preview records a decision.
+
+In private staff review, the comparison groups supported W-2, 1099-INT and 1099-DIV inputs linked by the existing payer and recipient check. Upload order does not establish a replacement. Check the account, year and correction status. For separate accounts, choose the appropriate decisions individually in the register. A pair preview updates both whole-document selections and leaves unrelated decisions in place. Use the reviewer history panel to record the changes with a reason. The earlier document remains available for comparison after exclusion.
+
+If a retained statement lacks a box found on a related statement, the line remains on hold even when other inputs match the copy. An explicit zero is a value. Groups of three or more, incomplete pairs and 1099-DIV pairs with changed or unknown box 2a require individual review. W-2c remains a manual workflow. A match is limited to the mapped source amounts and does not approve a return.
