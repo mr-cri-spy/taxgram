@@ -15,6 +15,7 @@ from .persistence import evidence_documents as documents
 from .private_case import extract, preview
 from .review_ledger import journal
 from .investigation import Scenario, catalog, investigate
+from .answers import answer_book
 
 router = APIRouter(prefix="/v1/private")
 STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
@@ -129,6 +130,7 @@ def build_review(client, body, principal, saving=False):
     report["ledger"] = ledger
     report["graph"] = review_graph(report)
     report["lab"] = catalog(report)
+    report["answers"] = answer_book(report)
     return report
 
 

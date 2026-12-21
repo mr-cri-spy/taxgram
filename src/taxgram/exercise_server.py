@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from .field_lab import router, inspect_field
 from .investigation import Scenario, catalog, investigate
+from .answers import answer_book
 
 app = FastAPI(title="TaxGram | Synthetic Form 1040")
 app.include_router(router)
@@ -64,7 +65,11 @@ def sample_review(second: bool = False, original: bool = False, corrected: bool 
                 decisions[key] = "exclude"
             elif (original, corrected)[i-1]:
                 decisions[key] = "include"
-    return preview("Sample B" if second else "Sample A", records, decisions)
+    from .atlas import review_graph
+    report = preview("Sample B" if second else "Sample A", records, decisions)
+    report["graph"] = review_graph(report)
+    report["answers"] = answer_book(report)
+    return report
 
 
 @app.get("/sample/schedules")
@@ -133,6 +138,7 @@ def sample_schedules(revised: bool = False, support: bool = False):
     from .atlas import review_graph
     report["graph"] = review_graph(report)
     report["lab"] = catalog(report)
+    report["answers"] = answer_book(report)
     return report
 
 

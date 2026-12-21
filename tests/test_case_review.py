@@ -96,7 +96,7 @@ def test_scoped_review(tmp_path):
         login("firm", TaxGramRole.TAXPAYER)
         result = c.post(path + "/a/2025", json={}).json()
         assert c.post(path+"/a/2025/investigate",json=sim).status_code == 403
-        assert "lab" not in result
+        assert "lab" not in result and "answers" not in result
         assert len(result["documents"]) == 2 and "ledger" not in result
         assert "facts" not in result["documents"][0] and "checks" not in result
         assert c.post(path + "/a/2025", json={"decisions":{"x":"include"}}).status_code == 403
