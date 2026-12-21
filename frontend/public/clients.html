@@ -494,8 +494,10 @@ function board(){
  const filter=el('div',host,null,'row controls');
  const query=el('input',filter);query.placeholder='Find client or reviewer';query.setAttribute('aria-label','Find client or reviewer');
  const view=el('select',filter);view.setAttribute('aria-label','Filter cases');
- for(const s of ['All cases','Priority','Mine','Submitted','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
+ for(const s of ['All cases','Priority','Mine','Submitted','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
  const total=el('small',filter);
+ el('small',host,'Client follow-up · 7+ days awaiting documents. Review backlog · 2+ days awaiting staff. Oldest first in these views.');
+ const ageField={'Client follow-up':'client_days','Review backlog':'review_days',Submitted:'review_days'};
  const layout=el('div',host,null,'boardgrid'),list=el('div',layout),panel=el('section',layout);
  let rows=[],chosen='',fail='',pending=0;
  function endpoint(id){return '/v1/private/clients/'+encodeURIComponent(id)+'/2025/work'}
@@ -509,13 +511,14 @@ function board(){
    ['Triaged',ready.filter(r=>r.work.stage==='Triaged').length,'Workflow only · no filing approval']]){
    const tile=el('div',banner);el('span',tile,label);el('strong',tile,n);el('small',tile,hint)
   }
-  msg.textContent=fail||(pending?'Loading '+pending+' remaining cases…':demo?'Synthetic firm · Assignments reset on reload. No messages are sent.':'Assigned cases only · Based on saved selections. Refresh after new evidence or decisions.');
+  msg.textContent=fail||(pending?'Loading '+pending+' remaining cases…':demo?'Synthetic firm · Request ages are examples independent of the portal demo. Assignments reset on reload. No messages are sent.':'Assigned cases only · Based on saved selections. Refresh after new evidence or decisions.');
   list.replaceChildren();panel.replaceChildren();
   const q=query.value.trim().toLowerCase(),v=view.value;
   const rank=r=>!r.work?-2:r.work.stage==='Recheck'?-1:({Priority:0,Review:1,Intake:2,Matched:3})[r.priority];
   const filtered=rows.filter(r=>(r.client+' '+(r.work?.owner||'')).toLowerCase().includes(q)&&
-   (v==='All cases'||v==='Submitted'&&r.portal?.submitted>0||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
-   .sort((a,b)=>rank(a)-rank(b)||(b.holds?.length||0)-(a.holds?.length||0)||a.client.localeCompare(b.client));
+   (v==='All cases'||v==='Client follow-up'&&r.portal?.client_days>=7||
+    v==='Review backlog'&&r.portal?.review_days>=2||v==='Submitted'&&r.portal?.submitted>0||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
+   .sort((a,b)=>(b.portal?.[ageField[v]]??-1)-(a.portal?.[ageField[v]]??-1)||rank(a)-rank(b)||(b.holds?.length||0)-(a.holds?.length||0)||a.client.localeCompare(b.client));
   total.textContent=filtered.length+' shown';
   if(!filtered.some(r=>r.client===chosen))chosen=filtered[0]?.client;
   panel.hidden=!chosen;
@@ -529,7 +532,11 @@ function board(){
    el('div',b,(w.mine?'You':w.owner||'No reviewer')+' · '+w.stage);
    const meta=el('div',b,null,'row');el('small',meta,row.documents+' active docs · '+row.questions.length+' client questions');
    el('small',meta,row.matched+'/'+row.checks+' basic checks','right');
-   if(row.portal?.submitted)el('strong',b,row.portal.submitted+' submissions to review','tag');
+   if(row.portal?.submitted)el('strong',b,row.portal.submitted+' awaiting review','tag');
+   for(const [field,label,limit] of [['client_days','Awaiting client',7],['review_days','Awaiting review',2]]){
+    const days=row.portal?.[field];
+    if(days!=null)el('div',b,label+' · oldest '+(days===0?'<1 day':days===1?'1 day':days+' days'),days>=limit?'held':'');
+   }
    const meter=el('progress',b);meter.max=row.checks;meter.value=row.matched;meter.setAttribute('aria-label','Matching basic input checks')
   }
   const r=filtered.find(x=>x.client===chosen);if(!r)return;
@@ -589,6 +596,12 @@ function board(){
     if(batch!==ticket)return;
     for(const r of data){
      if(!demoWork.has(r.client))demoWork.set(r.client,{owner:null,mine:false,editable:true,stage:'Unassigned',history:[]});
+     // Illustrative queue ages only. The standalone portal sandbox resets separately.
+     r.portal=({
+      'Sample A':{waiting:1,submitted:1,accepted:0,client_days:7,review_days:2},
+      'Sample B':{waiting:1,submitted:0,accepted:0,client_days:12,review_days:null},
+      Schedules:{waiting:0,submitted:1,accepted:1,client_days:null,review_days:1}
+     })[r.client];
      r.work=demoWork.get(r.client)
     }
     rows=data

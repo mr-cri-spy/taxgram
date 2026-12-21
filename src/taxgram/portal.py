@@ -59,9 +59,24 @@ def counts(engine,principal,client):
     if not inspect(engine).has_table(events.name):
         return None
     with engine.connect() as conn:
-        states=[r["state"] for r in latest(conn,principal,client).values()]
-    return dict(waiting=states.count("Requested")+states.count("Correction"),
-                submitted=states.count("Submitted"),accepted=states.count("Accepted"))
+        return queue_summary(latest(conn,principal,client).values(), datetime.now(UTC))
+
+
+def queue_summary(requests, now):
+    """Measure the latest revision per topic, without exposing files or actors."""
+    waiting, submitted = [], []
+    accepted = 0
+    for row in requests:
+        if row["state"] == "Accepted":
+            accepted += 1
+            continue
+        age = max(0, (now - datetime.fromisoformat(row["recorded"])).days)
+        if row["state"] in ("Requested", "Correction"):
+            waiting.append(age)
+        elif row["state"] == "Submitted":
+            submitted.append(age)
+    return dict(waiting=len(waiting), submitted=len(submitted), accepted=accepted,
+                client_days=max(waiting, default=None), review_days=max(submitted, default=None))
 
 
 def portal_data(engine,principal,client,change=None):
@@ -119,3 +134,4 @@ def portal_data(engine,principal,client,change=None):
 
 if __name__=="__main__":
     events.create(create_engine_from_url(os.environ["DATABASE_URL"]),checkfirst=True)
+

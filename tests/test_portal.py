@@ -1,3 +1,4 @@
+from datetime import UTC, datetime, timedelta
 from io import BytesIO
 from unittest.mock import patch
 
@@ -14,7 +15,7 @@ from taxgram.evidence_ingestion import TaxpayerEvidenceIngestion
 from taxgram.evidence_persistence import SQLAlchemyEvidenceRepository
 from taxgram.exercise_server import app as public
 from taxgram.persistence import create_engine_from_url,create_schema
-from taxgram.portal import REASONS
+from taxgram.portal import REASONS, queue_summary
 
 
 @pytest.fixture
@@ -79,7 +80,9 @@ def test_loop(session):
     login("reviewer")
     assert act(c,"accept",2).status_code==409
     assert act(c,"accept",4).status_code==200
-    assert c.post(base+"/work").json()["portal"]["accepted"]==1
+    progress=c.post(base+"/work").json()["portal"]
+    assert progress["accepted"]==1
+    assert progress["review_days"] is None and progress["client_days"] is None
     login("taxpayer")
     row=c.post(url).json()["requests"][0]
     assert row["state"]=="Accepted" and row["files"]==[second]
@@ -115,3 +118,18 @@ def test_public_isolation():
     assert c.post(url).status_code==404
     assert c.post(url+"/file").status_code==404
     assert c.post(base+"/intake").status_code==404
+
+
+def test_queue_age_uses_full_days_and_oldest_open_request():
+    now = datetime(2026, 1, 16, tzinfo=UTC)
+
+    def event(state, hours):
+        return dict(state=state, recorded=(now-timedelta(hours=hours)).isoformat())
+
+    rows = [event("Requested", 167), event("Correction", 168), event("Accepted", 500),
+            event("Submitted", 48), event("Submitted", 47)]
+    assert queue_summary(rows, now) == dict(waiting=2, submitted=2, accepted=1,
+                                            client_days=7, review_days=2)
+    assert queue_summary([rows[0]], now)["client_days"] == 6
+    assert queue_summary([rows[-1]], now)["review_days"] == 1
+    assert queue_summary([event("Requested", -1)], now)["client_days"] == 0
