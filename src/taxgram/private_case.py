@@ -10,6 +10,7 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 from .return_paths import analyze, parse_path
+from .intake import identity, signals, intake_findings, LINES
 
 
 
@@ -208,7 +209,7 @@ def closing_review(items):
     return rows
 
 
-def extract(blob, role):
+def extract(blob, role, *, group=None):
     from pypdf import PdfReader
     pdf = PdfReader(io.BytesIO(blob))
     if pdf.is_encrypted or not 1 <= len(pdf.pages) <= 100:
@@ -216,9 +217,12 @@ def extract(blob, role):
     pages = [p.extract_text() for p in pdf.pages]
     text = pages[0]
     fields = dict(pdf.get_form_text_fields() or {})
+    widgets=[]
     for page in pdf.pages:
         for ref in page["/Annots"] if "/Annots" in page else []:
             obj = ref.get_object()
+            if str(obj.get("/T"))=="c2_1[0]":
+                widgets.extend([str(obj.get("/V")),str(obj.get("/AS"))])
             if "/T" in obj and "/V" in obj:
                 key = str(obj["/T"])
                 if key in fields and fields[key] != obj["/V"]:
@@ -251,6 +255,15 @@ def extract(blob, role):
                 if re.search(pattern, text, re.I):
                     kind = category
                     break
+    correction = None
+    related = []
+    if role=="input":
+        kind,correction=signals(kind,text,fields,widgets)
+        if kind=="W-2c":
+            slots={}
+        pair=identity(kind,fields)
+        if group and pair:
+            related=group(pair)
     facts = {}
     for line, (box, slot) in slots.items():
         value = cents(fields.get(slot + "[0]"))
@@ -269,7 +282,7 @@ def extract(blob, role):
                 observations.append(dict(label="1040 line 37",cents=value,page=2,locator="f2_35"))
         elif kind=="FORM 8867":
             marks=checklist(pdf,pages)
-    return dict(form=kind, checklist=marks, observations=observations, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
+    return dict(form=kind, correction=correction, related=related, checklist=marks, observations=observations, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
                 facts=facts, role=role, review=True, path=parse_path(kind, role, fields, text))
 
 
@@ -393,7 +406,20 @@ def preview(client, records, decisions):
     items = list(records.values())
     for item in items:
         item["decision"] = decisions.get(item["digest"], "pending")
-    result = reconcile(client, [d for d in items if d["decision"] != "exclude"])
+    findings=intake_findings(items)
+    held={f["document"] for f in findings if f["held"]}
+    blocked={line for f in findings if f["held"]
+             for line in LINES.get("W-2" if f["form"]=="W-2c" else f["form"],())}
+    active=[d for d in items if d["decision"]!="exclude"]
+    # Preserve document lineage but withhold affected totals in the review graph.
+    if any(f["held"] and f["form"]=="1099-DIV" for f in findings):
+        active=[dict(d,path={**d.get("path",{}),"DIV 2a":None})
+                if d["revision"] in held and d["form"]=="1099-DIV" else d for d in active]
+    if any(f["held"] and f["form"]=="FORM 1099-B" for f in findings):
+        active=[dict(d,path={**d.get("path",{}),"supported":False})
+                if d["revision"] in held and d["form"]=="FORM 1099-B" else d for d in active]
+    result = reconcile(client, active)
+    result["intake"]=findings
     result["documents"] = items
     result["tasks"] = []
     for d in items:
@@ -407,6 +433,10 @@ def preview(client, records, decisions):
                 check[key] = None
                 check["status"] = "review"
                 result["tasks"].append(f"Line {line} has multiple {role} documents. Include or exclude each.")
+        if line in blocked:
+            check["candidate_cents"]=None
+            check["status"]="review"
+            result["tasks"].append(f"Line {line} needs correction review.")
         if not check["inputs"]:
             result["tasks"].append(f"Line {line} needs evidence or confirmation it does not apply.")
         if len(check["references"]) > 1:
@@ -416,6 +446,10 @@ def preview(client, records, decisions):
     result["closing"] = closing_review(items)
     result["support"] = support_review(items)
     result["actions"] = review_actions(result)
+    for f in findings:
+        if f["held"] and not any(f["document"] in a["documents"] and a["key"] in ("wages","interest","dividends") for a in result["actions"]):
+            result["actions"].append(dict(key="intake-"+str(f["document"]),title="Verify possible correction · "+f["form"],
+                                          documents=f["related"]+[f["document"]],lines=[],request=None))
     return result
 
 

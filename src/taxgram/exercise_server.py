@@ -66,6 +66,8 @@ def sample_review(second: bool = False, original: bool = False, corrected: bool 
             elif (original, corrected)[i-1]:
                 decisions[key] = "include"
     from .atlas import review_graph
+    if not second:
+        records["demo2"]["related"]=[1]
     report = preview("Sample B" if second else "Sample A", records, decisions)
     report["graph"] = review_graph(report)
     report["answers"] = answer_book(report)
@@ -152,3 +154,19 @@ def sample_firm(revised: bool = False, corrected: bool = False):
     from .operations import summarize
     return [summarize(r) for r in (sample_schedules(revised,True),
             sample_review(corrected=corrected,omit_original=corrected),sample_review(second=True))]
+
+@app.get("/sample/intake")
+def intake_walkthrough(step: int = 0):
+    from .private_case import preview
+    from .atlas import review_graph
+    if step not in range(4):
+        from fastapi import HTTPException
+        raise HTTPException(422,"Unknown intake stage")
+    source=sample_review()["documents"]
+    records={d["digest"]:d for d in source if step>=2 or d["revision"]!=2}
+    decisions={"demo1":"exclude","demo2":"include"} if step==3 else {}
+    report=preview("Sample A",records,decisions)
+    report["graph"]=review_graph(report)
+    report["answers"]=answer_book(report)
+    report["step"]=step
+    return report

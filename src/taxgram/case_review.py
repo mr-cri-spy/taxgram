@@ -1,8 +1,11 @@
 """Authenticated, scoped evidence review. Calculations here are never filing approvals."""
 from datetime import UTC
+from hashlib import sha256
+from threading import Lock
+from pypdf.errors import PdfReadError
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -21,6 +24,7 @@ from .assignments import Update, assignment
 
 router = APIRouter(prefix="/v1/private")
 STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
+intake_locks = [Lock() for _ in range(32)]
 
 
 class Preview(BaseModel):
@@ -66,6 +70,7 @@ def read_case(service, tenant, client, staff):
     if len(rows) > 100 or sum(r["size_bytes"] for r in rows) > 100_000_000:
         raise HTTPException(413, "Case exceeds pilot review limit")
     records = {}
+    groups = {}
     for row in rows:
         fields = dict(row)
         if fields["received_at"].tzinfo is None:
@@ -83,7 +88,12 @@ def read_case(service, tenant, client, staff):
         if staff:
             blob = service.vault.read_pdf(doc, tenant, client)
             try:
-                item.update(extract(blob, role))
+                def related(pair):
+                    prior=groups.setdefault(pair,[])
+                    result=prior.copy()
+                    prior.append(item["revision"])
+                    return result
+                item.update(extract(blob, role, group=related))
             except Exception:
                 item.update(form="Manual review", review=True)
         records[doc.sha256] = item
@@ -159,3 +169,55 @@ def case_work(client: str, body: Update | None = None, principal: AuthenticatedP
     except (EvidenceUploadUnavailable, SQLAlchemyError) as exc:
         raise HTTPException(503,"Case work unavailable") from exc
     return dict(**summarize(report),work=work)
+
+
+@router.post("/clients/{client}/2025/intake")
+def receive(client: str, file: UploadFile = File(...), role: Literal["input","reference"] = Form(...),
+            principal: AuthenticatedPrincipal = Depends(access)):
+    if not principal.roles.intersection({TaxGramRole.PREPARER,TaxGramRole.TAXPAYER}):
+        raise HTTPException(403,"Uploader role required")
+    if role=="reference" and TaxGramRole.PREPARER not in principal.roles:
+        raise HTTPException(403,"Preparer role required")
+    try:
+        require_taxpayer_scope(principal,principal.tenant_id,client)
+        if _safe_identity(client,"client")!=client:
+            raise PermissionError
+    except (PermissionError,ValueError) as exc:
+        raise HTTPException(403,"Client access denied") from exc
+    blob=file.file.read(20*1024*1024+1)
+    if len(blob)>20*1024*1024:
+        raise HTTPException(413,"File too large")
+    if not blob.startswith(b"%PDF-"):
+        raise HTTPException(400,"Unreadable PDF")
+    digest=sha256(blob).hexdigest()
+    tenant=principal.tenant_id
+    try:
+        service=get_evidence_ingestion()
+        with intake_locks[hash((tenant,client))%len(intake_locks)]:
+            query=select(documents.c.sha256,documents.c.document_type,documents.c.size_bytes).where(
+                documents.c.tenant_id==tenant,documents.c.taxpayer_id==client,documents.c.tax_year==2025)
+            with service.repository.engine.connect() as conn:
+                rows=conn.execute(query.limit(101)).all()
+            same=[r for r in rows if r.sha256==digest]
+            if any((r.document_type=="PREPARED_RETURN")!=(role=="reference") for r in same):
+                raise HTTPException(409,"Check document role")
+            if same:
+                return dict(status="duplicate",form=None)
+            if len(rows)>=100 or sum(r.size_bytes for r in rows)+len(blob)>100_000_000:
+                raise HTTPException(413,"Case capacity reached")
+            try:
+                parsed=extract(blob,role)
+            except Exception as exc:
+                raise HTTPException(400,"Unreadable PDF") from exc
+            kind=parsed["form"]
+            typed={"W-2":"W2","1099-INT":"1099_INT","1099-DIV":"1099_DIV",
+                   "FORM 1099-B":"1099_B","FORM 1098":"1098","SCHEDULE K-1":"K1"}
+            label="PREPARED_RETURN" if role=="reference" else typed.get(kind,"OTHER")
+            service.ingest_pdf(tenant,client,2025,label,file.filename or "upload.pdf",blob)
+        mapped=any(parsed.get(k) for k in ("facts","path","observations","checklist"))
+        status="correction" if parsed.get("correction") else "mapped" if mapped else "manual"
+        return dict(status=status,form=kind)
+    except (ValueError,PdfReadError) as exc:
+        raise HTTPException(400,"Unsupported file") from exc
+    except (SQLAlchemyError,EvidenceUploadUnavailable,OSError) as exc:
+        raise HTTPException(503,"Storage unavailable") from exc
