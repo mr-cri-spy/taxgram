@@ -16,6 +16,8 @@ from .private_case import extract, preview
 from .review_ledger import journal
 from .investigation import Scenario, catalog, investigate
 from .answers import answer_book
+from .operations import summarize
+from .assignments import Update, assignment
 
 router = APIRouter(prefix="/v1/private")
 STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
@@ -143,3 +145,17 @@ def private_impact(client: str, body: Investigation, principal: AuthenticatedPri
     if not STAFF & principal.roles:
         raise HTTPException(403,"Staff access required")
     return investigate(build_review(client,body,principal),body.scenario)
+
+
+@router.post("/clients/{client}/2025/work")
+def case_work(client: str, body: Update | None = None, principal: AuthenticatedPrincipal = Depends(access)):
+    reviewer = TaxGramRole.REVIEWER in principal.roles
+    if not STAFF & principal.roles or (body and not reviewer):
+        raise HTTPException(403,"Staff access required")
+    report = build_review(client,Preview(),principal)
+    try:
+        engine = get_evidence_ingestion().repository.engine
+        work = assignment(engine,principal,report,reviewer,body)
+    except (EvidenceUploadUnavailable, SQLAlchemyError) as exc:
+        raise HTTPException(503,"Case work unavailable") from exc
+    return dict(**summarize(report),work=work)

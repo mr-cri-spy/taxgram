@@ -62,3 +62,13 @@ Only listed source fields are editable. The table shows changed graph values in 
 Open /sample#ask for a synthetic walkthrough. Ask “Why is line 9 on hold?”, “Trace capital gains” or “Check gifts”. All topics lists supported fields in the active 2025 graph. The review queue includes internal actions. For each supported line, the server walks computational dependencies and lists comparison documents separately. The IRS links lead to forms for independent checking. Expand the calculation trace for intermediate values.
 
 Questions are matched in the browser using fixed rules. They do not go to an AI provider or the application server. The answer uses the loaded preview. Refresh before relying on changes made elsewhere. Hypothetical scenarios, filing decisions and personalized tax advice are outside this feature. Private access requires a staff role and the assigned client grant. The receipt-only taxpayer view omits the answer book.
+
+## Firm review queue
+
+Open /sample#firm for a synthetic walkthrough. Assign a case to yourself, record triage, and try a revised 8949. The case moves to Recheck. The synthetic queue keeps assignments in page memory only. Reloading clears them.
+
+For private use, after the normal migrations and reviewer ledger setup run `python -m taxgram.assignments` once with the protected DATABASE_URL set. Give the application SELECT and INSERT on taxgram_case_work. Without this table the dashboard is read-only. Use /clients.html#firm with staff credentials. Only reviewers can claim unowned work and only the owner can change stage or release it. A second reviewer can claim after release. Ownership does not grant client access or replace the existing review decision policy. Reassign cases before removing a reviewer’s access.
+
+The queue requests one summary per assigned client with at most two requests in flight per tab. Each request parses the active case using saved decisions. For large portfolios this can be slow. Refresh after uploads or decisions. Revision conflicts require a refresh. The evidence snapshot is checked at read time. If evidence changes during a write, the next refresh shows Recheck. History displays the latest eight changes. Keep identities and workflow metadata private.
+
+Priority indicates selected discrepancies, conflicting documents or K-1 checks. It is a workflow signal, not a tax risk score. The progress bar counts basic field matches only. Triaged records a reviewer's workflow milestone. It leaves unresolved checks visible and never authorizes filing. No notifications are sent.

@@ -145,3 +145,10 @@ def sample_schedules(revised: bool = False, support: bool = False):
 @app.post("/sample/investigate")
 def sample_impact(scenario: Scenario, revised: bool = False):
     return investigate(sample_schedules(revised=revised, support=True), scenario)
+
+
+@app.get("/sample/firm")
+def sample_firm(revised: bool = False, corrected: bool = False):
+    from .operations import summarize
+    return [summarize(r) for r in (sample_schedules(revised,True),
+            sample_review(corrected=corrected,omit_original=corrected),sample_review(second=True))]
