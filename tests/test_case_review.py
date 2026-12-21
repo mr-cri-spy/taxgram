@@ -94,3 +94,39 @@ def test_scoped_review(tmp_path):
         assert "facts" not in result["documents"][0] and "checks" not in result
         assert c.post(path + "/a/2025", json={"decisions":{"x":"include"}}).status_code == 403
     engine.dispose()
+
+
+def test_revised_comparison_does_not_change_income_or_clear_other_holds():
+    with TestClient(sample) as client:
+        path = "/sample/schedules"
+        original = client.get(path).json()
+        revised = client.get(path + "?revised=true").json()
+        assert [a["key"] for a in original["actions"]] == ["trades", "rental", "coverage"]
+        assert [a["key"] for a in revised["actions"]] == ["rental", "coverage"]
+        assert original["actions"][0]["documents"] == [1, 6]
+        assert revised["documents"][5]["decision"] == "exclude"
+        assert revised["analysis"]["dates"][0]["reference_id"] == 13
+        for report in (original, revised):
+            assert report["graph"]["income"]["scenario"] == 9660000
+            assert report["graph"]["nodes"]["1040 9"]["value"] is None
+            assert report["graph"]["nodes"]["1040 8"]["value"] is None
+        assert original == client.get(path).json()
+
+
+def test_request_scope_and_redaction():
+    from taxgram.private_case import review_actions
+
+    with TestClient(sample) as client:
+        path = "/sample/review"
+        report = client.get(path).json()
+        assert [a["key"] for a in report["actions"]] == ["wages"]
+        assert report["actions"][0]["documents"] == [1, 2]
+        for doc in report["documents"]:
+            doc.update(filename="SECRET", digest="SECRET")
+        report["case"] = "SECRET"
+        report["ledger"] = {"reason":"SECRET"}
+        assert "SECRET" not in str(review_actions(report))
+        assert not client.get(path+"?second=true").json()["actions"]
+        assert not client.get(path+"?omit_original=true&corrected=true").json()["actions"]
+        mismatch = client.get(path+"?original=true&omit_corrected=true").json()
+        assert mismatch["actions"][0]["request"] is None

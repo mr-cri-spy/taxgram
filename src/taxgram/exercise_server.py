@@ -67,7 +67,7 @@ def sample_review(second: bool = False, original: bool = False, corrected: bool 
 
 
 @app.get("/sample/schedules")
-def sample_schedules():
+def sample_schedules(revised: bool = False):
     """Fictional two-lot exercise with a date difference and an unresolved rental loss."""
     from .private_case import preview
     rows = [
@@ -96,7 +96,16 @@ def sample_schedules():
     records["3"]["facts"]={"3a":dict(box="1b",cents=35000),"3b":dict(box="1a",cents=60000)}
     records["10"]["facts"]={k:dict(box=k,cents=v) for k,v in
                            zip(("1a","25a","2b","3a","3b"),(5400000,630000,25000,35000,60000))}
-    report = preview("Schedules", records, {key:"include" for key in records})
+    decisions = {key:"include" for key in records}
+    if revised:
+        from copy import deepcopy
+        updated = deepcopy(records["6"])
+        updated.update(revision=13, digest="13", filename="Revised Form 8949")
+        updated["path"]["dates"]["A"][1] = "2025-08-12"
+        records["13"] = updated
+        decisions.update({"6":"exclude", "13":"include"})
+    report = preview("Schedules", records, decisions)
+    report["revised"] = revised
 
     from .atlas import review_graph
     report["graph"] = review_graph(report)

@@ -30,3 +30,11 @@ After the normal database migrations, run `python -m taxgram.review_ledger` once
 Only assigned reviewers may record a reason and document selection changes. The server scopes history to firm, client and year and checks both the document snapshot and revision. Reload after a conflict. Uploading while editing clears the unsaved preview. The panel lists the latest 20 revisions. The evidence snapshot covers content and document roles at read time. Concurrent uploads may complete during a save and are detected on the next refresh. This is a decision history, not a signed filing approval.
 
 The 2025 income check adds selected wages, taxable interest, ordinary dividends, capital gain and Schedule 1 income in the illustrative zero-allowed-rental-loss case. Qualified dividends are already part of ordinary dividends. The preparer amount is comparison-only. Lines 1z and 9 remain blocked until the additional wage and taxable distribution fields are supported and confirmed. Check date conflicts and loss limits separately.
+
+## Review plan and client request
+
+Open /sample#schedules and choose Try revised 8949. The simulation replaces the reference with a new version and keeps the original marked superseded. The trade dates now agree. The rental question stays open and the income illustration stays unchanged. Restore the original to replay the comparison.
+
+The private staff screen derives suggestions from the current document selection. Verify them against the detailed queue. Only selected, fixed wording enters the clipboard on explicit copy. Review the text and confirm a secure client channel before sharing it. Nothing is sent by TaxGram. Internal actions, names, dollar amounts, filenames, reviewer notes and client identifiers stay out of the draft. The suggestions cover selected conflicts and do not certify completeness.
+
+Refresh evidence compares basic candidates, action titles, document count and the income illustration with the last view in this tab. Switching clients or resetting clears this comparison and question choices. An absent warning can also reflect missing evidence. Recheck source coverage. Only the separate reviewer decision ledger is persistent.

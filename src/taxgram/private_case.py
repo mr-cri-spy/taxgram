@@ -130,6 +130,62 @@ def reconcile(case, docs):
                 scope="Partial input sums only. Review all documents and possible duplicate or corrected forms before use. No filing.")
 
 
+
+def review_actions(report):
+    """Scope requests to this case. Only allow fixed client-facing text."""
+    docs = [d for d in report["documents"] if d["decision"] != "exclude"]
+    if not docs:
+        return []
+    actions = []
+
+    def add(key, title, lines, sources, message=None):
+        actions.append(dict(key=key, title=title, lines=lines,
+                            documents=sorted(set(sources)), request=message))
+
+    analysis = report.get("analysis", {})
+    dates = [v for v in analysis.get("dates", [])
+             if not v["source"] or v["source"] != v["reference"]]
+    if dates:
+        add("trades", f"Check {len(dates)} trade date discrepancies" if len(dates)>1
+            else "Check one trade date discrepancy", ["7a", "9"],
+            [v[k] for v in dates for k in ("input_id", "reference_id")],
+            "Please provide the broker confirmations showing both purchase and sale dates "
+            "for your 2025 sales reported on Form 1099-B. Include any corrected statements.")
+    k1s = [d for d in docs if d["role"]=="input" and d["form"]=="SCHEDULE K-1"]
+    if any(d.get("path", {}).get("2") for d in k1s):
+        add("rental", "Review rental activity and prior losses", ["8","9"],
+            [d["revision"] for d in k1s if d.get("path", {}).get("2")],
+            "For each rental partnership, please share any prior-year suspended loss worksheets "
+            "and basis records you have. Tell us how you participated in each activity in 2025.")
+    if k1s and analysis.get("rental") is None:
+        add("partners", "Check K-1 selections, amounts and activity types", ["8","9"],
+            [d["revision"] for d in k1s])
+    groups = [
+        ("wages", ["1a","25a"], "W-2", "Please confirm which 2025 wage statements are current "
+         "and which were replaced. Include any corrected W-2s."),
+        ("interest", ["2b"], "1099-INT", "Please confirm the current 2025 interest statements "
+         "for each payer and include any corrections."),
+        ("dividends", ["3a","3b"], "1099-DIV", "Please confirm the current 2025 dividend statements "
+         "for each payer and include any corrections."),
+    ]
+    for key, lines, form, question in groups:
+        checks = [c for c in report["checks"] if c["line"] in lines]
+        ids = [i for c in checks for i in c["inputs"]]
+        if any(c["status"]=="review" and c["inputs"] and c["candidate_cents"] is None for c in checks):
+            add(key, "Confirm current "+form+" statements", lines, ids, question)
+        elif any(c["status"]=="difference" or len(c["references"])>1 for c in checks):
+            add(key, "Reconcile "+form+" with the preparer copy", lines,
+                ids+[i for c in checks for i in c["references"]])
+    if analysis.get("paths"):
+        add("coverage", "Confirm remaining income sources", ["1z","9"], [],
+            "Please confirm whether you had any additional wages, IRA or pension distributions, "
+            "Social Security benefits or other income in 2025. If so, share the related statements.")
+    manual = [d["revision"] for d in docs if not d["facts"] and not d.get("path")]
+    if manual:
+        add("manual", "Inspect documents without mapped fields", [], manual)
+    return actions
+
+
 def preview(client, records, decisions):
     if decisions.keys() - records.keys():
         raise ValueError("Document selection is stale")
@@ -156,6 +212,7 @@ def preview(client, records, decisions):
             result["tasks"].append(f"Line {line} needs one reference return.")
         if check["status"] == "difference":
             result["tasks"].append(f"Reconcile the difference on line {line} before proceeding.")
+    result["actions"] = review_actions(result)
     return result
 
 

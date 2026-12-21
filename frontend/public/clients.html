@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Client review · TaxGram</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#132e3d;font:14px/1.5 system-ui}header,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{background:#102838;color:white;padding:17px 5%}header strong{font-size:19px}header a{color:#acede1;margin-left:auto}main{width:92%;max-width:1280px;margin:32px auto}h1{font-size:31px;letter-spacing:-1px;margin:0}h2{font-size:17px;margin:0 0 12px}small,p{color:#476173}small{font-size:12px}select,button,input{font:inherit;padding:9px;border:1px solid #c7d4db;border-radius:7px;background:white;color:inherit;max-width:100%}button{background:#006d62;color:white;cursor:pointer;border:none;padding:10px 18px}button:disabled{opacity:.5}.right{margin-left:auto}section,form{background:white;border:1px solid #dce4e8;border-radius:12px;padding:20px;margin:15px 0;overflow:auto}.notice{background:#e2f1f1;color:#145451;padding:14px 19px;border-left:4px solid #00867b;margin:20px 0}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:left;padding:12px 8px;border-bottom:1px solid #e6ebed;font-variant-numeric:tabular-nums}th{color:#506879;font-size:12px;background:#f7f9fa}.tag{padding:4px 9px;border-radius:6px;background:#fff0d5;color:#825002;font-size:12px;font-weight:650}.match{color:#006355;background:#def5ea}.difference{color:#973929;background:#ffedea}a{color:#006d62}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,30%);gap:16px}li{padding:7px 0}ul{padding-left:18px;max-height:400px;overflow:auto}label{display:grid;gap:6px}#message{font-weight:600}td small{display:block}tr:target{background:#e1faf5}@media(max-width:900px){.grid{display:block}.right{margin:0}h1{font-size:25px}section{padding:13px}}[hidden]{display:none!important}
-summary{cursor:pointer;padding:14px;background:#e7f3f2;font-size:15px;font-weight:650;margin:9px 0;border-radius:6px}details{overflow:auto}details+details{margin-bottom:15px}</style>
+summary{cursor:pointer;padding:14px;background:#e7f3f2;font-size:15px;font-weight:650;margin:9px 0;border-radius:6px}details{overflow:auto}details+details{margin-bottom:15px}.desk{padding:0}.desk>.row{background:#123746;color:#e2f3f4;padding:16px 22px}.desk>.row strong{font-size:18px;color:white}.desk>.row button{background:#a2eddb;color:#103d39;font-weight:650}.deskgrid{display:grid;grid-template-columns:1fr 1fr}.deskgrid>div{padding:22px;min-width:0}.draft{background:#f6fafb;border-left:1px solid #dce4e8}.draft textarea{width:100%;height:208px;resize:vertical;padding:14px;font:14px/1.55 system-ui;border:1px solid #cfdee3;border-radius:9px;margin-bottom:10px;color:#173546}.action{padding:12px 0;border-top:1px solid #e2ebef}.action label{display:flex;flex-wrap:nowrap;gap:10px}.action input{accent-color:#007464;width:18px;height:18px;flex-shrink:0;margin:0}.action div{margin:5px 0 0 28px;gap:10px}.changes{padding:14px 22px;background:#dcf6ef;color:#145347}.changes div{display:inline-block;margin-left:16px}.desk a{font-size:13px}button:hover{filter:brightness(.94)}@media(max-width:800px){.deskgrid{display:block}.deskgrid>div{padding:16px}.changes div{display:block;margin:4px 0}}
+</style>
 <header><strong>◈ TaxGram</strong> / Client review <a href="/">Return to workspace ↗</a></header>
 <main><div class="row"><div><small>FEDERAL INDIVIDUAL TAX　 /　 2025</small><h1>Evidence review</h1></div><label class="right">Client workspace<select id="client"></select></label><button id="reset">Reset preview</button></div>
 <div class="notice" id="notice"></div>
@@ -47,7 +48,7 @@ function showJournal(host,l,docs){
   if(edits.length){
    const row=el('div',box,null,'row'),label=el('label',row,'Reason · omit personal details'),input=el('input',label);
    input.maxLength=500;input.value=reason;input.oninput=()=>reason=input.value;
-   const save=el('button',row,'Record '+edits.length+' changes');
+   const save=el('button',row,'Record '+edits.length+(edits.length===1?' change':' changes'));
    save.onclick=async()=>{
     if(!reason.trim()){input.focus();$('message').textContent='Enter a reason first.';return}
     const url='/v1/private/clients/'+encodeURIComponent($('client').value)+'/2025/decisions';
@@ -69,9 +70,62 @@ function showJournal(host,l,docs){
  }
 }
 function clearDraft(){baseline=null;reason='';decisions={}}
+let previous=null,revised=false,skipped=new Set();
+function desk(host,d){
+ if(!d.actions)return;
+ const panel=el('section',host,null,'desk'),bar=el('div',panel,null,'row');
+ el('strong',bar,'Review plan');
+ el('span',bar,d.documents.length+' documents · '+d.checks.filter(c=>c.status==='match').length+' / '+d.checks.length+' basic checks match');
+ if(demo&&d.case==='Schedules'){
+  el('button',bar,d.revised?'Restore original 8949':'Try revised 8949 →','right').onclick=()=>{revised=!d.revised;load()}
+ }else if(!demo)el('button',bar,'Refresh evidence','right').onclick=()=>load();
+ const snapshot={dateCount:d.analysis?.dates?.length||0,client:d.case,docs:d.documents.length,items:Object.fromEntries(d.actions.map(a=>[a.key,a.title])),
+  checks:Object.fromEntries(d.checks.map(c=>[c.line,c.candidate_cents])),
+  income:d.graph?.income?.scenario};
+ if(previous&&previous.client===d.case){
+  const changes=[];
+  if(snapshot.docs!==previous.docs)changes.push(previous.docs+' → '+snapshot.docs+' documents');
+  for(const [key,title] of Object.entries(previous.items))if(!(key in snapshot.items))changes.push(key==='trades'&&snapshot.dateCount<previous.dateCount?'Fewer trade dates available · verify manually':'No longer flagged · '+title);
+  for(const [key,title] of Object.entries(snapshot.items))if(previous.items[key]!==title)changes.push('Now flagged · '+title);
+  for(const [k,v] of Object.entries(snapshot.checks))if(v!==previous.checks[k])changes.push('Line '+k+' · '+money(previous.checks[k])+' → '+money(v));
+  if(snapshot.income!==previous.income||changes.length&&snapshot.income!=null)changes.push('Line 9 illustration · '+(previous.income===snapshot.income?money(snapshot.income)+' unchanged':money(previous.income)+' → '+money(snapshot.income)));
+  if(changes.length){
+   const diff=el('div',panel,null,'changes');diff.setAttribute('role','status');el('strong',diff,'Since your last preview');
+   for(const change of changes)el('div',diff,change)
+  }
+ }
+ previous=snapshot;
+ const grid=el('div',panel,null,'deskgrid'),list=el('div',grid),draft=el('div',grid,null,'draft');
+ el('h2',list,'Choose questions for the client');
+ const fields=[];
+ for(const a of d.actions){
+  const row=el('div',list,null,'action'),label=el('label',row,null,'row');
+  if(a.request){const check=el('input',label);check.type='checkbox';check.checked=!skipped.has(a.key);check.onchange=()=>{if(check.checked)skipped.delete(a.key);else skipped.add(a.key);update()};fields.push([check,a.request])}
+  else el('span',label,'Internal','tag');
+  el('strong',label,a.title);
+  const links=el('div',row,null,'row');if(a.lines.length)el('small',links,'1040 · '+a.lines.join(' / '));
+  for(const id of a.documents)el('a',links,'#'+id).href='#doc'+id
+ }
+ if(!d.actions.length)el('p',list,'No suggested questions. Check the review queue before proceeding.');
+ el('small',list,'Suggestions update with the evidence. A cleared flag still requires review.');
+ const heading=el('h2',draft),area=el('textarea',draft);area.readOnly=true;area.setAttribute('aria-label','Client request preview');
+ const buttons=el('div',draft,null,'row'),copy=el('button',buttons,'Copy request'),note=el('small',buttons);
+ note.setAttribute('role','status');
+ function update(){
+  const selected=fields.filter(([c])=>c.checked);
+  heading.textContent='Client draft · '+selected.length+' selected';
+  area.value=selected.length?['For your 2025 tax review, please help us with the following.',...selected.map(([,m],i)=>(i+1)+'. '+m),'Please use the secure upload channel agreed with your tax professional.'].join('\n\n'):'Select questions to prepare a request.';
+  area.style.height='auto';area.style.height=Math.min(390,area.scrollHeight+5)+'px';
+  const stale=baseline&&d.ledger&&(baseline.snapshot!==d.ledger.snapshot||baseline.revision!==d.ledger.revision);
+  copy.disabled=!selected.length||!!stale;note.textContent=stale?'Reset preview to review changes':'Draft only · nothing sent'
+ }
+ update();
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);note.textContent='Copied · nothing sent'}catch{area.select();note.textContent='Use your device’s copy command'}}
+}
 function render(d){
  const host=$('body');host.replaceChildren();
- if(!d.documents.length){el('section',host,'This case is empty. No evidence or values were carried over.');return}
+ if(!d.documents.length){previous=null;skipped.clear();el('section',host,'This case is empty. No evidence or values were carried over.');return}
+ desk(host,d);
  if(d.graph){
  const expand=el('details',host);el('summary',expand,'Explore evidence graph · '+Object.keys(d.graph.nodes).length+' objects ↗');
  expand.ontoggle=()=>{if(!expand.open||expand.querySelector('iframe'))return;
@@ -103,7 +157,7 @@ function render(d){
  el('td',r,doc.role);const amounts=el('td',r);for(const v of Object.values(doc.facts))el('div',amounts,v.box+' · '+money(v.cents));
  if(doc.path)for(const [k,v] of Object.entries(doc.path.reference||doc.path))if(typeof v==='number')el('div',amounts,k+' · '+money(v));
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
- const cell=el('td',r);if(demo&&(doc.revision>2||d.case==='Schedules')){cell.textContent='Fixed sample';continue}
+ const cell=el('td',r);if(demo&&(doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':'Fixed sample';continue}
  const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));field.value=doc.decision;
  field.onchange=()=>{if(d.ledger&&!baseline)baseline={revision:d.ledger.revision,snapshot:d.ledger.snapshot};decisions[doc.digest]=field.value;load()}}
  if(d.tasks&&d.checks.length){const side=el('section',g);el('h2',side,'Review queue · '+d.tasks.length);if(!d.tasks.length)el('p',side,'No outstanding basic input checks. Review schedule exceptions separately.');const ul=el('ul',side);for(const task of d.tasks)el('li',ul,task);el('small',side,'Changes stay in preview until a reviewer records them. No files are removed and no return is approved.')}
@@ -111,10 +165,10 @@ function render(d){
 async function load(){
  const n=++seq,client=$('client').value;$('message').textContent='Checking evidence…';$('body').replaceChildren();
  try{const query=new URLSearchParams({second:client==='Sample B',original:decisions.demo1==='include',corrected:decisions.demo2==='include',omit_original:decisions.demo1==='exclude',omit_corrected:decisions.demo2==='exclude'});
- const data=demo?await request(client==='Schedules'?'/sample/schedules':'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
- if(seq!==n)return;if(demo)$('notice').textContent=client==='Schedules'?'Synthetic review · Inspect the broker date discrepancy and the unresolved rental loss. Both K-1s are included in this example.':client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic correction · Exclude the original W-2 and include the corrected W-2 below.';$('message').textContent='';render(data)
+ const data=demo?await request(client==='Schedules'?'/sample/schedules?revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
+ if(seq!==n)return;if(demo)$('notice').textContent=client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic correction · Exclude the original W-2 and include the corrected W-2 below.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
-function reset(){clearDraft();$('upload').reset();load()}
+function reset(){previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
 $('reset').onclick=reset;$('client').onchange=reset;
 $('upload').onsubmit=async e=>{e.preventDefault();if(demo||!rights.upload)return;const id=$('client').value,files=Array.from($('files').files),role=$('role').value;
  $('client').disabled=$('reset').disabled=true;$('upload').hidden=true;let count=0;let error='';++seq;$('body').replaceChildren();
