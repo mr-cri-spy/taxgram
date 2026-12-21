@@ -175,3 +175,36 @@ def intake_walkthrough(step: int = 0):
 @app.get("/portal",include_in_schema=False)
 def portal_example():
     return FileResponse("portal.html",headers={"Cache-Control":"no-store"})
+
+
+@app.get("/sample/gaps")
+def gap_walkthrough(step: int = 0):
+    """Stateless interest example. Each step rebuilds evidence from fictional inputs."""
+    from fastapi import HTTPException
+    from .atlas import review_graph
+    from .operations import evidence_gaps
+    from .private_case import preview
+
+    if step not in range(5):
+        raise HTTPException(422, "Unknown review step")
+    source = sample_review()["documents"]
+    records = {}
+    for doc in source:
+        if doc["revision"] in (1, 3):
+            continue
+        doc["related"] = []
+        records[doc["digest"]] = doc
+    if step >= 2:
+        records["interest"] = dict(
+            revision=6, digest="interest", filename="Bank statement", role="input",
+            form="1099-INT", recorded_at="Synthetic",
+            facts={"2b": dict(box="1", cents=28000 if step == 2 else 31000)},
+        )
+    report = preview("Missing evidence", records, {})
+    states = [None, "Requested", "Submitted", "Submitted", "Accepted"]
+    requests = {"interest": dict(state=states[step], documents=[6] if step >= 2 else [])}
+    report["gaps"] = evidence_gaps(report, requests)
+    report["gap_step"] = step
+    report["graph"] = review_graph(report)
+    report["answers"] = answer_book(report)
+    return report

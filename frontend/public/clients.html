@@ -7,6 +7,7 @@ summary{cursor:pointer;padding:14px;background:#e7f3f2;font-size:15px;font-weigh
 #firm{width:92%;max-width:1280px;margin:32px auto}#firmLink{margin-left:auto;background:#245162}header #firmLink:not([hidden])+a{margin-left:0}.summarybar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.summarybar>div{display:grid;gap:4px;padding:18px;background:white;border:1px solid #dce4e8;border-radius:12px}.summarybar>div:first-child{background:#103346;color:white}.summarybar>div:first-child small{color:#acede1}.summarybar strong{font-size:34px;letter-spacing:-1px}.summarybar span{font-weight:600}.boardgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;align-items:start}.boardgrid section{margin:0;overflow-wrap:anywhere}.boardgrid section h2{margin:0;font-size:22px}.casecard{display:block;width:100%;text-align:left;background:white;color:#143748;border:1px solid #d3e1e8;border-radius:10px;margin:0 0 12px;padding:16px;overflow-wrap:anywhere}.casecard strong{font-size:18px}.casecard>.row{margin:4px 0}.casecard.chosen{box-shadow:inset 4px 0 #06776c;background:#f3fffc;border-color:#0b8476}.casecard progress{accent-color:#008675;width:100%;height:7px;display:block;margin-top:10px}.owner{padding:14px;background:#edf5f5;border-radius:9px}.owner .row{margin-top:10px;gap:6px}.owner button{font-size:13px;padding:8px 11px}.held{background:#fff3db;color:#825002;padding:10px;border-radius:6px}#firm .controls{margin:18px 0}#firm .controls input{max-width:400px}#firm .controls select{width:auto}#firm h3{font-size:15px;margin:15px 0 5px}#firm ul{margin:0 0 12px}#firm li{padding:3px 0}.boardgrid>div{max-height:78vh;overflow:auto}@media(max-width:800px){.summarybar{grid-template-columns:repeat(2,minmax(0,1fr))}.summarybar>div{padding:12px}.boardgrid{display:block}.boardgrid>div{max-height:310px;margin-bottom:12px}#firm .controls input{width:100%}#firm .controls select{max-width:100%}}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:18px 0}.steps span{border-top:4px solid #dae3e8;padding:7px 0;color:#52697a;font-size:13px}.steps .active{border-color:#048c78;color:#006659;font-weight:700}.steps .past{border-color:#83cfbe}.intake{border-top:5px solid #16465a}.intake h2{font-size:23px}.intake>.row strong{font-size:12px;letter-spacing:1.4px;color:#016b61}.intake .metrics{margin-bottom:18px}@media(max-width:480px){.steps span{font-size:11px}}
 .compare{border-top:4px solid #08776b}.compare>.row:first-child{font-size:12px;color:#22665f;letter-spacing:.6px}.compare h2{margin:8px 0 0;font-size:22px;letter-spacing:-.45px}.compare p{margin:5px 0 12px}.compare .sources{gap:10px 26px}.compare .sources>div{overflow-wrap:anywhere}.compare small{display:block;margin:3px 0}.compare .linegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:14px;margin:15px 0}.linecard{border:1px solid #d4e2e7;border-radius:10px;background:#f8fbfc;padding:15px;min-width:0;overflow-wrap:anywhere}.linecard .row{gap:6px 12px}.linecard .row:first-child a{font-weight:650}.linecard .readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:12px;padding:12px 0;border-bottom:1px solid #d6e2e7;margin-bottom:12px}.readings strong{font-size:20px;font-variant-numeric:tabular-nums}.compare .refs{margin-top:5px;gap:4px 9px;font-variant-numeric:tabular-nums}.compare button[aria-pressed=true]{opacity:1;background:#005b53}.compare>small{margin-top:10px}.compare a:focus-visible,tr[tabindex]:focus{outline:3px solid #008577;outline-offset:2px}
+.gap{border-top:4px solid #08776b}.gap>.row:first-child{color:#245d57;font-size:12px;letter-spacing:.5px}.gap h2{font-size:23px;margin:6px 0;letter-spacing:-.5px}.gapline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;border:1px solid #d8e4e9;border-radius:10px;overflow:hidden;background:#f5f9fa}.gapline>div{padding:15px;min-width:0;overflow-wrap:anywhere}.gapline>div:first-child{color:white;background:#113749}.gapline>div:first-child small{color:#cde7eb}.gapline strong{font-size:19px;display:block;font-variant-numeric:tabular-nums}.gapdraft{margin:14px 0;background:#eaf6f3;border-left:3px solid #168778;padding:11px 16px}.gapdraft strong{display:block;margin:4px 0}.gap .row{gap:10px}.gap p{color:#274659}.gap .steps{margin:12px 0}@media(max-width:760px){.gapline{grid-template-columns:1fr 1fr}.gapline>div{padding:10px}.gapline strong{font-size:16px}.gap .steps{font-size:12px;gap:4px}}
 </style>
 <header><strong>◈ TaxGram</strong> / Client review <button hidden id="firmLink">Firm queue</button><a href="/">Return to workspace ↗</a></header>
 <div id="firm" hidden></div><main><div class="row"><div><small>FEDERAL INDIVIDUAL TAX　 /　 2025</small><h1>Evidence review</h1></div><label class="right">Client workspace<select id="client"></select></label><button id="reset">Reset preview</button></div>
@@ -455,7 +456,7 @@ function compareSources(host,d){
  }
 }
 function intakePanel(host,d){
- if(demo&&d.case==='Sample A'&&d.step===undefined){const nav=el('div',host,null,'row');el('button',nav,'Replay document intake →','chip').onclick=()=>{$('client').value='Intake';reset()}}
+ if(demo&&d.case==='Sample A'&&d.step===undefined){const nav=el('div',host,null,'row');el('button',nav,'Find missing evidence →','chip').onclick=()=>{$('client').value='Gaps';reset()};el('button',nav,'Replay document intake →','chip').onclick=()=>{$('client').value='Intake';reset()}}
  if(d.step!==undefined){
   const box=el('section',host,null,'intake');
   const heading=el('div',box,null,'row'),i=d.step;
@@ -497,13 +498,93 @@ function intakePanel(host,d){
   el('p',panel,f.manual?'Review the corrected form manually. Verify the supported replacement before excluding records.':'Check payer, recipient, account and correction status. Distinct accounts may both be valid. Review the document register below.')
  }
 }
+let gapStep=0;
+function showGaps(host,d){
+ if(!d.gaps?.length)return;
+ const sample=d.gap_step!==undefined;
+ const namesByStatus={missing:'Source missing',waiting:'Awaiting client',review:'Review needed',
+  submitted:'Awaiting approval',resolved:'Resolved',preview:'Preview only'};
+ for(const gap of d.gaps){
+  const panel=el('section',host,null,'gap');
+  panel.setAttribute('aria-label',gap.form+' evidence check');
+  const top=el('div',panel,null,'row');
+  el('strong',top,'EVIDENCE CHECK   /   2025');
+  el('span',top,namesByStatus[gap.status],'right tag '+(gap.status==='resolved'?'match':gap.status==='review'?'difference':''));
+  el('h2',panel,gap.title+' · '+gap.form);
+  if(sample){
+   const steps=el('div',panel,null,'steps');
+   ['Missing','Requested','Review','Accepted'].forEach((name,i)=>{
+    const current=[0,1,2,2,3][d.gap_step],s=el('span',steps,name,i===current?'active':i<current?'past':'');
+    if(i===current)s.setAttribute('aria-current','step')
+   })
+  }
+  for(const line of gap.lines){
+   const c=d.checks.find(x=>x.line===line);
+   const row=el('div',panel,null,'gapline');
+   const diff=c.candidate_cents==null||c.expected_cents==null?null:c.candidate_cents-c.expected_cents;
+   for(const [label,value,refs] of [
+    ['Form 1040 · Line '+line,names[line],[]],
+    ['Preparer copy',c.expected_cents==null?'Unavailable':money(c.expected_cents),c.references],
+    ['Active inputs',c.candidate_cents==null?(c.inputs.length?'On hold':'Missing'):money(c.candidate_cents),c.inputs],
+    ['Difference',diff==null?'Pending':diff===0?'Amounts agree':money(diff),[]]
+   ]){
+    const group=el('div',row);el('small',group,label);el('strong',group,value);
+    if(refs.length)el('small',group,'Document '+refs.map(n=>'#'+n).join(', '))
+   }
+  }
+  if(gap.state)el('small',panel,'Portal · '+gap.state+(gap.attached.length?' · Files '+gap.attached.map(n=>'#'+n).join(', '):''));
+  const help={
+   missing:'The preparer copy reports an amount without a mapped source. Check the register before requesting a document.',
+   waiting:'A request is already open. Check the portal for the client’s response.',
+   review:'Check the submitted files, the amounts and the selected sources. The evidence still needs review.',
+   submitted:'The submitted evidence matches the copy. A reviewer must check the source and accept it in the portal.',
+   resolved:'A reviewer accepted the supporting files and the selected inputs match the copy. This closes only this evidence check.',
+   preview:'The current preview matches. Save or reset the document decisions before relying on the result.'
+  };
+  el('p',panel,help[gap.status]);
+  if(gap.status==='missing'){
+   const draft=el('div',panel,null,'gapdraft');
+   el('small',draft,'Client portal preview · '+gap.title);
+   el('strong',draft,gap.message);
+   el('small',draft,'No email or text message will be sent.')
+  }
+  const actions=el('div',panel,null,'row');
+  if(sample){
+   function advance(label,next,cls){
+    el('button',actions,label,cls).onclick=()=>{gapStep=next;load()}
+   }
+   if(d.gap_step===0)advance('Approve sample request',1);
+   if(d.gap_step===1){advance('Receive $280 statement',2);advance('Receive $310 statement',3,'chip')}
+   if(d.gap_step===2)advance('Try corrected statement',3);
+   if(d.gap_step===3)advance('Accept sample evidence',4);
+   if(d.gap_step)advance('Restart example',0,'chip');
+  }else if(gap.status==='missing'){
+   if(d.can_request&&!Object.keys(decisions).length){
+    const post=el('button',actions,'Approve and post '+gap.form+' request');
+    post.onclick=async()=>{
+     const ticket=seq;
+     post.disabled=true;
+     const payload={topic:gap.topic,snapshot:d.ledger.snapshot,revision:d.ledger.revision};
+     try{
+      await request('/v1/private/clients/'+encodeURIComponent(d.case)+'/2025/gap-request',
+       {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(ticket===seq)await load()
+     }catch(e){if(ticket===seq)$('message').textContent=e.message+' Refresh the case before retrying.'}
+    }
+   }else el('small',actions,'Posting requires a reviewer, portal storage and a saved or reset preview.')
+  }else if(gap.state){
+   el('a',actions,'Review in document portal').href='/portal.html#'+encodeURIComponent(d.case)
+  }
+ }
+}
 function portalLink(host,client){
  const a=el('a',host,demo?'Try the client portal ↗':'Document requests ↗');
  a.href=demo?'/portal':'/portal.html#'+encodeURIComponent(client);
 }
 function render(d){
  const host=$('body');host.replaceChildren();
- portalLink(host,d.case);
+ if(d.gap_step===undefined)portalLink(host,d.case);
+ showGaps(host,d);
  intakePanel(host,d);
  if(!d.documents.length){previous=null;skipped.clear();el('section',host,'This case is empty. No evidence or values were carried over.');return}
  copilot(host,d);
@@ -544,7 +625,7 @@ function render(d){
  if(doc.path)for(const [k,v] of Object.entries(doc.path.reference||doc.path))if(typeof v==='number')el('div',amounts,k+' · '+money(v));
  if(doc.checklist)el('div',amounts,'Q15 · '+doc.checklist.certification+' · '+(doc.checklist.year_verified?'2025':'Verify year'));
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
- const cell=el('td',r);if(demo&&(d.step!==undefined||doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':d.step===3&&doc.revision===2?'Selected':'Fixed sample';continue}
+ const cell=el('td',r);if(demo&&(d.step!==undefined||d.gap_step!==undefined||doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':d.step===3&&doc.revision===2?'Selected':'Fixed sample';continue}
  const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));field.value=doc.decision;
  field.onchange=()=>{if(d.ledger&&!baseline)baseline={revision:d.ledger.revision,snapshot:d.ledger.snapshot};decisions[doc.digest]=field.value;load()}}
  if(d.tasks&&d.checks.length){const side=el('section',g);el('h2',side,'Review queue · '+d.tasks.length);if(!d.tasks.length)el('p',side,'No outstanding basic input checks. Review schedule exceptions separately.');const ul=el('ul',side);for(const task of d.tasks)el('li',ul,task);el('small',side,'Changes stay in preview until a reviewer records them. No files are removed and no return is approved.')}
@@ -556,10 +637,10 @@ async function load(){
   history.replaceState({client},'',location.pathname);
  }
  try{const query=new URLSearchParams({second:client==='Sample B',original:decisions.demo1==='include',corrected:decisions.demo2==='include',omit_original:decisions.demo1==='exclude',omit_corrected:decisions.demo2==='exclude'});
- const data=demo?await request(client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
- if(seq!==n)return;if(demo)$('notice').textContent=client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic case · Preview each W-2 to see what changes on Form 1040. Select #2 to check the corrected wages.';$('message').textContent='';render(data)
+ const data=demo?await request(client==='Gaps'?'/sample/gaps?step='+gapStep:client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
+ if(seq!==n)return;if(demo)$('notice').textContent=client==='Gaps'?'Fictional case · Test the missing bank statement. Nothing is posted to a real portal.':client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic case · Preview each W-2 to see what changes on Form 1040. Select #2 to check the corrected wages.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
-function reset(){receipts=[];intakeStep=0;previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
+function reset(){gapStep=0;receipts=[];intakeStep=0;previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
 $('reset').onclick=reset;
 $('client').onchange=()=>{
  if(!demo){
@@ -623,7 +704,7 @@ function board(){
  const filter=el('div',host,null,'row controls');
  const query=el('input',filter);query.placeholder='Find client or reviewer';query.setAttribute('aria-label','Find client or reviewer');
  const view=el('select',filter);view.setAttribute('aria-label','Filter cases');
- for(const s of ['All cases','Priority','Mine','Submitted','Reminders due','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
+ for(const s of ['All cases','Priority','Mine',...(demo?[]:['Evidence gaps']),'Submitted','Reminders due','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
  const total=el('small',filter);
  el('small',host,'Client follow-up · 7+ days awaiting documents. Review backlog · 2+ days awaiting staff. Oldest first in these views.');
  const ageField={'Reminders due':'client_days','Client follow-up':'client_days','Review backlog':'review_days',Submitted:'review_days'};
@@ -646,7 +727,7 @@ function board(){
   const q=query.value.trim().toLowerCase(),v=view.value;
   const rank=r=>!r.work?-2:r.work.stage==='Recheck'?-1:({Priority:0,Review:1,Intake:2,Matched:3})[r.priority];
   const filtered=rows.filter(r=>(r.client+' '+(r.work?.owner||'')).toLowerCase().includes(q)&&
-   (v==='All cases'||v==='Reminders due'&&r.portal?.reminders_due>0||v==='Client follow-up'&&r.portal?.client_days>=7||
+   (v==='All cases'||v==='Evidence gaps'&&r.open_gaps>0||v==='Reminders due'&&r.portal?.reminders_due>0||v==='Client follow-up'&&r.portal?.client_days>=7||
     v==='Review backlog'&&r.portal?.review_days>=2||v==='Submitted'&&r.portal?.submitted>0||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
    .sort((a,b)=>(b.portal?.[ageField[v]]??-1)-(a.portal?.[ageField[v]]??-1)||rank(a)-rank(b)||(b.holds?.length||0)-(a.holds?.length||0)||a.client.localeCompare(b.client));
   total.textContent=filtered.length+' shown';
@@ -662,6 +743,7 @@ function board(){
    el('div',b,(w.mine?'You':w.owner||'No reviewer')+' · '+w.stage);
    const meta=el('div',b,null,'row');el('small',meta,row.documents+' active docs · '+row.questions.length+' client questions');
    el('small',meta,row.matched+'/'+row.checks+' basic checks','right');
+   if(row.open_gaps)el('strong',b,row.open_gaps+' open evidence '+(row.open_gaps===1?'check':'checks'),'tag');
    if(row.portal?.reminders_due)el('strong',b,row.portal.reminders_due+' due for reminder approval','tag');
    if(row.portal?.submitted)el('strong',b,row.portal.submitted+' awaiting review','tag');
    for(const [field,label,limit] of [['client_days','Awaiting client',7],['review_days','Awaiting review',2]]){
@@ -767,6 +849,8 @@ async function start(){
   $('firmLink').onclick=board;
   if(demo){
    $('client').add(new Option('Intake walkthrough','Intake'));
+   $('client').add(new Option('Missing evidence','Gaps'));
+   if(location.hash==='#gaps')$('client').value='Gaps';
    if(location.hash==='#intake')$('client').value='Intake';
    if(['#schedules','#investigate','#ask'].includes(location.hash))$('client').value='Schedules'
   }else if(requested){

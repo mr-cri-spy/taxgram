@@ -341,3 +341,45 @@ def test_source_pair_preview_and_reviewer_history(sessions):
     pw.expect(client.locator("#body")).to_contain_text("second.pdf")
     pw.expect(client.locator(".compare")).to_have_count(0)
     pw.expect(client.locator("body")).not_to_contain_text("Verified replacement")
+
+
+def test_reviewer_posts_missing_statement_and_verifies_scoped_response(sessions):
+    session, _ = sessions
+    preparer = session("preparer", "beta")
+    preparer.goto(ORIGIN + "/clients.html")
+    pw.expect(preparer.locator("#body")).to_contain_text("This case is empty")
+    preparer.locator("#role").select_option("PREPARED_RETURN")
+    preparer.locator("#files").set_input_files(statement(
+        "copy.pdf", "2025 1040 Individual Income Tax Return 1a 1z", {"f1_59": "310"}
+    ))
+    click(preparer, "Store in client vault")
+    pw.expect(preparer.locator(".gap")).to_contain_text("Source missing")
+    pw.expect(preparer.locator(".gap button")).to_have_count(0)
+    reviewer = session("reviewer", "alpha", "beta")
+    reviewer.goto(ORIGIN + "/clients.html#firm")
+    reviewer.get_by_label("Filter cases").select_option(label="Evidence gaps")
+    pw.expect(reviewer.locator("#firm .casecard")).to_have_count(1)
+    pw.expect(reviewer.locator("#firm section h2")).to_have_text("beta")
+    click(reviewer, "Open case ↗")
+    click(reviewer, "Approve and post 1099-INT request")
+    pw.expect(reviewer.locator(".gap")).to_contain_text("Awaiting client")
+    client = session("taxpayer", "beta")
+    client.goto(ORIGIN + "/portal.html")
+    pw.expect(client.locator(".card")).to_contain_text("Bank interest")
+    pw.expect(client.locator("body")).not_to_contain_text("$310")
+    client.get_by_label("Upload PDF for Bank interest").set_input_files(statement(
+        "interest.pdf", "1099-INT", {"CalendarYear2_1": "2025", "f2_9": "310"}
+    ))
+    pw.expect(client.locator("#msg")).to_contain_text("PDF stored")
+    click(client, "Submit for review")
+    pw.expect(client.locator(".card")).to_contain_text("In review")
+    reviewer.reload()
+    pw.expect(reviewer.locator(".gap")).to_contain_text("Awaiting approval")
+    reviewer.get_by_role("link", name="Review in document portal").click()
+    click(reviewer, "Accept evidence")
+    pw.expect(reviewer.locator(".card")).to_contain_text("Accepted")
+    reviewer.locator("#back").click()
+    pw.expect(reviewer.locator(".gap")).to_contain_text("Resolved")
+    click(reviewer, "Firm queue")
+    reviewer.get_by_label("Filter cases").select_option(label="Evidence gaps")
+    pw.expect(reviewer.locator("#firm")).to_contain_text("No matching clients")

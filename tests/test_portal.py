@@ -180,3 +180,77 @@ def test_reminder_approval_history_and_cooldown(session):
         assert row["reason"] == REASONS[0] and row["files"] == [f]
         assert row["state"] == "Correction" and not row["reminder_due"]
         assert sorted(e["revision"] for e in data["history"]) == list(range(1, 7))
+
+
+def test_missing_evidence_walkthrough_is_read_only():
+    c = TestClient(public)
+    stages = [c.get("/sample/gaps", params={"step": i}).json() for i in range(5)]
+    assert [r["gaps"][0]["status"] for r in stages] == [
+        "missing", "waiting", "review", "submitted", "resolved"
+    ]
+    assert [r["graph"]["nodes"]["1040 2b"]["value"] for r in stages] == [
+        None, None, 28000, 31000, 31000
+    ]
+    assert stages[-1]["answers"]["1040 2b"]["inputs"] == [6]
+    assert c.get("/sample/gaps").json() == stages[0]
+    assert c.get("/sample/gaps?step=5").status_code == 422
+    assert c.post(base + "/gap-request").status_code == 404
+
+
+def test_gap_rules_avoid_false_requests_and_false_resolution():
+    from taxgram.exercise_server import gap_walkthrough
+    from taxgram.operations import evidence_gaps
+
+    report = gap_walkthrough(0)
+    line = next(c for c in report["checks"] if c["line"] == "2b")
+    line["expected_cents"] = 0
+    assert evidence_gaps(report, {}) == []
+    line["expected_cents"] = None
+    assert evidence_gaps(report, {}) == []
+    line["expected_cents"] = 31000
+    report["documents"].append(dict(role="input", form="Review", decision="pending"))
+    assert evidence_gaps(report, {})[0]["status"] == "review"
+    report["documents"][-1].update(form="1099-INT", decision="exclude")
+    assert evidence_gaps(report, {})[0]["status"] == "review"
+    report = gap_walkthrough(4)
+    for linked in ([], [2], [6, 2]):
+        wrong = {"interest": dict(state="Accepted", documents=linked)}
+        assert evidence_gaps(report, wrong)[0]["status"] == "review"
+    accepted = {"interest": dict(state="Accepted", documents=[6])}
+    assert evidence_gaps(gap_walkthrough(2), accepted)[0]["status"] == "review"
+    assert evidence_gaps(report, accepted)[0]["status"] == "resolved"
+    accepted["interest"]["state"] = "Correction"
+    assert evidence_gaps(report, accepted)[0]["status"] == "waiting"
+
+
+def test_group_requests_and_stale_guard(session):
+    c, login = session
+    endpoint = base + "/gap-request"
+    login("preparer")
+    upload(c, role="reference")
+    ref = dict(form="1040", facts={line: dict(box=line, cents=1000)
+                                    for line in ("1a", "25a", "3a", "3b")}, path={})
+    with patch("taxgram.case_review.extract", return_value=ref):
+        report = c.post(base, json={}).json()
+        assert [g["lines"] for g in report["gaps"]] == [["1a", "25a"], ["3a", "3b"]]
+        assert not report["can_request"]
+        payload = dict(topic="wages", revision=0, snapshot=report["ledger"]["snapshot"])
+        for role in ["preparer", "taxpayer"]:
+            login(role)
+            assert c.post(endpoint, json=payload).status_code == 403
+        assert "gaps" not in c.post(base, json={}).json()
+        login("reviewer", account="b")
+        assert c.post(endpoint, json=payload).status_code == 403
+        login("reviewer", firm="elsewhere")
+        assert c.post(endpoint, json=payload).status_code == 409
+        login("reviewer")
+        for change in [dict(revision=1), dict(snapshot="0"*64), dict(topic="interest")]:
+            assert c.post(endpoint, json={**payload, **change}).status_code == 409
+        assert c.post(endpoint, json={**payload, "message": "private"}).status_code == 422
+        assert c.post(url).json()["requests"] == []
+        assert c.post(endpoint, json=payload).status_code == 200
+        assert c.post(endpoint, json=payload).status_code == 409
+        assert len(c.post(url).json()["requests"]) == 1
+        assert c.post(base + "/work").json()["open_gaps"] == 2
+        login("taxpayer")
+        assert "1000" not in str(c.post(url).json()["topics"])

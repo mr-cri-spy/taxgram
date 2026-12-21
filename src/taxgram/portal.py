@@ -9,12 +9,11 @@ from sqlalchemy import JSON, Column, Integer, String, Table, insert, inspect, se
 from sqlalchemy.exc import IntegrityError
 
 from .authorization import TaxGramRole
+from .operations import SOURCE_TOPICS
 from .persistence import create_engine_from_url, evidence_documents, metadata
 
 TOPICS = {
-    "wages": ("Wage statements", "Include your current W-2s and any corrected statements."),
-    "interest": ("Bank interest", "Include a 1099-INT for each bank that issued one."),
-    "dividends": ("Dividends", "Upload your 1099-DIV statements and any corrections."),
+    **SOURCE_TOPICS,
     "trades": ("Broker confirmations", "Include purchase and sale dates, proceeds and cost basis."),
     "rental": ("Rental activity", "Include partnership K-1s and available prior loss and basis records."),
     "gifts": ("Donation receipts", "Include dated acknowledgments and any annual statements."),
@@ -169,6 +168,24 @@ def portal_data(engine,principal,client,change=None):
                     history=sorted(history or [], key=lambda e:e["recorded"], reverse=True),
                     topics={k:v for k,v in TOPICS.items() if k in allowed},
                     reasons=REASONS if reviewer else [],documents=documents)
+
+
+def gap_requests(engine, principal, client, documents):
+    """Join portal file IDs to case-local review numbers without exposing file IDs."""
+    if not inspect(engine).has_table(events.name):
+        return None
+    with engine.connect() as conn:
+        rows = latest(conn, principal, client)
+        if not rows:
+            return {}
+        numbers = {d["digest"]: d["revision"] for d in documents if d["role"] == "input"}
+        refs = {r.evidence_id: numbers.get(r.sha256) for r in conn.execute(inputs(principal, client))}
+        result = {}
+        for topic, row in rows.items():
+            mapped = [refs.get(key) for key in row["files"]]
+            result[topic] = dict(state=row["state"], documents=[n for n in mapped if n is not None],
+                                 unmapped=None in mapped)
+        return result
 
 
 if __name__=="__main__":
