@@ -19,8 +19,8 @@ from .private_case import extract, preview
 from .review_ledger import journal
 from .investigation import Scenario, catalog, investigate
 from .answers import answer_book
-from .operations import summarize
-from .portal import Change, counts, inputs, portal_data
+from .operations import summarize, evidence_gaps
+from .portal import Change, counts, inputs, portal_data, gap_requests
 from .assignments import Update, assignment
 
 router = APIRouter(prefix="/v1/private")
@@ -110,7 +110,8 @@ def review(client: str, body: Preview, principal: AuthenticatedPrincipal = Depen
 def save_review(client: str, body: SaveReview, principal: AuthenticatedPrincipal = Depends(access)):
     if TaxGramRole.REVIEWER not in principal.roles:
         raise HTTPException(403, "Reviewer role required to record decisions")
-    return build_review(client, body, principal, True)
+    with intake_locks[hash((principal.tenant_id, client)) % len(intake_locks)]:
+        return build_review(client, body, principal, True)
 
 
 def build_review(client, body, principal, saving=False):
@@ -140,6 +141,18 @@ def build_review(client, body, principal, saving=False):
     from .atlas import review_graph
     selected = {key:value for key,value in ledger["selections"].items() if key in records}
     report = preview(client, records, {**selected, **body.decisions})
+    try:
+        requests = gap_requests(service.repository.engine, principal, client, report["documents"])
+    except SQLAlchemyError as exc:
+        raise HTTPException(503, "Request history unavailable") from exc
+    report["gaps"] = evidence_gaps(report, requests or {})
+    draft = bool(body.decisions) and not saving
+    if draft:
+        for gap in report["gaps"]:
+            if gap["status"] == "resolved":
+                gap["status"] = "preview"
+    report["can_request"] = (requests is not None and not draft
+                             and TaxGramRole.REVIEWER in principal.roles)
     report["ledger"] = ledger
     report["graph"] = review_graph(report)
     report["lab"] = catalog(report)
@@ -271,3 +284,29 @@ def portal_file(client: str, body: ViewInput, principal: AuthenticatedPrincipal 
         raise HTTPException(503,"Input unavailable") from exc
     return Response(blob,media_type="application/pdf",headers={"Cache-Control":"private, no-store",
         "Content-Disposition":'attachment; filename="evidence.pdf"',"X-Content-Type-Options":"nosniff"})
+
+
+class GapApproval(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    topic: Literal["wages", "interest", "dividends"]
+    snapshot: str = Field(pattern=r"^[a-f0-9]{64}$")
+    revision: int = Field(ge=0)
+
+
+@router.post("/clients/{client}/2025/gap-request")
+def approve_gap(client: str, body: GapApproval,
+                principal: AuthenticatedPrincipal = Depends(access)):
+    if TaxGramRole.REVIEWER not in principal.roles:
+        raise HTTPException(403, "Reviewer approval required")
+    # Serialize with case uploads and reviewer decisions in this pilot process.
+    with intake_locks[hash((principal.tenant_id, client)) % len(intake_locks)]:
+        report = build_review(client, Preview(), principal)
+        if not report["can_request"]:
+            raise HTTPException(503, "Request history unavailable")
+        ledger = report["ledger"]
+        if (ledger["revision"] != body.revision or ledger["snapshot"] != body.snapshot or
+                not any(g["topic"] == body.topic and g["status"] == "missing" for g in report["gaps"])):
+            raise HTTPException(409, "Evidence or request changed. Refresh the review.")
+        # The existing portal enforces scope and rejects duplicate topic/revision pairs.
+        portal(client, Change(topic=body.topic, revision=0, action="request"), principal)
+        return {"status": "requested", "topic": body.topic}

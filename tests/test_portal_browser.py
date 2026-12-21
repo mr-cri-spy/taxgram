@@ -271,3 +271,115 @@ def test_expired_session_stops_batch_upload(sessions, gateway):
     pw.expect(page.locator("#upload")).to_be_hidden()
     pw.expect(page.locator("#body")).to_be_empty()
     assert len(sent) == 1 and sent[0].endswith("/intake")
+
+
+def statement(name, title, fields):
+    """Small synthetic AcroForm-style PDF for exercising the supported parser slots."""
+    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject
+    from pypdf.generic import TextStringObject
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=500, height=700)
+    font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                             NameObject("/Subtype"): NameObject("/Type1"),
+                             NameObject("/BaseFont"): NameObject("/Helvetica")})
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})
+    })
+    text = DecodedStreamObject()
+    text.set_data(f"BT /F1 12 Tf 20 660 Td ({title}) Tj ET".encode())
+    page[NameObject("/Contents")] = text
+    page[NameObject("/Annots")] = ArrayObject([
+        DictionaryObject({NameObject("/Subtype"): NameObject("/Widget"),
+                          NameObject("/T"): TextStringObject(key + "[0]"),
+                          NameObject("/V"): TextStringObject(value)})
+        for key, value in fields.items()
+    ])
+    stream = BytesIO()
+    writer.write(stream)
+    return dict(name=name, mimeType="application/pdf", buffer=stream.getvalue())
+
+
+def test_source_pair_preview_and_reviewer_history(sessions):
+    session, _ = sessions
+    preparer = session("preparer", "beta")
+    preparer.goto(ORIGIN + "/clients.html")
+    pw.expect(preparer.locator("#body")).to_contain_text("This case is empty")
+    wages = [statement(name, "W-2 2025 Wages, tips", {
+        "f2_01": "000123456", "f2_02": "001234567", "f1_09": pay, "f1_10": "5100"
+    }) for name, pay in [("first.pdf", "52000"), ("second.pdf", "52500")]]
+    preparer.locator("#files").set_input_files(wages)
+    click(preparer, "Store in client vault")
+    pw.expect(preparer.locator("#message")).to_contain_text("2 checked")
+    preparer.locator("#role").select_option("PREPARED_RETURN")
+    preparer.locator("#files").set_input_files(statement(
+        "copy.pdf", "2025 1040 Individual Income Tax Return 1a 1z", {"f1_47": "52500", "f2_17": "5100"}
+    ))
+    click(preparer, "Store in client vault")
+    pw.expect(preparer.locator("#message")).to_contain_text("1 checked")
+    reviewer = session("reviewer", "beta")
+    reviewer.goto(ORIGIN + "/clients.html")
+    box = reviewer.get_by_role("region", name="W-2 source comparison")
+    pw.expect(box).to_contain_text("+$500.00")
+    pw.expect(box).to_contain_text("Unchanged")
+    pw.expect(box).to_contain_text("On hold")
+    click(reviewer, "Preview #1 only")
+    pw.expect(box).to_contain_text("-$500.00 vs. copy")
+    click(reviewer, "Preview #2 only")
+    pw.expect(box.get_by_text("Matches copy", exact=True)).to_have_count(2)
+    click(reviewer, "Reset this pair")
+    pw.expect(box).to_contain_text("On hold")
+    click(reviewer, "Preview #2 only")
+    reviewer.get_by_label("Reason · omit personal details").fill("Verified replacement")
+    click(reviewer, "Record 2 changes")
+    pw.expect(reviewer.locator("#message")).to_contain_text("Recorded revision 1")
+    reviewer.reload()
+    pw.expect(box.get_by_text("Matches copy", exact=True)).to_have_count(2)
+    pw.expect(box).to_contain_text("Excluded")
+    client = session("taxpayer", "beta")
+    client.goto(ORIGIN + "/clients.html")
+    pw.expect(client.locator("#body")).to_contain_text("second.pdf")
+    pw.expect(client.locator(".compare")).to_have_count(0)
+    pw.expect(client.locator("body")).not_to_contain_text("Verified replacement")
+
+
+def test_reviewer_posts_missing_statement_and_verifies_scoped_response(sessions):
+    session, _ = sessions
+    preparer = session("preparer", "beta")
+    preparer.goto(ORIGIN + "/clients.html")
+    pw.expect(preparer.locator("#body")).to_contain_text("This case is empty")
+    preparer.locator("#role").select_option("PREPARED_RETURN")
+    preparer.locator("#files").set_input_files(statement(
+        "copy.pdf", "2025 1040 Individual Income Tax Return 1a 1z", {"f1_59": "310"}
+    ))
+    click(preparer, "Store in client vault")
+    pw.expect(preparer.locator(".gap")).to_contain_text("Source missing")
+    pw.expect(preparer.locator(".gap button")).to_have_count(0)
+    reviewer = session("reviewer", "alpha", "beta")
+    reviewer.goto(ORIGIN + "/clients.html#firm")
+    reviewer.get_by_label("Filter cases").select_option(label="Evidence gaps")
+    pw.expect(reviewer.locator("#firm .casecard")).to_have_count(1)
+    pw.expect(reviewer.locator("#firm section h2")).to_have_text("beta")
+    click(reviewer, "Open case ↗")
+    click(reviewer, "Approve and post 1099-INT request")
+    pw.expect(reviewer.locator(".gap")).to_contain_text("Awaiting client")
+    client = session("taxpayer", "beta")
+    client.goto(ORIGIN + "/portal.html")
+    pw.expect(client.locator(".card")).to_contain_text("Bank interest")
+    pw.expect(client.locator("body")).not_to_contain_text("$310")
+    client.get_by_label("Upload PDF for Bank interest").set_input_files(statement(
+        "interest.pdf", "1099-INT", {"CalendarYear2_1": "2025", "f2_9": "310"}
+    ))
+    pw.expect(client.locator("#msg")).to_contain_text("PDF stored")
+    click(client, "Submit for review")
+    pw.expect(client.locator(".card")).to_contain_text("In review")
+    reviewer.reload()
+    pw.expect(reviewer.locator(".gap")).to_contain_text("Awaiting approval")
+    reviewer.get_by_role("link", name="Review in document portal").click()
+    click(reviewer, "Accept evidence")
+    pw.expect(reviewer.locator(".card")).to_contain_text("Accepted")
+    reviewer.locator("#back").click()
+    pw.expect(reviewer.locator(".gap")).to_contain_text("Resolved")
+    click(reviewer, "Firm queue")
+    reviewer.get_by_label("Filter cases").select_option(label="Evidence gaps")
+    pw.expect(reviewer.locator("#firm")).to_contain_text("No matching clients")
