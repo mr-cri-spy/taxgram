@@ -70,3 +70,38 @@ class TestFieldLab(unittest.TestCase):
         api = TestClient(application)
         self.assertEqual(api.get("/v1/exercise/2025?stage=run").json()["values"]["24"], 4895)
         self.assertEqual(api.get("/v1/exercise/review/comparison").json()["status"], "complete")
+
+    def test_rule_windows(self):
+        for y in (2025, 2026):
+            graph = client.get(f"/v1/exercise/{y}").json()
+            nodes = graph["nodes"]
+            for k, node in nodes.items():
+                self.assertEqual(node["valid_from"], f"{y}-01-01")
+                self.assertEqual(node["valid_until"], f"{y+1}-01-01")
+                self.assertTrue(node["locator"])
+                if node["operation"] != "input":
+                    self.assertIn("https://www.irs.gov/", node["source"])
+                    self.assertIn("#page=", node["source"])
+                edges = [e for e in graph["edges"] if e["downstream"] == node["id"]]
+                self.assertEqual([e["upstream"] for e in edges], [nodes[x]["id"] for x in node["inputs"]])
+                for edge in edges:
+                    self.assertEqual(edge["valid_from"], node["valid_from"])
+                    self.assertEqual(edge["valid_until"], node["valid_until"])
+
+    def test_replay(self):
+        path = "/v1/exercise/sandbox/2025"
+        first = dict(wages=59900, premium=1900, confirmed=True)
+        book = [first, dict(first, interest=500), dict(first, interest=450)]
+        def run(n, rows=book, effective="2025-01-01", suffix=""):
+            return client.post(path + suffix, json=dict(revisions=rows, revision=n, effective=effective))
+        self.assertEqual(run(0).json()["values"].get("wages"), None)
+        self.assertEqual(run(1).json()["status"], "blocked")
+        self.assertEqual(run(2).json()["values"]["24"], 4895)
+        self.assertEqual(run(3).json()["values"]["24"], 4889)
+        self.assertEqual(run(2).json()["history"], [run(1).json()["history"][0],run(2).json()["history"][1]])
+        self.assertEqual(run(0, [], suffix="?stage=schema").json()["values"], {})
+        self.assertEqual(run(1, [dict(wages=72000)], suffix="?target=1a").json()["values"]["1a"], 72000)
+        self.assertEqual(run(1, [dict(first, interest=0)]).json()["status"], "blocked")
+        for response in [run(4), run(1, effective="2026-01-01"), run(1, [dict(wages=-1)]),
+                         run(1, [dict(wages=10, premium=11)]), run(1, [dict(name="invalid")])]:
+            self.assertEqual(response.status_code, 422)
