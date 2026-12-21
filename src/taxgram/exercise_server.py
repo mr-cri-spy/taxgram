@@ -2,6 +2,8 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from .field_lab import router, inspect_field
+from .investigation import Scenario, catalog, investigate
+from .answers import answer_book
 
 app = FastAPI(title="TaxGram | Synthetic Form 1040")
 app.include_router(router)
@@ -63,7 +65,13 @@ def sample_review(second: bool = False, original: bool = False, corrected: bool 
                 decisions[key] = "exclude"
             elif (original, corrected)[i-1]:
                 decisions[key] = "include"
-    return preview("Sample B" if second else "Sample A", records, decisions)
+    from .atlas import review_graph
+    if not second:
+        records["demo2"]["related"]=[1]
+    report = preview("Sample B" if second else "Sample A", records, decisions)
+    report["graph"] = review_graph(report)
+    report["answers"] = answer_book(report)
+    return report
 
 
 @app.get("/sample/schedules")
@@ -131,4 +139,39 @@ def sample_schedules(revised: bool = False, support: bool = False):
 
     from .atlas import review_graph
     report["graph"] = review_graph(report)
+    report["lab"] = catalog(report)
+    report["answers"] = answer_book(report)
     return report
+
+
+@app.post("/sample/investigate")
+def sample_impact(scenario: Scenario, revised: bool = False):
+    return investigate(sample_schedules(revised=revised, support=True), scenario)
+
+
+@app.get("/sample/firm")
+def sample_firm(revised: bool = False, corrected: bool = False):
+    from .operations import summarize
+    return [summarize(r) for r in (sample_schedules(revised,True),
+            sample_review(corrected=corrected,omit_original=corrected),sample_review(second=True))]
+
+@app.get("/sample/intake")
+def intake_walkthrough(step: int = 0):
+    from .private_case import preview
+    from .atlas import review_graph
+    if step not in range(4):
+        from fastapi import HTTPException
+        raise HTTPException(422,"Unknown intake stage")
+    source=sample_review()["documents"]
+    records={d["digest"]:d for d in source if step>=2 or d["revision"]!=2}
+    decisions={"demo1":"exclude","demo2":"include"} if step==3 else {}
+    report=preview("Sample A",records,decisions)
+    report["graph"]=review_graph(report)
+    report["answers"]=answer_book(report)
+    report["step"]=step
+    return report
+
+
+@app.get("/portal",include_in_schema=False)
+def portal_example():
+    return FileResponse("portal.html",headers={"Cache-Control":"no-store"})

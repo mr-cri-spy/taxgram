@@ -62,6 +62,10 @@ def test_scoped_review(tmp_path):
         assert c.post(path + "/x/2025", json={}).status_code == 403
         assert c.post(path + "/a/2025", json={"decisions":{"stale":"exclude"}}).status_code == 409
         endpoint = path + "/a/2025/decisions"
+        sim = {"scenario":dict(snapshot=r.json()["lab"]["snapshot"],source="1/path/basis",first=0,second=1)}
+        assert c.post(path+"/x/2025/investigate",json=sim).status_code == 403
+        assert c.post(path+"/b/2025/investigate",json=sim).status_code == 409
+        assert c.post(path+"/a/2025/investigate",json=sim).status_code == 422
         state = r.json()["ledger"]
         digest = r.json()["documents"][0]["digest"]
         payload = dict(revision=0, snapshot=state["snapshot"], reason="Superseded copy",
@@ -72,6 +76,7 @@ def test_scoped_review(tmp_path):
         saved = c.post(endpoint, json=payload)
         assert saved.status_code == 200, saved.text
         assert c.post(endpoint, json=payload).status_code == 409
+        assert c.post(path+"/a/2025/investigate",json=sim).status_code == 409
         reload = c.post(path+"/a/2025", json={}).json()
         assert reload["documents"][0]["decision"] == "exclude"
         assert reload["ledger"]["history"][0]["actor"]=="subject"
@@ -90,6 +95,8 @@ def test_scoped_review(tmp_path):
         assert c.post(path + "/a/2025", json={}).json()["documents"] == []
         login("firm", TaxGramRole.TAXPAYER)
         result = c.post(path + "/a/2025", json={}).json()
+        assert c.post(path+"/a/2025/investigate",json=sim).status_code == 403
+        assert "lab" not in result and "answers" not in result
         assert len(result["documents"]) == 2 and "ledger" not in result
         assert "facts" not in result["documents"][0] and "checks" not in result
         assert c.post(path + "/a/2025", json={"decisions":{"x":"include"}}).status_code == 403

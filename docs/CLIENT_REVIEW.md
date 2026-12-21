@@ -50,3 +50,56 @@ Page and field observations cover selected templates only. Counts mean at least 
 Only reference documents participate. Compare the supported single-page 2025 printed 1040-V Dollars region against the selected preparer 1040 page 2 line 37. Multiple active copies block this comparison. Verify version, partial payments and actual payment records independently. The comparison never updates tax or payment fields.
 
 For the November 2024 Form 8867 template, inspect the year field, four benefit checkboxes and question 15. Blank or mismatched years require confirmation. Inconsistent appearance and value states block extraction. A positive certification does not validate the underlying answers. Both checks remain internal and require manual review.
+
+## Investigation workspace
+
+Open /sample#investigate to compare two hypothetical replacement amounts against the same synthetic source. The first illustration changes broker cost basis by $500 in each direction. The private version is available to authorized staff through Compare scenarios on a supported case. Input amounts use cents internally. The server reconstructs the assigned review and rejects changed snapshots. Each branch receives its own copy of the active selections. No simulated amount is written to the evidence vault or decision history.
+
+Only listed source fields are editable. The table shows changed graph values in dependency order. Signed basis is displayed as a subtraction. The conditional income illustration assumes zero allowed rental loss and no additional income. Schedule A, qualified dividends and withholding can change independently of this illustration. Review blocked outputs and supporting records separately. These estimates do not compute the final liability. Refreshing or changing clients discards scenarios.
+
+## Evidence copilot
+
+Open /sample#ask for a synthetic walkthrough. Ask “Why is line 9 on hold?”, “Trace capital gains” or “Check gifts”. All topics lists supported fields in the active 2025 graph. The review queue includes internal actions. For each supported line, the server walks computational dependencies and lists comparison documents separately. The IRS links lead to forms for independent checking. Expand the calculation trace for intermediate values.
+
+Questions are matched in the browser using fixed rules. They do not go to an AI provider or the application server. The answer uses the loaded preview. Refresh before relying on changes made elsewhere. Hypothetical scenarios, filing decisions and personalized tax advice are outside this feature. Private access requires a staff role and the assigned client grant. The receipt-only taxpayer view omits the answer book.
+
+## Firm review queue
+
+Open /sample#firm for a synthetic walkthrough. Assign a case to yourself, record triage, and try a revised 8949. The case moves to Recheck. The synthetic queue keeps assignments in page memory only. Reloading clears them.
+
+For private use, after the normal migrations and reviewer ledger setup run `python -m taxgram.assignments` once with the protected DATABASE_URL set. Give the application SELECT and INSERT on taxgram_case_work. Without this table the dashboard is read-only. Use /clients.html#firm with staff credentials. Only reviewers can claim unowned work and only the owner can change stage or release it. A second reviewer can claim after release. Ownership does not grant client access or replace the existing review decision policy. Reassign cases before removing a reviewer’s access.
+
+The queue requests one summary per assigned client with at most two requests in flight per tab. Each request parses the active case using saved decisions. For large portfolios this can be slow. Refresh after uploads or decisions. Revision conflicts require a refresh. The evidence snapshot is checked at read time. If evidence changes during a write, the next refresh shows Recheck. History displays the latest eight changes. Keep identities and workflow metadata private.
+
+Priority indicates selected discrepancies, conflicting documents or K-1 checks. It is a workflow signal, not a tax risk score. The progress bar counts basic field matches only. Triaged records a reviewer's workflow milestone. It leaves unresolved checks visible and never authorizes filing. No notifications are sent.
+
+## 2025 document intake
+
+Open /sample#intake for a four-stage synthetic walkthrough. The demo simulates a repeat submission, then shows a second W-2, a hold and the reviewer selection. It does not accept actual files.
+
+The private client screen submits each PDF to POST /v1/private/clients/{client}/2025/intake. The identity gateway must enforce user grants, upload limits and CSRF protection. Select the evidence role deliberately. Only preparers can attach comparison copies. Review receipts individually. The batch is not atomic. A rejected file does not undo successful uploads. The browser refreshes the case at the end of each batch. Other tabs must refresh separately.
+
+Exact repeats use a SHA-256 comparison within firm, client and year. Conflicting role submissions are rejected. Intake serializes requests per process. For multi-worker environments add database-level serialization across **all** ingest paths before production use. Older direct evidence routes are not covered by this intake lock. Review limits are 100 documents and 100 MB per case, 20 MiB and 100 pages per PDF. Use an isolated parser and malware screening before handling live data.
+
+For selected 2025 W-2, 1099-INT and 1099-DIV layouts, payer and recipient identifiers are compared transiently during review. Only document links and changed boxes are returned as matching signals. Filenames do not establish identity. Matching identifiers can represent different accounts. A changed amount never proves replacement. Include distinct accounts separately or exclude superseded evidence after verification. Multiple sources hold affected sums until selections are explicit. Recognized correction markers on supported 1099s prompt review. W-2c and marked 1099-B require manual reconciliation. No W-2c amount is automatically substituted. Unknown layouts or scans require manual review. Classification does not verify client identity or tax year across every layout.
+
+## Client document portal
+
+The synthetic exercise at /portal runs entirely in page memory using fictional data. Switch between roles to try a submission, correction, resubmission and acceptance. Restart or reload to clear the example. There are no real upload controls on this route.
+
+Private setup uses the protected service and identity gateway described above. After database migrations run `python -m taxgram.portal` with the private DATABASE_URL. The optional taxgram_portal_events table needs application SELECT and INSERT privileges. Apply the same protection, retention and audit policy as for private evidence. Without this table requests are disabled. Use separate staff and taxpayer principals. Combined staff and taxpayer grants use the staff view. The gateway must enforce CSRF controls, TLS, verified client grants, rate limits and isolated PDF scanning. Files can be downloaded by scoped staff. Inspect untrusted PDFs only in a controlled viewer.
+
+Open /portal.html or use Document requests in the firm queue. A reviewer selects a predefined topic and posts the request to that case. No email is sent. Preparers have read access. The taxpayer can upload PDFs and select one or more current case inputs. Upload stores each document immediately. Submit for review attaches the selected set to the specific topic. Refresh or changing clients clears unsent selections while preserving uploaded documents. A reviewer can accept a submission, return it with a fixed reason or reopen an accepted request. Submitting a correction replaces the request's attachment list. Prior events and originals are retained. The private workflow records the actor, UTC time and revision and rejects stale transitions. Only request fields, safe filenames and scoped attachment identifiers are shown to the client.
+
+Use the Submitted filter in the private firm queue to find new responses. Refresh after activity elsewhere. Acceptance and request counts measure collection progress only. Reviewers must still resolve document selections and tax treatment independently. A portal response does not automatically exclude previous evidence, clear graph holds or approve filing.
+
+
+### Reviewer-approved reminders
+
+Refresh the firm queue and select **Reminders due**. Open Document requests to preview each reminder. **Approve and post reminder** publishes it immediately on that request in the client portal. Clients see the reminder on their next load or refresh. The pilot sends no email or SMS and runs no background job.
+
+The server computes eligibility on read and checks again at approval. Requested and correction items qualify after seven full days in UTC. Each approval starts a new seven-day reminder interval. The original waiting time stays visible under Client follow-up. Submission ends that waiting period. If a revision changes while you are working, refresh before retrying.
+
+Staff can expand **Request activity** to see the case’s request revisions, actors, times, correction reasons and attachment counts. Clients receive no staff history. A reminder appends a revision with the same open state, reason and attachment IDs. Reserve consecutive identical open states for this action. No schema migration is required for an existing portal.
+
+In the synthetic /portal walkthrough, switch to reviewer, approve the wage reminder and switch back to client. Restart clears the example.
