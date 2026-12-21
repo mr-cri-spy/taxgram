@@ -24,7 +24,10 @@ events = Table("taxgram_document_decisions", metadata,
 
 
 def journal(engine, principal, client, records, save=None):
-    snapshot = sha256(json.dumps(sorted((key, d["role"]) for key,d in records.items())).encode()).hexdigest()
+    # Keep existing snapshots stable until the first OCR decision.
+    identity = [(key, d["role"], d["scan"]["revision"]) if d.get("scan", {}).get("revision")
+                else (key, d["role"]) for key, d in records.items()]
+    snapshot = sha256(json.dumps(sorted(identity)).encode()).hexdigest()
     if not inspect(engine).has_table(events.name):
         if save:
             raise HTTPException(503,"Review ledger not initialized")

@@ -208,3 +208,33 @@ def gap_walkthrough(step: int = 0):
     report["graph"] = review_graph(report)
     report["answers"] = answer_book(report)
     return report
+
+
+@app.get("/sample/scan")
+def sample_scan(confirmed: bool = False):
+    """Only the built-in image can be recognized here. Never accept uploaded content."""
+    from fastapi import HTTPException
+    from .atlas import review_graph
+    from .private_case import preview
+    from .scan import ScanUnavailable, verified_facts
+    from .scan_sample import example
+
+    try:
+        scan = example()
+    except ScanUnavailable as exc:
+        raise HTTPException(503, "Sample recognition unavailable") from exc
+    facts = {}
+    if confirmed and scan["ready"] and scan["form"] == "W-2":
+        facts = verified_facts(scan, {f["line"]: f["cents"] for f in scan["fields"]})
+    records = {
+        "scan": dict(revision=1, digest="scan", role="input", filename="Sample wage scan",
+                     recorded_at="Synthetic", form=scan["form"] or "Review", facts=facts),
+        "copy": dict(revision=2, digest="copy", role="reference", filename="Preparer copy",
+                     recorded_at="Synthetic", form="1040",
+                     facts={"1a": dict(box="1a", cents=5250000), "25a": dict(box="25a", cents=510000)})
+    }
+    report = preview("Scan review", records, {})
+    report["scan_example"] = dict(**scan, verified=bool(facts))
+    report["graph"] = review_graph(report)
+    report["answers"] = answer_book(report)
+    return report

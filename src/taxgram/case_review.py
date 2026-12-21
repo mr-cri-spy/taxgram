@@ -22,6 +22,8 @@ from .answers import answer_book
 from .operations import summarize, evidence_gaps
 from .portal import Change, counts, inputs, portal_data, gap_requests
 from .assignments import Update, assignment
+from .scan import recognize, ScanUnavailable
+from .scan_review import ScanAction, apply_reviews, record
 
 router = APIRouter(prefix="/v1/private")
 STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
@@ -97,7 +99,12 @@ def read_case(service, tenant, client, staff):
                 item.update(extract(blob, role, group=related))
             except Exception:
                 item.update(form="Manual review", review=True)
+            if (role == "input" and doc.status == EvidenceStatus.NEEDS_OCR
+                    and item.get("pages") == 1 and not item["facts"]):
+                item["scan"] = dict(revision=0, decision="pending", enabled=False)
         records[doc.sha256] = item
+    if staff:
+        apply_reviews(service.repository.engine, tenant, client, records)
     return records
 
 
@@ -153,6 +160,7 @@ def build_review(client, body, principal, saving=False):
                 gap["status"] = "preview"
     report["can_request"] = (requests is not None and not draft
                              and TaxGramRole.REVIEWER in principal.roles)
+    report["scan_reviewer"] = TaxGramRole.REVIEWER in principal.roles
     report["ledger"] = ledger
     report["graph"] = review_graph(report)
     report["lab"] = catalog(report)
@@ -231,7 +239,8 @@ def receive(client: str, file: UploadFile = File(...), role: Literal["input","re
             result=service.ingest_pdf(tenant,client,2025,label,file.filename or "upload.pdf",blob)
         mapped=any(parsed.get(k) for k in ("facts","path","observations","checklist"))
         status="correction" if parsed.get("correction") else "mapped" if mapped else "manual"
-        return dict(status=status,form=kind,attachment=result.document.evidence_id)
+        return dict(status=status,form=kind,attachment=result.document.evidence_id,
+                    scan_required=result.document.status == EvidenceStatus.NEEDS_OCR)
     except (ValueError,PdfReadError) as exc:
         raise HTTPException(400,"Unsupported file") from exc
     except (SQLAlchemyError,EvidenceUploadUnavailable,OSError) as exc:
@@ -310,3 +319,47 @@ def approve_gap(client: str, body: GapApproval,
         # The existing portal enforces scope and rejects duplicate topic/revision pairs.
         portal(client, Change(topic=body.topic, revision=0, action="request"), principal)
         return {"status": "requested", "topic": body.topic}
+
+
+@router.post("/clients/{client}/2025/scan")
+def scan_document(client: str, body: ScanAction,
+                  principal: AuthenticatedPrincipal = Depends(access)):
+    if not STAFF & principal.roles or (body.action != "inspect" and
+                                       TaxGramRole.REVIEWER not in principal.roles):
+        raise HTTPException(403, "Staff inspection or reviewer decision required")
+    service = portal_service(principal, client)
+    with intake_locks[hash((principal.tenant_id, client)) % len(intake_locks)]:
+        try:
+            engine = service.repository.engine
+            records = read_case(service, principal.tenant_id, client, True)
+            item = records.get(body.digest, {})
+            state = item.get("scan")
+            if not state:
+                raise HTTPException(404, "Scanned input unavailable")
+            if not state["enabled"]:
+                raise HTTPException(503, "Scan review is disabled")
+            ledger = journal(engine, principal, client, records)
+            if (state["revision"] != body.revision or body.snapshot != ledger["snapshot"]
+                    or body.ledger_revision != ledger["revision"]):
+                raise HTTPException(409, "Review changed. Reload this case.")
+            result = None
+            if body.action == "withdraw":
+                if state["decision"] != "verified":
+                    raise HTTPException(409, "No verified reading")
+            else:
+                if ledger["selections"].get(body.digest) == "exclude" and body.action == "verify":
+                    raise HTTPException(409, "Input is excluded")
+                with engine.connect() as conn:
+                    key = conn.execute(inputs(principal, client).where(
+                        documents.c.sha256 == body.digest)).mappings().first()
+                if not key:
+                    raise HTTPException(404, "Input unavailable")
+                pdf = portal_file(client, ViewInput(evidence=key["evidence_id"]), principal).body
+                result = recognize(pdf)
+                if body.action == "inspect":
+                    return result
+            record(engine, principal, client, body, result)
+            return {"revision": body.revision + 1}
+        except (ScanUnavailable, SQLAlchemyError, EvidenceUploadUnavailable, ValueError,
+                OSError, PermissionError) as exc:
+            raise HTTPException(503, "Scan unavailable. Review the original manually.") from exc

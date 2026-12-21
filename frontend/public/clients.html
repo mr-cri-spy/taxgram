@@ -8,6 +8,7 @@ summary{cursor:pointer;padding:14px;background:#e7f3f2;font-size:15px;font-weigh
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:18px 0}.steps span{border-top:4px solid #dae3e8;padding:7px 0;color:#52697a;font-size:13px}.steps .active{border-color:#048c78;color:#006659;font-weight:700}.steps .past{border-color:#83cfbe}.intake{border-top:5px solid #16465a}.intake h2{font-size:23px}.intake>.row strong{font-size:12px;letter-spacing:1.4px;color:#016b61}.intake .metrics{margin-bottom:18px}@media(max-width:480px){.steps span{font-size:11px}}
 .compare{border-top:4px solid #08776b}.compare>.row:first-child{font-size:12px;color:#22665f;letter-spacing:.6px}.compare h2{margin:8px 0 0;font-size:22px;letter-spacing:-.45px}.compare p{margin:5px 0 12px}.compare .sources{gap:10px 26px}.compare .sources>div{overflow-wrap:anywhere}.compare small{display:block;margin:3px 0}.compare .linegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:14px;margin:15px 0}.linecard{border:1px solid #d4e2e7;border-radius:10px;background:#f8fbfc;padding:15px;min-width:0;overflow-wrap:anywhere}.linecard .row{gap:6px 12px}.linecard .row:first-child a{font-weight:650}.linecard .readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:12px;padding:12px 0;border-bottom:1px solid #d6e2e7;margin-bottom:12px}.readings strong{font-size:20px;font-variant-numeric:tabular-nums}.compare .refs{margin-top:5px;gap:4px 9px;font-variant-numeric:tabular-nums}.compare button[aria-pressed=true]{opacity:1;background:#005b53}.compare>small{margin-top:10px}.compare a:focus-visible,tr[tabindex]:focus{outline:3px solid #008577;outline-offset:2px}
 .gap{border-top:4px solid #08776b}.gap>.row:first-child{color:#245d57;font-size:12px;letter-spacing:.5px}.gap h2{font-size:23px;margin:6px 0;letter-spacing:-.5px}.gapline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;border:1px solid #d8e4e9;border-radius:10px;overflow:hidden;background:#f5f9fa}.gapline>div{padding:15px;min-width:0;overflow-wrap:anywhere}.gapline>div:first-child{color:white;background:#113749}.gapline>div:first-child small{color:#cde7eb}.gapline strong{font-size:19px;display:block;font-variant-numeric:tabular-nums}.gapdraft{margin:14px 0;background:#eaf6f3;border-left:3px solid #168778;padding:11px 16px}.gapdraft strong{display:block;margin:4px 0}.gap .row{gap:10px}.gap p{color:#274659}.gap .steps{margin:12px 0}@media(max-width:760px){.gapline{grid-template-columns:1fr 1fr}.gapline>div{padding:10px}.gapline strong{font-size:16px}.gap .steps{font-size:12px;gap:4px}}
+.scan{border-top:4px solid #007469;overflow-wrap:anywhere}.scan>.row:first-child{color:#136058;font-size:12px;letter-spacing:.4px}.scan h2{font-size:23px;letter-spacing:-.5px;margin:10px 0 0}.scan p{margin:6px 0 15px}.scanlayout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;align-items:start}.scanlayout.wide{grid-template-columns:minmax(0,1fr)}.sourcepage{background:#edf3f6;padding:15px;border-radius:10px;overflow:auto}.scanframe{position:relative;background:white;box-shadow:0 2px 8px #0c31491c}.scanframe img{display:block;width:100%;height:auto}.wide .scanframe{min-width:950px}.sourcepage button{margin-top:12px}.scanmark{position:absolute;outline:2px solid #087465;outline-offset:3px;background:#6bdfb845;border-radius:3px}.scanmark.chosen{outline:4px solid #ae5300;background:#ffce5e71}.scanfields,.scanresults{display:grid;gap:10px}.scanbox{padding:15px;border:1px solid #d6e1e6;border-radius:10px}.scanbox small{display:block;margin:4px 0 8px}.scan .row{gap:9px}.scanamount{font-variant-numeric:tabular-nums;font-size:21px}.scan .verify{margin:13px 0;font-size:14px;cursor:pointer;display:flex;flex-wrap:nowrap;align-items:flex-start}.verify input{accent-color:#007469;margin:2px 0;width:17px;height:17px;flex-shrink:0}.scanbox .verify{margin-bottom:0}.scanbox label{margin-top:10px}.scanresults{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}.scanresults>div{border-radius:10px;background:#113849;color:white;padding:14px 18px}.scanresults small{color:#c5e7e6;display:block}.scanresults strong{font-size:21px;margin-right:12px}.scanresults span{display:inline-block}.scanfields:empty{display:none}@media(max-width:800px){.scanlayout{grid-template-columns:minmax(0,1fr)}.sourcepage{padding:10px}.scanbox{padding:12px}.scanresults>div{padding:12px}.scanresults strong{font-size:17px}.scan .right{margin-left:0}}
 </style>
 <header><strong>◈ TaxGram</strong> / Client review <button hidden id="firmLink">Firm queue</button><a href="/">Return to workspace ↗</a></header>
 <div id="firm" hidden></div><main><div class="row"><div><small>FEDERAL INDIVIDUAL TAX　 /　 2025</small><h1>Evidence review</h1></div><label class="right">Client workspace<select id="client"></select></label><button id="reset">Reset preview</button></div>
@@ -456,7 +457,7 @@ function compareSources(host,d){
  }
 }
 function intakePanel(host,d){
- if(demo&&d.case==='Sample A'&&d.step===undefined){const nav=el('div',host,null,'row');el('button',nav,'Find missing evidence →','chip').onclick=()=>{$('client').value='Gaps';reset()};el('button',nav,'Replay document intake →','chip').onclick=()=>{$('client').value='Intake';reset()}}
+ if(demo&&d.case==='Sample A'&&d.step===undefined){const nav=el('div',host,null,'row');el('button',nav,'Review scanned W-2 →','chip').onclick=()=>{$('client').value='Scan';reset()};el('button',nav,'Find missing evidence →','chip').onclick=()=>{$('client').value='Gaps';reset()};el('button',nav,'Replay document intake →','chip').onclick=()=>{$('client').value='Intake';reset()}}
  if(d.step!==undefined){
   const box=el('section',host,null,'intake');
   const heading=el('div',box,null,'row'),i=d.step;
@@ -496,6 +497,134 @@ function intakePanel(host,d){
    }
   }
   el('p',panel,f.manual?'Review the corrected form manually. Verify the supported replacement before excluding records.':'Check payer, recipient, account and correction status. Distinct accounts may both be valid. Review the document register below.')
+ }
+}
+let sampleVerified=false;
+function scanReview(host,d){
+ const example=d.scan_example,documents=example?[d.documents[0]]:d.documents.filter(x=>x.scan);
+ for(const doc of documents){
+  const panel=el('section',host,null,'scan');
+  panel.setAttribute('aria-label','Scan review #'+doc.revision);
+  const header=el('div',panel,null,'row');
+  el('strong',header,'SCAN REVIEW   /   DOCUMENT #'+doc.revision);
+  const verified=example?example.verified:doc.scan.decision==='verified';
+  el('span',header,verified?'Verified reading':'Manual check required','right tag '+(verified?'match':''));
+  const title=el('h2',panel,example?'Check the highlighted amounts':doc.filename);
+  const note=el('p',panel);note.setAttribute('role','status');
+  const details=el('div',panel);
+  const controls=el('div',panel,null,'row');
+  const approver=example||d.scan_reviewer;
+  async function submit(action,extra={}){
+   const ticket=seq;panel.inert=true;
+   note.textContent=action==='inspect'?'Reading page 1…':'Updating the review…';
+   try{
+    const payload={action,digest:doc.digest,revision:doc.scan.revision,snapshot:d.ledger.snapshot,
+     ledger_revision:d.ledger.revision,...extra};
+    const response=await request('/v1/private/clients/'+encodeURIComponent(d.case)+'/2025/scan',
+     {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(ticket!==seq||!panel.isConnected)return;
+    if(action==='inspect')draw(response);else await load()
+   }catch(e){if(ticket===seq)note.textContent=e.message}
+   finally{panel.inert=false}
+  }
+  function draw(scan){
+   details.replaceChildren();controls.replaceChildren();
+   title.textContent=(scan.form||'Unclassified scan')+' · Page '+scan.page;
+   note.textContent=scan.note||(verified?'Verified values are available for the line preview. Check document selections separately.':
+    'Compare each reading with the page. OCR scores describe recognition quality. They do not verify an amount.');
+   const layout=el('div',details,null,'scanlayout');
+   const source=el('div',layout,null,'sourcepage');
+   const frame=el('div',source,null,'scanframe');
+   const image=el('img',frame);image.src='data:image/png;base64,'+scan.image;
+   image.alt='Source page '+scan.page+' of document #'+doc.revision;
+   const zoom=el('button',source,'Enlarge page','chip');
+   zoom.onclick=()=>{layout.classList.toggle('wide');zoom.textContent=layout.classList.contains('wide')?'Fit page':'Enlarge page'};
+   const fields=el('div',layout,null,'scanfields'),checks=[],inputs=[];
+   const canEdit=approver&&scan.ready&&(!example||!verified)&&doc.decision!=='exclude'&&!Object.keys(decisions).length;
+   const marks=[];
+   for(const f of scan.fields){
+    const box=el('div',fields,null,'scanbox');
+    const bar=el('div',box,null,'row');
+    el('strong',bar,'Box '+f.box+' → 1040 line '+f.line);
+    el('span',bar,f.confidence==null?'Unreadable':'OCR '+f.confidence+'/100','tag right');
+    el('small',box,f.label);
+    const read=el('div',box,null,'row');
+    el('strong',read,f.cents==null?'No unique amount':money(f.cents),'scanamount');
+    if(f.bounds){
+     const [x,y,w,h]=f.bounds;
+     const mark=el('span',frame,null,'scanmark');
+     mark.setAttribute('aria-hidden','true');
+     Object.assign(mark.style,{left:(100*x/scan.width)+'%',top:(100*y/scan.height)+'%',
+      width:(100*w/scan.width)+'%',height:(100*h/scan.height)+'%'});
+     marks.push(mark);
+     const locate=el('button',read,'Locate box '+f.box,'chip');
+     locate.onclick=()=>{for(const m of marks)m.classList.toggle('chosen',m===mark);mark.scrollIntoView({block:'nearest',inline:'center'})}
+    }
+    if(!example&&verified)el('p',box,'Saved reading · '+money(doc.facts[f.line]?.cents));
+    if(canEdit){
+     if(!example){
+      const label=el('label',box,'Reviewed dollars · Box '+f.box);
+      const field=el('input',label);field.inputMode='decimal';
+      field.value=((doc.facts[f.line]?.cents??f.cents)/100).toFixed(2);
+      inputs.push([f.line,field])
+     }
+     const confirm=el('label',box,null,'row verify');
+     const check=el('input',confirm);check.type='checkbox';checks.push(check);
+     el('span',confirm,'I checked box '+f.box+' against the page')
+    }
+   }
+   if(canEdit){
+    const label=el('label',details,null,'row verify');
+    const attested=el('input',label);attested.type='checkbox';checks.push(attested);
+    el('span',label,'I checked the form, taxpayer, year and correction status.');
+    const save=el('button',controls,example?'Apply verified sample':'Record verified amounts');
+    function update(){save.disabled=!checks.every(check=>check.checked)}
+    for(const check of checks)check.onchange=update;
+    for(const [,input] of inputs)input.oninput=()=>{for(const c of checks)c.checked=false;update()};
+    update();
+    save.onclick=()=>{
+     if(example){sampleVerified=true;load();return}
+     const amounts={};
+     for(const [line,field] of inputs){
+      if(!/^\d{1,9}(?:\.\d{1,2})?$/.test(field.value.trim())){
+       note.textContent='Enter dollars with up to two decimal places, without commas.';field.focus();return
+      }
+      const [dollars,part='']=field.value.trim().split('.');
+      amounts[line]=Number(dollars)*100+Number(part.padEnd(2,'0'))
+     }
+     submit('verify',{fingerprint:scan.fingerprint,amounts,attested:true})
+    }
+   }
+   if(example&&verified){
+    el('button',controls,'Reset scan example','chip').onclick=()=>{sampleVerified=false;load()}
+   }
+   if(!example){
+    el('button',controls,'Close page','chip').onclick=()=>{details.replaceChildren();closed()};
+    if(verified&&approver&&!Object.keys(decisions).length){
+     el('button',controls,'Withdraw verification','chip').onclick=()=>{
+      if(confirm('Remove these amounts from the preview and retain the review history?'))submit('withdraw',{attested:true})
+     }
+    }
+   }
+   if(example){
+    const summary=el('div',details,null,'scanresults');
+    for(const c of d.checks.filter(c=>['1a','25a'].includes(c.line))){
+     const item=el('div',summary);el('small',item,'1040 · '+c.line+' · '+names[c.line]);
+     el('strong',item,c.candidate_cents==null?'On hold':money(c.candidate_cents));
+     if(c.candidate_cents!=null)el('span',item,c.status==='match'?'Matches copy':'Check difference','tag '+c.status)
+    }
+   }
+  }
+  function closed(){
+   controls.replaceChildren();
+   const s=doc.scan;
+   note.textContent=s.revision?'Revision '+s.revision+' · '+s.decision+' · '+s.actor+' · '+new Date(s.recorded).toLocaleString():'Image-only input. No OCR amounts have been applied.';
+   if(!s.enabled){el('small',controls,'Scan processing unavailable. Review the original manually.');return}
+   el('button',controls,'Inspect scan #'+doc.revision).onclick=()=>submit('inspect');
+   if(!approver)el('small',controls,'Only a reviewer can record amounts.');
+   else if(Object.keys(decisions).length||doc.decision==='exclude')el('small',controls,'Save or reset selections and include this input before verification.')
+  }
+  if(example)draw(example);else closed()
  }
 }
 let gapStep=0;
@@ -583,7 +712,8 @@ function portalLink(host,client){
 }
 function render(d){
  const host=$('body');host.replaceChildren();
- if(d.gap_step===undefined)portalLink(host,d.case);
+ if(d.gap_step===undefined&&!d.scan_example)portalLink(host,d.case);
+ scanReview(host,d);
  showGaps(host,d);
  intakePanel(host,d);
  if(!d.documents.length){previous=null;skipped.clear();el('section',host,'This case is empty. No evidence or values were carried over.');return}
@@ -625,7 +755,7 @@ function render(d){
  if(doc.path)for(const [k,v] of Object.entries(doc.path.reference||doc.path))if(typeof v==='number')el('div',amounts,k+' · '+money(v));
  if(doc.checklist)el('div',amounts,'Q15 · '+doc.checklist.certification+' · '+(doc.checklist.year_verified?'2025':'Verify year'));
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
- const cell=el('td',r);if(demo&&(d.step!==undefined||d.gap_step!==undefined||doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':d.step===3&&doc.revision===2?'Selected':'Fixed sample';continue}
+ const cell=el('td',r);if(demo&&(d.scan_example||d.step!==undefined||d.gap_step!==undefined||doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':d.step===3&&doc.revision===2?'Selected':'Fixed sample';continue}
  const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));field.value=doc.decision;
  field.onchange=()=>{if(d.ledger&&!baseline)baseline={revision:d.ledger.revision,snapshot:d.ledger.snapshot};decisions[doc.digest]=field.value;load()}}
  if(d.tasks&&d.checks.length){const side=el('section',g);el('h2',side,'Review queue · '+d.tasks.length);if(!d.tasks.length)el('p',side,'No outstanding basic input checks. Review schedule exceptions separately.');const ul=el('ul',side);for(const task of d.tasks)el('li',ul,task);el('small',side,'Changes stay in preview until a reviewer records them. No files are removed and no return is approved.')}
@@ -637,10 +767,10 @@ async function load(){
   history.replaceState({client},'',location.pathname);
  }
  try{const query=new URLSearchParams({second:client==='Sample B',original:decisions.demo1==='include',corrected:decisions.demo2==='include',omit_original:decisions.demo1==='exclude',omit_corrected:decisions.demo2==='exclude'});
- const data=demo?await request(client==='Gaps'?'/sample/gaps?step='+gapStep:client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
- if(seq!==n)return;if(demo)$('notice').textContent=client==='Gaps'?'Fictional case · Test the missing bank statement. Nothing is posted to a real portal.':client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic case · Preview each W-2 to see what changes on Form 1040. Select #2 to check the corrected wages.';$('message').textContent='';render(data)
+ const data=demo?await request(client==='Scan'?'/sample/scan?confirmed='+sampleVerified:client==='Gaps'?'/sample/gaps?step='+gapStep:client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
+ if(seq!==n)return;if(demo)$('notice').textContent=client==='Scan'?'Fictional W-2 · This exercise runs OCR on a built-in scan. Review changes reset on reload.':client==='Gaps'?'Fictional case · Test the missing bank statement. Nothing is posted to a real portal.':client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic case · Preview each W-2 to see what changes on Form 1040. Select #2 to check the corrected wages.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
-function reset(){gapStep=0;receipts=[];intakeStep=0;previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
+function reset(){sampleVerified=false;gapStep=0;receipts=[];intakeStep=0;previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
 $('reset').onclick=reset;
 $('client').onchange=()=>{
  if(!demo){
@@ -661,7 +791,7 @@ $('upload').onsubmit=async e=>{
    const form=new FormData();form.set('file',file);form.set('role',role==='PREPARED_RETURN'?'reference':'input');
    try{
     const r=await request('/v1/private/clients/'+encodeURIComponent(id)+'/2025/intake',{method:'POST',body:form});
-    receipts.push({name:file.name,form:r.form,result:labels[r.status]||'Verify receipt'})
+    receipts.push({name:file.name,form:r.form,result:r.scan_required?'Stored · image review required':labels[r.status]||'Verify receipt'})
    }catch(error){if(accessError)break;receipts.push({name:file.name,result:'Check upload · '+error.message,failed:true})}
   }
  }finally{
@@ -704,7 +834,7 @@ function board(){
  const filter=el('div',host,null,'row controls');
  const query=el('input',filter);query.placeholder='Find client or reviewer';query.setAttribute('aria-label','Find client or reviewer');
  const view=el('select',filter);view.setAttribute('aria-label','Filter cases');
- for(const s of ['All cases','Priority','Mine',...(demo?[]:['Evidence gaps']),'Submitted','Reminders due','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
+ for(const s of ['All cases','Priority','Mine',...(demo?[]:['Evidence gaps','Scan review']),'Submitted','Reminders due','Client follow-up','Review backlog','Unassigned','Waiting','Recheck','Triaged','Review','Intake','Matched','Unavailable'])view.add(new Option(s,s));
  const total=el('small',filter);
  el('small',host,'Client follow-up · 7+ days awaiting documents. Review backlog · 2+ days awaiting staff. Oldest first in these views.');
  const ageField={'Reminders due':'client_days','Client follow-up':'client_days','Review backlog':'review_days',Submitted:'review_days'};
@@ -727,7 +857,7 @@ function board(){
   const q=query.value.trim().toLowerCase(),v=view.value;
   const rank=r=>!r.work?-2:r.work.stage==='Recheck'?-1:({Priority:0,Review:1,Intake:2,Matched:3})[r.priority];
   const filtered=rows.filter(r=>(r.client+' '+(r.work?.owner||'')).toLowerCase().includes(q)&&
-   (v==='All cases'||v==='Evidence gaps'&&r.open_gaps>0||v==='Reminders due'&&r.portal?.reminders_due>0||v==='Client follow-up'&&r.portal?.client_days>=7||
+   (v==='All cases'||v==='Scan review'&&r.pending_scans>0||v==='Evidence gaps'&&r.open_gaps>0||v==='Reminders due'&&r.portal?.reminders_due>0||v==='Client follow-up'&&r.portal?.client_days>=7||
     v==='Review backlog'&&r.portal?.review_days>=2||v==='Submitted'&&r.portal?.submitted>0||r.priority===v||r.work?.stage===v||v==='Mine'&&r.work?.mine||v==='Unassigned'&&r.work&&!r.work.owner))
    .sort((a,b)=>(b.portal?.[ageField[v]]??-1)-(a.portal?.[ageField[v]]??-1)||rank(a)-rank(b)||(b.holds?.length||0)-(a.holds?.length||0)||a.client.localeCompare(b.client));
   total.textContent=filtered.length+' shown';
@@ -743,6 +873,7 @@ function board(){
    el('div',b,(w.mine?'You':w.owner||'No reviewer')+' · '+w.stage);
    const meta=el('div',b,null,'row');el('small',meta,row.documents+' active docs · '+row.questions.length+' client questions');
    el('small',meta,row.matched+'/'+row.checks+' basic checks','right');
+   if(row.pending_scans)el('strong',b,row.pending_scans+' awaiting scan review','tag');
    if(row.open_gaps)el('strong',b,row.open_gaps+' open evidence '+(row.open_gaps===1?'check':'checks'),'tag');
    if(row.portal?.reminders_due)el('strong',b,row.portal.reminders_due+' due for reminder approval','tag');
    if(row.portal?.submitted)el('strong',b,row.portal.submitted+' awaiting review','tag');
@@ -850,6 +981,8 @@ async function start(){
   if(demo){
    $('client').add(new Option('Intake walkthrough','Intake'));
    $('client').add(new Option('Missing evidence','Gaps'));
+   $('client').add(new Option('Scan review','Scan'));
+   if(location.hash==='#scan')$('client').value='Scan';
    if(location.hash==='#gaps')$('client').value='Gaps';
    if(location.hash==='#intake')$('client').value='Intake';
    if(['#schedules','#investigate','#ask'].includes(location.hash))$('client').value='Schedules'
