@@ -122,12 +122,33 @@ function desk(host,d){
  update();
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(area.value);note.textContent='Copied · nothing sent'}catch{area.select();note.textContent='Use your device’s copy command'}}
 }
+function showClosing(host,d){
+ if(!d.closing?.length)return;
+ const section=el('section',host);el('h2',section,'Preparer checks · review required');
+ for(const item of d.closing){
+  const heading=el('div',section,null,'row');
+  const voucher=item.kind==='voucher';
+  el('strong',heading,voucher?'Form 1040-V · payment voucher':'Form 8867 · preparer checklist');
+  for(const id of item.documents)el('a',heading,'#'+id).href='#doc'+id;
+  if(voucher){
+   const row=el('tr',table(section,['Voucher','1040 line 37','Voucher minus balance','Status']));
+   for(const value of [item.amount,item.balance,item.difference])el('td',row,money(value));
+   el('span',el('td',row),item.difference==null?'Check document selection':item.difference?'Reconcile difference':'Amounts agree','tag '+(item.difference?'difference':''));
+   el('p',section,'Compare the selected versions and payment records. The voucher alone cannot confirm a payment or the current balance.')
+  }else{
+   const row=el('tr',table(section,['Tax year · p. 1','Benefits marked · p. 1','Question 15 · p. 2']));
+   el('span',el('td',row),item.year_verified?'2025':'Verify year','tag');
+   el('td',row,item.claims.join(', ')||'None marked');el('td',row,item.certification);
+   el('p',section,'Confirm the tax year, applicable sections and retained records with the preparer. A marked certification alone cannot establish compliance.')
+  }
+ }
+}
 function showSupport(host,d){
- if(!d.checks||!d.documents.some(doc=>doc.observations?.length))return;
+ if(!d.checks||!d.documents.some(doc=>doc.checklist||doc.observations?.length))return;
  const box=el('section',host);el('h2',box,'Document coverage · 2025');
  const active=d.documents.filter(doc=>doc.decision!=='exclude');
- const mapped=active.filter(doc=>doc.observations?.length||Object.keys(doc.facts).length||Object.keys(doc.path||{}).length);
- el('p',box,mapped.length+' of '+active.length+' active documents have selected mappings. '+(active.length-mapped.length)+' need manual reading. Verify every field before use.');
+ const mapped=active.filter(doc=>doc.checklist||doc.observations?.length||Object.keys(doc.facts).length||Object.keys(doc.path||{}).length);
+ el('p',box,mapped.length+' of '+active.length+' active documents have at least one mapped field. '+(active.length-mapped.length)+' have no mapped fields. Verify every field before use.');
  if(d.support?.length){
   const a=el('a',box,'Schedule A · evidence comparison ↗');a.href='https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf';a.target='_blank';a.rel='noopener';
   const t=table(box,['Line','Input evidence','Subtotal','Preparer copy','Evidence minus copy','Check']);
@@ -153,6 +174,7 @@ function render(d){
  const host=$('body');host.replaceChildren();
  if(!d.documents.length){previous=null;skipped.clear();el('section',host,'This case is empty. No evidence or values were carried over.');return}
  desk(host,d);
+ showClosing(host,d);
  showSupport(host,d);
  if(d.graph){
  const expand=el('details',host);el('summary',expand,'Explore evidence graph · '+Object.keys(d.graph.nodes).length+' objects ↗');
@@ -185,6 +207,7 @@ function render(d){
  el('td',r,doc.role);const amounts=el('td',r);for(const v of Object.values(doc.facts))el('div',amounts,v.box+' · '+money(v.cents));
  for(const o of doc.observations||[])el('div',amounts,o.label+' · '+money(o.cents));
  if(doc.path)for(const [k,v] of Object.entries(doc.path.reference||doc.path))if(typeof v==='number')el('div',amounts,k+' · '+money(v));
+ if(doc.checklist)el('div',amounts,'Q15 · '+doc.checklist.certification+' · '+(doc.checklist.year_verified?'2025':'Verify year'));
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
  const cell=el('td',r);if(demo&&(doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':'Fixed sample';continue}
  const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));field.value=doc.decision;

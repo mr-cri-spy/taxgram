@@ -133,6 +133,81 @@ def support_review(docs):
     return rows
 
 
+def voucher_amount(page, text):
+    """One supported printed layout. Reject ambiguous values and other years."""
+    compact = " ".join(text.split())
+    if not (re.search(r"Form 1040-\s*V\b", compact) and "Payment Voucher 2025" in compact
+            and "Dollars" in compact and "check or money order" in compact
+            and not page.rotation and abs(float(page.mediabox.width)-612)<1
+            and abs(float(page.mediabox.height)-792)<1):
+        return None
+    labels, values = [], []
+
+    def locate(raw, cm, tm, *_):
+        x = tm[4]*cm[0] + tm[5]*cm[2] + cm[4]
+        y = tm[4]*cm[1] + tm[5]*cm[3] + cm[5]
+        token = raw.strip()
+        if 470 <= x <= 555 and 174 <= y <= 181 and token=="Dollars":
+            labels.append(token)
+        if 440 <= x <= 574 and 161 <= y <= 169 and token:
+            values.append(token)
+
+    page.extract_text(visitor_text=locate)
+    if len(labels)==len(values)==1 and re.fullmatch(r"\d{1,3}(?:,\d{3}){0,2}",values[0]):
+        return cents(values[0])
+    return None
+
+
+def checklist(pdf, pages):
+    """Read selected fields only. Missing year never inherits the case year."""
+    if len(pages)!=2 or "Rev. November 2024" not in pages[0] or "Due Diligence Checklist" not in pages[0]:
+        return None
+    if "Do you certify" not in pages[1] or "CTC/ACTC/ODC" not in pages[0]:
+        return None
+    boxes = {}
+    year = []
+    for n,page in enumerate(pdf.pages,1):
+        for ref in page.get("/Annots",[]):
+            obj=ref.get_object()
+            key=str(obj.get("/T",""))
+            if key=="f1_1[0]" and n==1:
+                year.append(str(obj.get("/V","")).strip())
+            if key not in ("c1_1[0]","c1_2[0]","c1_3[0]","c1_4[0]","c2_9[0]","c2_9[1]"):
+                continue
+            value=str(obj.get("/V"))
+            if (key in boxes or not key.startswith("c"+str(n)) or obj.get("/FT")!="/Btn"
+                    or value not in ("/1","/Off") or str(obj.get("/AS"))!=value):
+                return None
+            boxes[key]=value=="/1"
+    if len(boxes)!=6:
+        return None
+    claims=[name for i,name in enumerate(["EIC","CTC/ACTC/ODC","AOTC","HOH"],1)
+            if boxes[f"c1_{i}[0]"]]
+    yes,no=boxes["c2_9[0]"],boxes["c2_9[1]"]
+    return dict(claims=claims,year_verified=year in (["25"],["2025"]),
+                certification="Conflicting" if yes and no else "Yes" if yes else "No" if no else "Blank")
+
+
+def closing_review(items):
+    docs=[d for d in items if d["role"]=="reference" and d["decision"]!="exclude"]
+    vouchers=[d for d in docs if d["form"]=="1040-V"]
+    returns=[d for d in docs if d["form"]=="1040"]
+    def single(group,label):
+        if len(group)==1:
+            return next((o["cents"] for o in group[0].get("observations",[]) if o["label"]==label),None)
+    rows=[]
+    if vouchers:
+        amount=single(vouchers,"Voucher amount")
+        balance=single(returns,"1040 line 37")
+        rows.append(dict(kind="voucher",amount=amount,balance=balance,
+                         difference=None if None in (amount,balance) else amount-balance,
+                         documents=[d["revision"] for d in vouchers+returns]))
+    for d in docs:
+        if d.get("checklist"):
+            rows.append(dict(kind="checklist",documents=[d["revision"]],**d["checklist"]))
+    return rows
+
+
 def extract(blob, role):
     from pypdf import PdfReader
     pdf = PdfReader(io.BytesIO(blob))
@@ -181,7 +256,20 @@ def extract(blob, role):
         value = cents(fields.get(slot + "[0]"))
         if value is not None:
             facts[line] = dict(box=box, slot=slot, cents=value)
-    return dict(form=kind, observations=supplement(kind,role,fields,pages), pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
+    observations=supplement(kind,role,fields,pages)
+    marks=None
+    if role=="reference":
+        if kind=="1040-V" and len(pages)==1:
+            value=voucher_amount(pdf.pages[0],text)
+            if value is not None:
+                observations.append(dict(label="Voucher amount",cents=value,page=1,locator="1040-V · Dollars"))
+        elif kind=="1040" and len(pages)>=2 and "amount you owe" in pages[1].lower():
+            value=cents(fields.get("f2_35[0]"))
+            if value is not None:
+                observations.append(dict(label="1040 line 37",cents=value,page=2,locator="f2_35"))
+        elif kind=="FORM 8867":
+            marks=checklist(pdf,pages)
+    return dict(form=kind, checklist=marks, observations=observations, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
                 facts=facts, role=role, review=True, path=parse_path(kind, role, fields, text))
 
 
@@ -288,7 +376,12 @@ def review_actions(report):
         if row["difference"] != 0:
             add("support-"+row["target"], "Check Schedule "+row["target"]+" evidence", [],
                 row["sources"]+row["references"])
-    manual = [d["revision"] for d in docs if not d["facts"] and not d.get("path") and not d.get("observations")]
+    for row in report.get("closing",[]):
+        if row["kind"]=="voucher":
+            add("voucher","Reconcile voucher with return and payment records",["37"],row["documents"])
+        else:
+            add("checklist-"+str(row["documents"][0]),"Verify Form 8867 year and certification",[],row["documents"])
+    manual = [d["revision"] for d in docs if not d["facts"] and not d.get("path") and not d.get("observations") and not d.get("checklist")]
     if manual:
         add("manual", "Inspect documents without mapped fields", [], manual)
     return actions
@@ -304,7 +397,7 @@ def preview(client, records, decisions):
     result["documents"] = items
     result["tasks"] = []
     for d in items:
-        if not d["facts"] and not d.get("path") and not d.get("observations") and d["decision"] != "exclude":
+        if not d["facts"] and not d.get("path") and not d.get("observations") and not d.get("checklist") and d["decision"] != "exclude":
             result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
     for check in result["checks"]:
         line = check["line"]
@@ -320,6 +413,7 @@ def preview(client, records, decisions):
             result["tasks"].append(f"Line {line} needs one reference return.")
         if check["status"] == "difference":
             result["tasks"].append(f"Reconcile the difference on line {line} before proceeding.")
+    result["closing"] = closing_review(items)
     result["support"] = support_review(items)
     result["actions"] = review_actions(result)
     return result
