@@ -11,7 +11,7 @@ Run Alembic migrations against DATABASE_URL. Set TAXGRAM_EVIDENCE_STORE to an ac
 ## Verify a case
 
 1. Sign in as a preparer and select an assigned client. Check the empty register. Upload 2025 input PDFs as From-Account, then preparer copies separately as To-Account. Only a preparer may attach a reference. Clients see input receipts only. Reviewers have read access.
-2. Compare supported W-2 and 1099-INT/DIV boxes with five 1040 lines. The mapping is layout-specific. A matching sum is provisional. Verify the owner, year and source boxes manually. No image OCR, filing status inference, K-1 allocation or complete tax computation.
+2. Compare supported W-2 and 1099-INT/DIV boxes with five 1040 lines. The mapping is layout-specific. A matching sum is provisional. Verify the owner, year and source boxes manually. Image-only inputs use the optional scan review below. Filing status inference, K-1 allocation and complete tax computation remain outside scope.
 3. Multiple sources for a line block that sum pending an explicit decision on each. Include distinct payers or exclude superseded records. Refresh discards unsaved edits. Saved selections never approve a return.
 4. Check a second client and a second firm. No previous values should appear. Test denied grants and disabled configuration. Keep each case within 100 documents and 100 MB for this synchronous review. Storage is persistent even if preview fails.
 
@@ -143,3 +143,21 @@ In private review, use **Firm queue → Evidence gaps**. These checks cover W-2 
 A reviewer can approve a fixed request for the case from the saved review. No amount, filename, free text or private note is included in that request. The portal must be initialized. No message is sent outside the portal. Approval rechecks the evidence snapshot, review revision and topic. Existing requests continue through the portal without a duplicate. The pilot serializes approvals with the case intake and decision routes inside a single process. Multi-worker deployments still require database-level coordination.
 
 Reload after a response. TaxGram compares the submitted files against the active inputs and the selected copy. A match awaits acceptance in the document portal. A discrepancy, a hold or different attachments require review even after a portal acceptance. The check closes only when accepted attachments cover exactly the active inputs for the topic and the amounts agree. Reopening the request or changing the evidence can put the check back in the queue. A closed check does not approve the return.
+
+## Review an image-only statement
+
+Open `/sample#scan` for a synthetic W-2. The exercise builds a fixed image-only PDF, renders page 1 locally and runs English Tesseract. The process caches the fictional result. Check the highlights, confirm both boxes and the source details, then choose **Apply verified sample**. The preview updates lines 1a and 25a. Reset restores the hold. This stateless simulation accepts no document uploads and records no approvals.
+
+### Private pilot
+
+1. Prepare an isolated staging environment with synthetic subjects and the protected database and evidence vault described above. The Docker images include Poppler, Tesseract English, fonts and Linux process limits. For local tests install the same tools, including `pdftoppm`, `prlimit` and the English language data.
+2. Run `python -m taxgram.scan_review` once with the private DATABASE_URL set. Grant the app SELECT and INSERT on `taxgram_scan_reviews`. Enable `TAXGRAM_SCAN_ENABLED=true` only on the private pilot. Leaving it off disables scan actions. Existing verified amounts remain part of the review until withdrawn or excluded.
+3. Upload an image-only, single-page 2025 input PDF. Open **Firm queue → Scan review**. An assigned preparer or reviewer can select **Inspect scan**. The page image is returned in the staff response with private no-store caching. Raw OCR text, images and amounts are absent from queue summaries. The taxpayer view remains receipt-only.
+4. Check the taxpayer, tax year, statement type, correction status and every highlighted box against the original. The 0–100 scores describe Tesseract's reading of each amount token. They are not calibrated probabilities or accuracy estimates. An assigned reviewer can correct dollar amounts in the private screen. Edits reset the confirmation boxes. Only a verified reading enters the line preview, subject to normal selection and conflict rules. Reviewers can withdraw verification without deleting the original or prior revisions.
+5. Recheck the document against other inputs and any preparer copy. Verification does not identify duplicate accounts, automatically supersede evidence or authorize filing. Any change to a verified reading changes the case evidence snapshot. Refresh other sessions before acting.
+
+Supported layouts have distinct, labeled amounts for W-2 boxes 1 and 2, 1099-INT box 1 or 1099-DIV boxes 1a and 1b. The pilot requires every supported box for the recognized form, with a unique decimal amount. Unknown years, correction headings, W-2c, conflicting or missing readings, rotated or difficult layouts, other fields and multi-page scans require manual review. An image can contain a wrong but plausible reading. This pilot has no handwriting or general layout guarantee.
+
+Private scans run on demand with one recognition job per process. Each tool has CPU, memory and wall-time limits. These limits do not isolate untrusted PDF processing. Use a sandboxed worker with restricted filesystem and network access, scanning, resource quotas, retention controls and independent review before any real taxpayer rollout. The private audit table holds original amount readings, scores, coordinates, reviewer identity, verified amounts and UTC timestamps. Protect it like the evidence vault. The server checks the original PDF digest, recognition fingerprint, decision version and case snapshot before applying amounts.
+
+Run `python -m pytest -q tests/test_ocr.py tests/test_portal_browser.py` with Playwright and Chromium installed. Tests requiring native OCR tools or Playwright can skip when those dependencies are missing.

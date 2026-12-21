@@ -383,3 +383,56 @@ def test_reviewer_posts_missing_statement_and_verifies_scoped_response(sessions)
     click(reviewer, "Firm queue")
     reviewer.get_by_label("Filter cases").select_option(label="Evidence gaps")
     pw.expect(reviewer.locator("#firm")).to_contain_text("No matching clients")
+
+
+def test_scan_review_with_real_ocr_and_signed_sessions(sessions, monkeypatch):
+    from shutil import which
+    from taxgram.scan_sample import sample_pdf
+
+    if not all(which(t) for t in ("pdftoppm", "tesseract", "prlimit")):
+        pytest.skip("Requires local OCR tools")
+    monkeypatch.setenv("TAXGRAM_SCAN_ENABLED", "true")
+    session, _ = sessions
+    client = session("taxpayer", "beta")
+    client.goto(ORIGIN + "/clients.html")
+    pw.expect(client.locator("#body")).to_contain_text("This case is empty")
+    client.locator("#files").set_input_files(
+        dict(name="scan.pdf", mimeType="application/pdf", buffer=sample_pdf())
+    )
+    click(client, "Store in client vault")
+    pw.expect(client.locator("#message")).to_contain_text("1 checked")
+    pw.expect(client.locator(".scan")).to_have_count(0)
+    preparer = session("preparer", "beta")
+    preparer.goto(ORIGIN + "/clients.html")
+    click(preparer, "Inspect scan #1")
+    pw.expect(preparer.locator(".scan")).to_contain_text("$52,500.00", timeout=12000)
+    pw.expect(preparer.locator(".scan input")).to_have_count(0)
+    reviewer = session("reviewer", "beta")
+    reviewer.goto(ORIGIN + "/clients.html")
+    click(reviewer, "Inspect scan #1")
+    panel = reviewer.locator(".scan")
+    pw.expect(panel.locator(".scanmark")).to_have_count(2, timeout=12000)
+    click(reviewer, "Locate box 1")
+    pw.expect(panel.locator(".scanmark.chosen")).to_have_count(1)
+    save = reviewer.get_by_role("button", name="Record verified amounts")
+    pw.expect(save).to_be_disabled()
+    for field in panel.get_by_role("checkbox").all():
+        field.check()
+    pw.expect(save).to_be_enabled()
+    reviewer.get_by_label("Reviewed dollars · Box 1").fill("52499.50")
+    pw.expect(save).to_be_disabled()
+    for field in panel.get_by_role("checkbox").all():
+        field.check()
+    save.click()
+    pw.expect(panel).to_contain_text("Verified reading", timeout=12000)
+    reviewer.reload()
+    pw.expect(reviewer.locator("#doc1")).to_contain_text("$52,499.50")
+    click(reviewer, "Inspect scan #1")
+    pw.expect(panel).to_contain_text("Saved reading · $52,499.50", timeout=12000)
+    reviewer.once("dialog", lambda dialog: dialog.accept())
+    click(reviewer, "Withdraw verification")
+    pw.expect(panel).to_contain_text("withdrawn")
+    pw.expect(reviewer.locator("#doc1")).not_to_contain_text("$52,499.50")
+    client.reload()
+    pw.expect(client.locator("#body")).to_contain_text("scan.pdf")
+    pw.expect(client.locator(".scan")).to_have_count(0)

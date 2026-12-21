@@ -8,6 +8,9 @@ RUN npm run build
 
 # Run the API and serve the compiled workspace from the same origin.
 FROM python:3.12-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    poppler-utils tesseract-ocr tesseract-ocr-eng fonts-liberation util-linux \
+    && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TAXGRAM_FRONTEND_DIST=/app/frontend-dist

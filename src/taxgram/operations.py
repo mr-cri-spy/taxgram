@@ -16,6 +16,9 @@ def summarize(report):
                    if n["state"].lower()=="difference"]
     if differences:
         internal.append("Reconcile differences on "+", ".join(differences))
+    scans = sum(bool(d.get("scan")) and d["scan"]["decision"] != "verified" for d in active)
+    if scans:
+        internal.append(f"Inspect {scans} unverified image-only input(s)")
     gaps = [g for g in report.get("gaps", []) if g["status"] != "resolved"]
     internal.extend(f"{g['form']} evidence · {g['status']}" for g in gaps)
     if not active:
@@ -34,7 +37,8 @@ def summarize(report):
     else:
         title = "Matched"
         reason = "Basic checks agree. Verify coverage separately."
-    return dict(client=report["case"], open_gaps=len(gaps), documents=len(active), matched=count, checks=len(checks),
+    return dict(client=report["case"], open_gaps=len(gaps), pending_scans=scans,
+                documents=len(active), matched=count, checks=len(checks),
                 priority=title, reason=reason, questions=questions, internal=internal, holds=hold)
 
 
