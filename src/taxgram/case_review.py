@@ -14,6 +14,7 @@ from .evidence_api import EvidenceUploadUnavailable, get_evidence_ingestion
 from .persistence import evidence_documents as documents
 from .private_case import extract, preview
 from .review_ledger import journal
+from .investigation import Scenario, catalog, investigate
 
 router = APIRouter(prefix="/v1/private")
 STAFF = {TaxGramRole.PREPARER, TaxGramRole.REVIEWER}
@@ -127,4 +128,16 @@ def build_review(client, body, principal, saving=False):
     report = preview(client, records, {**selected, **body.decisions})
     report["ledger"] = ledger
     report["graph"] = review_graph(report)
+    report["lab"] = catalog(report)
     return report
+
+
+class Investigation(Preview):
+    scenario: Scenario
+
+
+@router.post("/clients/{client}/2025/investigate")
+def private_impact(client: str, body: Investigation, principal: AuthenticatedPrincipal = Depends(access)):
+    if not STAFF & principal.roles:
+        raise HTTPException(403,"Staff access required")
+    return investigate(build_review(client,body,principal),body.scenario)

@@ -2,6 +2,7 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from .field_lab import router, inspect_field
+from .investigation import Scenario, catalog, investigate
 
 app = FastAPI(title="TaxGram | Synthetic Form 1040")
 app.include_router(router)
@@ -131,4 +132,10 @@ def sample_schedules(revised: bool = False, support: bool = False):
 
     from .atlas import review_graph
     report["graph"] = review_graph(report)
+    report["lab"] = catalog(report)
     return report
+
+
+@app.post("/sample/investigate")
+def sample_impact(scenario: Scenario, revised: bool = False):
+    return investigate(sample_schedules(revised=revised, support=True), scenario)

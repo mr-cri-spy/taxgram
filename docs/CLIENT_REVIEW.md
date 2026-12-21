@@ -50,3 +50,9 @@ Page and field observations cover selected templates only. Counts mean at least 
 Only reference documents participate. Compare the supported single-page 2025 printed 1040-V Dollars region against the selected preparer 1040 page 2 line 37. Multiple active copies block this comparison. Verify version, partial payments and actual payment records independently. The comparison never updates tax or payment fields.
 
 For the November 2024 Form 8867 template, inspect the year field, four benefit checkboxes and question 15. Blank or mismatched years require confirmation. Inconsistent appearance and value states block extraction. A positive certification does not validate the underlying answers. Both checks remain internal and require manual review.
+
+## Investigation workspace
+
+Open /sample#investigate to compare two hypothetical replacement amounts against the same synthetic source. The first illustration changes broker cost basis by $500 in each direction. The private version is available to authorized staff through Compare scenarios on a supported case. Input amounts use cents internally. The server reconstructs the assigned review and rejects changed snapshots. Each branch receives its own copy of the active selections. No simulated amount is written to the evidence vault or decision history.
+
+Only listed source fields are editable. The table shows changed graph values in dependency order. Signed basis is displayed as a subtraction. The conditional income illustration assumes zero allowed rental loss and no additional income. Schedule A, qualified dividends and withholding can change independently of this illustration. Review blocked outputs and supporting records separately. These estimates do not compute the final liability. Refreshing or changing clients discards scenarios.
