@@ -24,7 +24,7 @@ progress::-webkit-progress-bar{background:#ffffff30}progress::-webkit-progress-v
 #account{display:grid;font-size:13px;gap:3px}#account select{font-size:15px}#account span{color:#476371}
 [hidden]{display:none!important}@media(max-width:770px){main{margin:19px auto}#grid,#hero{grid-template-columns:1fr;gap:14px}#hero,section,.box{padding:16px}.right{margin-left:0}header strong{margin-right:auto}input[type=file]{width:100%}.card .row button{max-width:100%}.tag{font-size:12px}}
 </style>
-<header><strong>◈ TaxGram</strong><span id="mode">Document portal</span><a class="right" id="back" href="/clients.html">Workspace ↗</a></header>
+<header><strong>◈ TaxGram</strong><span id="mode">Document portal</span><a class="right" id="back" hidden>Workspace ↗</a></header>
 <main>
 <div class="row" id="demo" hidden><span>Interactive demo · Fictional documents only</span><button id="switch" class="right">Switch to reviewer</button><button class="light" id="restart">Restart</button></div>
 <div class="row"><div><div class="over">Federal individual tax · 2025</div><h1 id="title">Your document requests</h1></div>
@@ -62,7 +62,15 @@ async function run(fn){
  finally{document.querySelector('main').inert=false;busy=false}
 }
 async function load(){
- if(!demo){if(!$('client').value)throw Error('Choose an assigned workspace.');drafts.clear();$('view').replaceChildren();state=null;state=await call(base()+'/portal',null)}
+ if(!demo){
+  drafts.clear();$('view').replaceChildren();state=null;$('back').hidden=true;
+  const client=$('client').value;
+  if(!client)throw Error('Choose an assigned workspace.');
+  history.replaceState({client},'',location.pathname);
+  state=await call(base()+'/portal',null);
+  $('back').href='/clients.html#case='+encodeURIComponent(client);
+  $('back').hidden=false
+ }
  paint()
 }
 function change(r,action,files=[],reason=null){
@@ -198,9 +206,10 @@ $('switch').onclick=()=>{if(!demo)return;state.staff=!state.staff;state.reviewer
 $('restart').onclick=()=>{if(!demo)return;drafts.clear();state=example();$('msg').textContent='';paint()};
 $('refresh').onclick=()=>run(load);$('client').onchange=()=>run(load);
 run(async()=>{
- if(demo){$('demo').hidden=false;$('back').href='/sample#firm';state=example()}
+ if(demo){$('demo').hidden=false;$('back').href='/sample#firm';$('back').hidden=false;state=example()}
  else{
-  const requested=decodeURIComponent(location.hash.slice(1));history.replaceState(null,'',location.pathname);
+  const requested=location.hash?decodeURIComponent(location.hash.slice(1)):history.state?.client;
+  history.replaceState({client:requested},'',location.pathname);
   const rights=await call('/v1/private/clients');
   if(!rights.clients.length)throw Error('No assigned clients.');
   for(const id of rights.clients)$('client').add(new Option(id,id));

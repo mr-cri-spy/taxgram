@@ -103,3 +103,17 @@ The server computes eligibility on read and checks again at approval. Requested 
 Staff can expand **Request activity** to see the case’s request revisions, actors, times, correction reasons and attachment counts. Clients receive no staff history. A reminder appends a revision with the same open state, reason and attachment IDs. Reserve consecutive identical open states for this action. No schema migration is required for an existing portal.
 
 In the synthetic /portal walkthrough, switch to reviewer, approve the wage reminder and switch back to client. Restart clears the example.
+
+### Checking client continuity
+
+The private portal and review page retain the selected client in the current browser history entry. Reloading rechecks the client's assignment. The Workspace link returns to the selected case. If the client is unavailable, choose an assigned workspace before opening records. The selection does not grant access.
+
+Run the optional browser checks after installing the project with its dev dependencies.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m pytest -q tests/test_portal_browser.py
+```
+
+Set `TAXGRAM_CHROMIUM` to use an existing Chromium executable. The checks route browser requests to in-process FastAPI test clients with synthetic principals and a temporary SQLite vault. They exercise the queue, reminder approval, correction and acceptance, case navigation and the sample portal. They do not exercise a deployed identity gateway.
