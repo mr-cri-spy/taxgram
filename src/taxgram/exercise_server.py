@@ -7,7 +7,12 @@ app = FastAPI(title="TaxGram | Synthetic Form 1040")
 app.include_router(router)
 
 
+@app.get("/atlas.html", include_in_schema=False)
 @app.get("/", include_in_schema=False)
+def atlas_home() -> FileResponse:
+    return FileResponse("atlas.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/trace.html", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse("trace.html", headers={"Cache-Control": "no-store"})
@@ -86,4 +91,6 @@ def sample_schedules():
                            facts={},path=path) for i,(form,path) in enumerate(rows,1)}
     report = preview("Schedules", records, {key:"include" for key in records})
     report.update(checks=[],tasks=[])
+    from .atlas import review_graph
+    report["graph"] = review_graph(report)
     return report

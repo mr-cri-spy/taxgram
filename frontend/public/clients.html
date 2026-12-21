@@ -38,6 +38,11 @@ function showPaths(host,a){
 function render(d){
  const host=$('body');host.replaceChildren();
  if(!d.documents.length){el('section',host,'This case is empty. No evidence or values were carried over.');return}
+ if(d.graph){
+ const expand=el('details',host);el('summary',expand,'Explore evidence graph · '+Object.keys(d.graph.nodes).length+' objects ↗');
+ expand.ontoggle=()=>{if(!expand.open||expand.querySelector('iframe'))return;
+ const f=el('iframe',expand);f.title='Evidence graph';f.style='width:100%;height:760px;border:0';f.onload=()=>f.contentWindow.postMessage({type:'case-review',graph:d.graph},location.origin);f.src='/atlas.html#embedded'}
+ }
  showPaths(host,d.analysis);
  if(d.checks?.length){
  const box=el('section',host);el('h2',box,'Form 1040 · '+d.checks.filter(x=>x.status==='match').length+' of 5 input checks match');

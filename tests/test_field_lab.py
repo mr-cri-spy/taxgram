@@ -102,7 +102,7 @@ class TestFieldLab(unittest.TestCase):
         self.assertEqual(run(2).json()["history"], [run(1).json()["history"][0],run(2).json()["history"][1]])
         self.assertEqual(run(0, [], suffix="?stage=schema").json()["values"], {})
         self.assertEqual(run(1, [dict(wages=72000)], suffix="?target=1a").json()["values"]["1a"], 72000)
-        self.assertEqual(run(1, [dict(first, interest=0)]).json()["status"], "blocked")
+        self.assertEqual(run(1, [dict(first, interest=0, wages=140000)]).json()["status"], "blocked")
         for response in [run(4), run(1, effective="2026-01-01"), run(1, [dict(wages=-1)]),
                          run(1, [dict(wages=10, premium=11)]), run(1, [dict(name="invalid")])]:
             self.assertEqual(response.status_code, 422)

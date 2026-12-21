@@ -100,4 +100,7 @@ def review(client: str, body: Preview, principal: AuthenticatedPrincipal = Depen
             for d in records.values()])
     if body.decisions.keys() - records.keys():
         raise HTTPException(409, "Document selection is stale")
-    return preview(client, records, body.decisions)
+    from .atlas import review_graph
+    report = preview(client, records, body.decisions)
+    report["graph"] = review_graph(report)
+    return report
