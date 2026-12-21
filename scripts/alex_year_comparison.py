@@ -42,7 +42,7 @@ YEARS = {
         "overtime_threshold": "23", "overtime_excess": "24",
         "overtime_result": "27", "schedule_total": "44",
         "overtime_1040": "13a", "qbi_1040": "13b", "total_tax": "24a",
-        "table_url": "https://www.irs.gov/pub/irs-pdf/p1040.pdf#page=7",
+        "table_url": "https://www.irs.gov/pub/irs-prior/p1040--2026.pdf#page=7",
     },
 }
 INFLATION = "https://www.irs.gov/newsroom/working-families-tax-cuts-individuals-and-workers"
@@ -141,7 +141,7 @@ def run(year: int, facts: dict[str, Any]) -> dict[str, Any]:
         (standard, eligibility), form, "Line 12e", "field")
     if year == 2026:
         f("12f", "Non-itemizer charitable deduction — not applicable", (zero,))
-    s("1", "Adjusted gross income", values[agi], "copy", (agi,))
+    s("1", "Adjusted gross income", values[agi], "copy", ("1040:11b",))
     add("concept:magi_addbacks", "MAGI additions — not applicable", values[zero],
         "explicit absence", (zero,), schedule, "Part I", "concept")
     magi = s("3", "Modified adjusted gross income", values[agi], "AGI + absent addbacks",
