@@ -1,0 +1,184 @@
+"""Offline 2025 case importer. Use a trusted local ZIP and restricted storage only."""
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import sqlite3
+import zipfile
+from decimal import Decimal
+from pathlib import Path
+
+
+
+# Reviewed template slots only. Unrecognized layouts remain in the review queue.
+SLOTS = {
+    "W-2": {"1a": ("1", "f1_09"), "25a": ("2", "f1_10")},
+    "1099-INT": {"2b": ("1", "f2_9")},
+    "1099-DIV": {"3a": ("1b", "f2_10"), "3b": ("1a", "f2_9")},
+}
+REFERENCE = {"1a": "f1_47", "2b": "f1_59", "3a": "f1_60", "3b": "f1_61", "25a": "f2_17"}
+
+
+def cents(value):
+    raw = str(value).strip()
+    if not re.fullmatch(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?", raw):
+        return None
+    return int(Decimal(raw.replace(",", "")) * 100)
+
+
+def extract(blob, role):
+    from pypdf import PdfReader
+    pdf = PdfReader(io.BytesIO(blob))
+    if pdf.is_encrypted or not 1 <= len(pdf.pages) <= 100:
+        raise ValueError("Unsupported PDF")
+    pages = [p.extract_text() for p in pdf.pages]
+    text = pages[0]
+    fields = dict(pdf.get_form_text_fields() or {})
+    for page in pdf.pages:
+        for ref in page["/Annots"] if "/Annots" in page else []:
+            obj = ref.get_object()
+            if "/T" in obj and "/V" in obj:
+                key = str(obj["/T"])
+                if key in fields and fields[key] != obj["/V"]:
+                    fields[key] = None
+                else:
+                    fields[key] = obj["/V"]
+    kind = "Review"
+    slots = {}
+    if role == "reference" and "Individual Income Tax Return" in text and "1040" in text and "2025" in text and "1a" in text and "1z" in text:
+        kind = "1040"
+        slots = {k: (k, v) for k, v in REFERENCE.items()}
+    if role == "input":
+        for tag, year_key in (("1099-INT", "CalendarYear2_1[0]"), ("1099-DIV", "f2_1[0]"),
+                              ("W-2", None)):
+            if tag in text and (str(fields.get(year_key)) == "2025" if year_key else
+                                "2025" in text and "Wages, tips" in text and "1040" not in text):
+                kind, slots = tag, SLOTS[tag]
+                break
+    if kind == "Review":
+        title = re.match(r"(?:Form\s*(?:1098|1099-B|5498-SA|[0-9]{4})|Schedule\s+(?:K-1|8812|SE|[12ABDE]))\b",
+                         text.strip(), re.I)
+        if title:
+            kind = " ".join(title[0].upper().split())
+        elif "1040-V" in text:
+            kind = "1040-V"
+        elif role == "input":
+            for pattern, category in [(r"donat|contribution|charitable", "Contribution"),
+                                      (r"property tax|tax office", "Property tax"),
+                                      (r"clinic|pharmacy|dental|eye center|medical", "Medical")]:
+                if re.search(pattern, text, re.I):
+                    kind = category
+                    break
+    facts = {}
+    for line, (box, slot) in slots.items():
+        value = cents(fields.get(slot + "[0]"))
+        if value is not None:
+            facts[line] = dict(box=box, slot=slot, cents=value)
+    return dict(form=kind, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
+                facts=facts, role=role, review=True)
+
+
+def ingest(db, archive):
+    with zipfile.ZipFile(archive) as z:
+        entries = [i for i in z.infolist() if not i.is_dir()]
+        if len(entries) > 100 or sum(i.file_size for i in entries) > 100_000_000:
+            raise ValueError("Archive too large")
+        for entry in entries:
+            groups = set(entry.filename.split("/")[:-1]) & {"2025-FromAccount", "2025-ToAccount"}
+            if len(groups) != 1 or not entry.filename.lower().endswith(".pdf") or entry.file_size > 20_000_000:
+                raise ValueError("Expected 2025-FromAccount or 2025-ToAccount PDF")
+            role = "input" if "2025-FromAccount" in groups else "reference"
+            blob = z.read(entry)
+            digest = hashlib.sha256(blob).hexdigest()
+            previous = db.execute("SELECT role FROM docs WHERE digest=?", (digest,)).fetchone()
+            if previous:
+                if previous[0] != role:
+                    raise ValueError("Same document on both sides")
+                continue
+            record = extract(blob, role)
+            db.execute("INSERT INTO docs(digest,role,record) VALUES(?,?,?)",
+                       (digest, role, json.dumps(record)))
+
+
+def report(db, case, cutoff):
+    docs = [dict(json.loads(raw), revision=n, digest=digest, recorded_at=stamp)
+            for n, digest, raw, stamp in db.execute(
+                "SELECT id,digest,record,stamp FROM docs WHERE id<=? ORDER BY id", (cutoff,))]
+    return reconcile(case, docs)
+
+
+def reconcile(case, docs):
+    checks = []
+    for line in REFERENCE:
+        inputs = [d for d in docs if d["role"] == "input" and line in d["facts"]]
+        refs = [d for d in docs if d["role"] == "reference" and line in d["facts"]]
+        amount = sum(d["facts"][line]["cents"] for d in inputs) if inputs else None
+        expected = refs[0]["facts"][line]["cents"] if len(refs) == 1 else None
+        checks.append(dict(line=line,
+                           authority="https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=" + ("2" if line == "25a" else "1"),
+                           edges=[dict(source=d["digest"], box=d["facts"][line]["box"],
+                                       target="1040/" + line, valid_from="2025-01-01",
+                                       valid_until="2026-01-01", recorded_revision=d["revision"])
+                                  for d in inputs], inputs=[d["revision"] for d in inputs],
+                           references=[d["revision"] for d in refs], candidate_cents=amount,
+                           expected_cents=expected, status="blocked" if None in (amount, expected)
+                           else "match" if amount == expected else "difference"))
+    return dict(case=case, year=2025, documents=docs, checks=checks,
+                scope="Partial input sums only. Review all documents and possible duplicate or corrected forms before use. No filing.")
+
+
+def preview(client, records, decisions):
+    if decisions.keys() - records.keys():
+        raise ValueError("Document selection is stale")
+    items = list(records.values())
+    for item in items:
+        item["decision"] = decisions.get(item["digest"], "pending")
+    result = reconcile(client, [d for d in items if d["decision"] != "exclude"])
+    result["documents"] = items
+    result["tasks"] = []
+    for d in items:
+        if not d["facts"] and d["decision"] != "exclude":
+            result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
+    for check in result["checks"]:
+        line = check["line"]
+        for role, key in (("input", "candidate_cents"), ("reference", "expected_cents")):
+            group = [d for d in items if d["role"] == role and line in d["facts"]]
+            if len(group) > 1 and any(d["decision"] == "pending" for d in group):
+                check[key] = None
+                check["status"] = "review"
+                result["tasks"].append(f"Line {line} has multiple {role} documents. Include or exclude each.")
+        if not check["inputs"]:
+            result["tasks"].append(f"Line {line} needs evidence or confirmation it does not apply.")
+        if len(check["references"]) > 1:
+            result["tasks"].append(f"Line {line} needs one reference return.")
+        if check["status"] == "difference":
+            result["tasks"].append(f"Reconcile the difference on line {line} before proceeding.")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("case")
+    parser.add_argument("--archive", type=Path)
+    parser.add_argument("--as-of", type=int, default=2**63-1)
+    args = parser.parse_args()
+    if not re.fullmatch("[a-z0-9_-]{1,48}", args.case):
+        parser.error("Use an opaque lowercase case key")
+    os.umask(0o077)
+    args.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if args.root.stat().st_mode & 0o077:
+        parser.error("Use a private directory with mode 0700")
+    with sqlite3.connect(args.root / (args.case + ".sqlite")) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY, digest TEXT UNIQUE, role TEXT, record TEXT, stamp TEXT DEFAULT CURRENT_TIMESTAMP)")
+        db.execute("BEGIN IMMEDIATE")
+        if args.archive:
+            ingest(db, args.archive)
+        result = report(db, args.case, args.as_of)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
