@@ -559,6 +559,10 @@ $('#search').oninput=async e=>{
  try{
   await getKnowledge();if($('#search').value.trim().toLowerCase()!==q)return;
   let found=knowledgeData.nodes.filter(n=>(title(n)+' '+reference(n)+' '+n.label+' '+n.kind).toLowerCase().includes(q));
+  // Prefer the field itself over related rules and longer partial matches.
+  let rank=n=>title(n).toLowerCase()===q&&n.kind==='calculation'?0:
+   title(n).toLowerCase()===q?1:title(n).toLowerCase().startsWith(q)?2:3;
+  found.sort((a,b)=>rank(a)-rank(b)||title(a).localeCompare(title(b))||a.id.localeCompare(b.id));
   box.append(clean('p','muted',found.length+' results'));
   for(let n of found.slice(0,25)){
    let b=clean('button','searchResult',title(n));b.append(clean('small','',reference(n)+' · '+names[n.kind]));

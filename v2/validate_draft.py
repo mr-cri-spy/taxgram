@@ -28,14 +28,33 @@ def cents(value):
  except (InvalidOperation,ValueError):return None
 
 def compare_fields(candidate,widgets):
- rows={}
  for line,amount in candidate.items():
   if line not in SLOTS:raise ValueError('Unsupported candidate field '+line)
   if type(amount) is not int:raise ValueError('Invalid candidate amount')
-  ref=cents(widgets.get(SLOTS[line]+'[0]'))
-  rows[line]={'candidate_cents':amount,'reference_cents':ref,
-              'status':'unpaired' if ref is None else 'match' if amount==ref else 'difference'}
+ # Include populated mapped reference fields even when the draft omitted them.
+ # A blank PDF widget is distinct from an explicit zero.
+ populated={line for line,slot in SLOTS.items()
+            if widgets.get(slot+'[0]') is not None and str(widgets[slot+'[0]']).strip()}
+ rows={}
+ for line in dict.fromkeys([*candidate,*[k for k in SLOTS if k in populated]]):
+  raw=widgets.get(SLOTS[line]+'[0]')
+  ref=cents(raw)
+  if line not in candidate:status='missing_candidate'
+  elif line not in populated:status='unpaired'
+  elif ref is None:status='invalid_reference'
+  else:status='match' if candidate[line]==ref else 'difference'
+  rows[line]={'candidate_cents':candidate.get(line),'reference_cents':ref,'status':status}
  return rows
+
+def coverage_summary(rows):
+ """Describe mapped 1040 comparison coverage without claiming full-return validation."""
+ from collections import Counter
+ counts=dict(Counter(row['status'] for row in rows.values()))
+ return {'mapped_1040_fields':len(SLOTS),'compared_or_flagged':len(rows),
+         'status_counts':counts,
+         'fields_requiring_review':[k for k,v in rows.items() if v['status']!='match'],
+         'full_return_validated':False,
+         'scope':'Mapped Form 1040 numeric fields only; schedules and nonnumeric fields require separate review.'}
 
 def compare(draft,archive):
  logging.getLogger("pypdf").setLevel(logging.CRITICAL)
@@ -72,6 +91,7 @@ def main():
   if a.private_report:
    fd=os.open(a.private_report,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
    with os.fdopen(fd,'w') as f:json.dump(rows,f,indent=2)
-  print(json.dumps({k:v['status'] for k,v in rows.items()},indent=2))
+  print(json.dumps({'fields':{k:v['status'] for k,v in rows.items()},
+                    'coverage':coverage_summary(rows)},indent=2))
  except (ValueError,KeyError,OSError,zipfile.BadZipFile) as e:p.exit(1,'Comparison held: '+str(e)+'\n')
 if __name__=='__main__':main()

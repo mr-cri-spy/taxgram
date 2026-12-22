@@ -3,6 +3,31 @@ import sys, io, zipfile, json, logging
 from pathlib import Path
 from engine import Engine, knowledge
 
+def source_archive(archive):
+ """Build a bounded source-only archive without reading reference PDF contents."""
+ from pathlib import PurePosixPath
+ buf=io.BytesIO()
+ with zipfile.ZipFile(archive) as src:
+  entries=[e for e in src.infolist() if not e.is_dir()]
+  if not entries or len(entries)>100 or sum(e.file_size for e in entries)>100_000_000:
+   raise ValueError('Invalid document count or archive size')
+  selected=[];names=set()
+  for e in entries:
+   path=PurePosixPath(e.filename)
+   if ('\\' in e.filename or path.is_absolute() or '..' in path.parts
+       or e.filename.casefold() in names or path.suffix.lower()!='.pdf'
+       or e.file_size>20_000_000):
+    raise ValueError('Invalid archive member')
+   names.add(e.filename.casefold())
+   roles=set(path.parts[:-1]) & {'2025-FromAccount','2025-ToAccount'}
+   if len(roles)!=1:raise ValueError('Ambiguous document role')
+   if '2025-FromAccount' in roles:selected.append(e)
+  if not selected:raise ValueError('No source documents')
+  with zipfile.ZipFile(buf,'w') as out:
+   for e in selected:out.writestr(e.filename,src.read(e))
+ buf.seek(0)
+ return buf
+
 def extract(archive):
  # PDF warnings can contain document metadata. Keep private parser logs quiet.
  logging.getLogger("pypdf").setLevel(logging.CRITICAL)
@@ -10,14 +35,7 @@ def extract(archive):
  root=Path(__file__).resolve().parents[1]
  sys.path.insert(0,str(root/'runner' if (root/'runner').exists() else root/'tools/mfj1_review'))
  from run import load
- buf=io.BytesIO()
- with zipfile.ZipFile(archive) as src, zipfile.ZipFile(buf,'w') as out:
-  for entry in src.infolist():
-   if not entry.is_dir() and '2025-FromAccount' in entry.filename.split('/')[:-1]:
-    if entry.file_size>20_000_000:raise ValueError('Oversized source')
-    out.writestr(entry.filename,src.read(entry))
- buf.seek(0)
- return list(load(buf).values())
+ return list(load(source_archive(archive)).values())
 
 def normalize(docs, distinct_confirmed=False, *, provisional=False):
  if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
@@ -93,18 +111,40 @@ def rental_facts(docs):
  return {'Rental reported loss':-sum(losses)}
 
 def evidence_index(docs):
- """Private source locators for normalized facts. No taxpayer identifiers."""
+ """Candidate source locators, not proof of eligibility or approved facts."""
  if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
- mapping={'W-2':['1040 1a','1040 25a','Active spouse SS wages','Medicare wages'],
-          '1099-INT':['1040 2b'],'1099-DIV':['1040 3a','1040 3b','DIV 2a'],
-          'SCHEDULE K-1':['K1 ordinary','K1 guaranteed','SE eligible earnings','Rental reported loss']}
  result={}
+ def add(concept,d,locator):
+  result.setdefault(concept,[]).append({'document':d['revision'],'form':d['form'],
+      'sha256':d['digest'],'locator':locator,'state':'candidate'})
+ def owner(d):
+  prior=d.get('payroll',{}).get('prior_owner')
+  if prior is None:return None
+  return min([d['revision']]+prior)
+ active=[d for d in docs if d['form']=='SCHEDULE K-1'
+         and (d.get('payroll',{}).get('se') or 0)>0]
+ active_owner=owner(active[0]) if len(active)==1 else None
  for d in docs:
-  concepts=mapping.get(d['form'],[])
-  if d['form']=='FORM 1099-B':
+  form=d['form'];facts=d.get('facts',{});path=d.get('path',{});pay=d.get('payroll',{})
+  mapping={'W-2':{'1a':('1040 1a','box 1'),'25a':('1040 25a','box 2')},
+           '1099-INT':{'2b':('1040 2b','box 1')},
+           '1099-DIV':{'3a':('1040 3a','box 1b'),'3b':('1040 3b','box 1a')}}
+  for key,(concept,locator) in mapping.get(form,{}).items():
+   if key in facts:add(concept,d,locator)
+  if form=='W-2':
+   if pay.get('med') is not None:add('Medicare wages',d,'box 5')
+   if active_owner is not None and owner(d)==active_owner and pay.get('ss') is not None:
+    add('Active spouse SS wages',d,'box 3')
+  if form=='1099-DIV' and path.get('DIV 2a') is not None:
+   add('DIV 2a',d,'box 2a')
+  if form=='SCHEDULE K-1':
+   for key,concept,locator in [('1','K1 ordinary','box 1'),('4c','K1 guaranteed','box 4c')]:
+    if path.get(key) is not None:add(concept,d,locator)
+   if (path.get('2') or 0)<0:add('Rental reported loss',d,'box 2')
+   if (pay.get('se') or 0)>0:add('SE eligible earnings',d,'box 14 code A')
+  if form=='FORM 1099-B' and path.get('supported'):
    code=d['path'].get('code')
-   concepts=[code+' proceeds',code+' negative basis'] if code in ('A','D') else []
-  for concept in concepts:
-   result.setdefault(concept,[]).append({'document':d['revision'],'form':d['form'],
-                                       'sha256':d['digest']})
+   if code in ('A','D'):
+    if path.get('proceeds') is not None:add(code+' proceeds',d,'proceeds')
+    if path.get('basis') is not None:add(code+' negative basis',d,'cost basis')
  return result

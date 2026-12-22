@@ -3,6 +3,7 @@ import argparse,json
 from collections import Counter
 from pathlib import Path
 from mfj_adapter import extract,normalize,payroll_facts,rental_facts
+from review_manifest import validate_binding
 
 FLAGS=('scope_confirmed','qualified_dividend_worksheet_eligible','payroll_scope_confirmed',
        'niit_scope_confirmed','rental_scope_confirmed','qbi_scope_confirmed',
@@ -13,6 +14,8 @@ def inspect(archive,review=None,distinct=False):
  template=json.loads(Path(__file__).with_name('extended-review-template.json').read_text())
  docs=extract(archive)
  blockers=[]
+ try:validate_binding(review,docs)
+ except (ValueError,TypeError,AttributeError) as e:blockers.append('Review binding held: '+str(e))
  if not distinct:blockers.append('Confirm distinct current source records and ownership')
  for key in FLAGS:
   if review.get(key) is not True:blockers.append('Review required: '+key)
