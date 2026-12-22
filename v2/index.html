@@ -1,38 +1,32 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TaxGram | Knowledge workspace</title><style>
-*{box-sizing:border-box}body{font:15px system-ui,sans-serif;margin:0;background:#edf3f5;color:#173341}header{background:#102d3c;color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:26px}h2{font-size:19px}small,.muted{color:#526c78}.badge{background:#d6f5e9;color:#12634e;border-radius:20px;padding:6px 12px;font-weight:600;white-space:nowrap}main{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,1fr);gap:16px;padding:18px}section{background:white;border:1px solid #d3e1e5;border-radius:15px;padding:18px;min-width:0;box-shadow:0 3px 12px #1234400a}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button,select,input{font:inherit;border:1px solid #bdd1d8;border-radius:8px;padding:9px;background:#fff;color:#17495a}button{cursor:pointer}button:hover,button.active{background:#006d63;color:white}input{min-width:130px;flex:1}svg{width:100%;height:560px;background:#f5f9fa;border:1px solid #dce8eb;border-radius:12px;touch-action:none}line{stroke:#9eb6bf;stroke-width:1.5}circle{cursor:pointer;stroke:white;stroke-width:2}text{font-size:11px;fill:#173341;pointer-events:none;paint-order:stroke;stroke:#f5f9fa;stroke-width:3px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#f2f7f8;padding:12px;border-radius:8px;max-height:280px;overflow:auto}hr{border:0;border-top:1px solid #dce8eb;margin:20px 0}.legend{display:flex;gap:14px;align-items:center;font-size:13px;margin-top:10px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}@media(max-width:850px){main{grid-template-columns:1fr}svg{height:420px}}
-</style></head><body>
-<header><div><h1>TaxGram</h1><div>IRS knowledge workspace · 2025 MFJ</div></div><span class="badge">Research · Synthetic data</span></header>
-<main><section><h2>Knowledge graph explorer</h2><p class="muted">Inspect the rules, select a field and follow its dependencies.</p>
-<div class="tools" id="views"><button data-view="ontology" class="active">IRS ontology</button><button data-view="case">Synthetic case</button><button data-view="calculation">Calculation</button><button data-view="trace">Execution trace</button></div>
-<div class="tools"><select id="field"><option>1040 9</option><option>1040 7a</option><option>1040 8</option><option>D 16</option><option>E 41</option></select><input id="search" placeholder="Find a field"><button id="force">Force</button><button id="tree">Levels</button><button id="reset">Reset</button></div>
-<svg viewBox="0 0 800 560" aria-label="Interactive tax knowledge graph"></svg>
-<div class="legend"><span><i class="dot" style="background:#007d70"></i>Calculation</span><span><i class="dot" style="background:#537ca6"></i>Input</span><span><i class="dot" style="background:#835bb0"></i>Evidence</span><span><i class="dot" style="background:#a36a32"></i>Rule</span><span><i class="dot" style="background:#d07720"></i>Selected path</span></div>
-<p class="muted" id="status"></p></section>
-<section><h2>Field inspector</h2><p class="muted">Select a node to inspect its rule and source.</p><div class="tools"><button id="back">Dependencies</button><button id="forward">Impact</button></div><pre id="detail">No field selected.</pre>
-<hr><h2>SPARQL workspace</h2><p class="muted">Authorized read-only sample queries.</p><div class="tools"><select id="query"></select><button id="run">Run query</button></div><pre id="results">Choose a query.</pre></section></main>
-<script src="/d3.min.js"></script><script>
-let view='ontology',nodes=[],links=[],sim,selected=null,direction='back',svg=d3.select('svg'),layer=svg.append('g'),edgeLayer=layer.append('g'),nodeLayer=layer.append('g'),edges,groups;
-svg.call(d3.zoom().scaleExtent([.15,5]).on('zoom',e=>layer.attr('transform',e.transform)));
-const label=d=>d.label;
-function draw(){edges.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);groups.attr('transform',d=>'translate('+d.x+','+d.y+')')}
-function highlight(){let seen=new Set();function walk(id){if(seen.has(id))return;seen.add(id);for(let l of links){let a=direction==='back'?l.source.id:l.target.id,b=direction==='back'?l.target.id:l.source.id;if(a===id)walk(b)}}if(selected)walk(selected);
-groups.select('circle').attr('fill',d=>seen.has(d.id)?'#d07720':d.kind==='input'?'#537ca6':d.kind==='evidence'?'#835bb0':d.kind==='source'?'#9b5864':d.kind==='rule'?'#a36a32':'#007d70');
-edges.style('stroke',l=>seen.has(l.source.id)&&seen.has(l.target.id)?'#d07720':'#9eb6bf')}
-async function inspect(d){selected=d.id;highlight();let r=await fetch('/rule?field='+encodeURIComponent(d.label));document.querySelector('#detail').textContent=JSON.stringify({field:d.label,synthetic_cents:d.cents,...(r.ok?await r.json():{kind:'Input concept'})},null,2)}
-async function load(){if(sim)sim.stop();let field=document.querySelector('#field').value;
-let r=await fetch('/graph?view='+view+'&field='+encodeURIComponent(field));let data=await r.json();nodes=data.nodes;links=data.links;selected=null;
-edgeLayer.selectAll('*').remove();nodeLayer.selectAll('*').remove();edges=edgeLayer.selectAll('line').data(links).join('line');groups=nodeLayer.selectAll('g').data(nodes).join('g');
-groups.append('circle').attr('r',7);groups.append('text').attr('x',10).attr('y',4).text(label);groups.on('click',(e,d)=>inspect(d));
-sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(95)).force('charge',d3.forceManyBody().strength(-220)).force('center',d3.forceCenter(400,280)).force('collision',d3.forceCollide(23)).on('tick',draw);
-groups.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
-highlight();document.querySelector('#status').dataset.view=view;document.querySelector('#status').textContent=nodes.length+' concepts · '+links.length+' relationships'+(data.result_cents==null?'':' · Synthetic result $'+(data.result_cents/100).toLocaleString());}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));load()});
-document.querySelector('#field').onchange=load;
-document.querySelector('#force').onclick=()=>{nodes.forEach(d=>{d.fx=null;d.fy=null});sim.alpha(1).restart()};
-document.querySelector('#tree').onclick=()=>{sim.stop();let memo={};function depth(id,seen=new Set()){if(memo[id]!=null)return memo[id];if(seen.has(id))return 0;let next=links.filter(l=>l.source.id===id).map(l=>l.target.id);return memo[id]=next.length?1+Math.max(...next.map(x=>depth(x,new Set([...seen,id])))):0}for(let [level,group] of d3.group(nodes,d=>depth(d.id)))group.forEach((d,i)=>{d.x=45+level*100;d.y=25+i*510/group.length});draw()};
-document.querySelector('#reset').onclick=()=>{selected=null;document.querySelector('#search').value='';highlight();svg.transition().call(d3.zoom().transform,d3.zoomIdentity)};
-document.querySelector('#search').oninput=e=>{let q=e.target.value.toLowerCase();if(!q){highlight();return}groups.select('circle').attr('fill',d=>d.label.toLowerCase().includes(q)?'#d07720':'#b4c5ca')};
-document.querySelector('#back').onclick=()=>{direction='back';highlight()};document.querySelector('#forward').onclick=()=>{direction='forward';highlight()};
-let q=document.querySelector('#query');for(let n of ['mfj_rules','year_rules','dependencies','sources','lineage'])q.add(new Option(n,n));document.querySelector('#run').onclick=async()=>document.querySelector('#results').textContent=JSON.stringify(await(await fetch('/queries/'+q.value)).json(),null,2);
-load();
-</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxGram | Graph workspace</title><link rel="stylesheet" href="/explorer.css"></head>
+<body>
+<header class="top"><div class="brand"><span class="mark">T</span><div><strong>TaxGram</strong><small>Tax intelligence workspace</small></div></div><div class="topmeta"><span class="live"></span> Graph connected <span class="pill">2025 · MFJ</span></div></header>
+<div class="shell">
+<aside class="sidebar">
+<div class="eyebrow">Workspace</div><h1>Graph explorer</h1><p class="muted">Explore the IRS knowledge model and follow calculations to their evidence.</p>
+<div class="eyebrow section">Graph scope</div>
+<div class="scope"><button data-view="ontology" class="active">IRS knowledge</button><button data-view="case">Synthetic case</button><button data-view="calculation">Calculation</button><button data-view="trace">Execution trace</button></div>
+<label class="section" for="field">Focus field</label><select id="field"><option>1040 9</option><option>1040 7a</option><option>1040 8</option><option>D 16</option><option>E 41</option></select>
+<label class="section" for="search">Find a node</label><input id="search" placeholder="Search fields, rules, sources…" autocomplete="off"><div id="matches"></div>
+<div class="eyebrow section">Node types</div><div id="filters"></div>
+<details class="section"><summary>Relationship types</summary><div id="relationfilters"></div></details>
+<div class="section"><div class="eyebrow">Data boundary</div><p class="muted">Research graph · synthetic case only. Rules remain candidates for review.</p></div>
+</aside>
+<main class="workspace">
+<div class="heading"><div><div class="eyebrow">Semantic workspace</div><h2>IRS knowledge graph</h2></div><span class="pill">Read only</span></div>
+<div class="toolbar"><div class="seg"><button id="force" class="active">Full graph</button><button id="tree">Live tree</button></div><div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit view</button></div></div>
+<div class="treebar" hidden><label>Direction <select id="direction"><option value="back">Dependencies</option><option value="forward">Impact</option></select></label><label>Depth <select id="depth"><option selected>2</option><option>4</option><option>6</option><option>10</option></select></label><button id="rootback">Previous root</button></div>
+<div class="canvas"><svg id="graph" aria-label="Interactive knowledge graph"></svg><div class="hint">Drag to pan · Scroll to zoom · Select a node</div></div>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="legend" id="legend"></div>
+</main>
+<aside class="inspector"><div class="eyebrow">Inspector</div><h2>Node details</h2><div id="detail"><p class="muted">Select any node to inspect its relationships, rule metadata and citations.</p></div>
+<div class="actions"><button id="back">Dependencies</button><button id="forward">Impact</button><button id="focus">Open as tree</button></div>
+<div class="divider"></div><div class="eyebrow">Technical tools</div><h2>SPARQL workspace</h2><p class="muted">Run a predefined read-only query.</p>
+<select id="query"></select><button id="run">Run query</button><pre id="results">Choose a query.</pre>
+</aside>
+</div>
+<script src="/d3.min.js"></script><script src="/explorer.js"></script>
+</body></html>

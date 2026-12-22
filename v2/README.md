@@ -115,3 +115,13 @@ return. The comparator checks source hashes and never calls the tax engine.
 The console shows field statuses only. Blank reference fields remain unpaired.
 The private report contains financial amounts. A match does not establish
 eligibility or filing readiness.
+
+## Source-only evidence reconciliation
+
+    python evidence_review.py /private/case.zip /private/source-review.json
+
+This produces provisional calculations, conditional income bounds and a list
+of unresolved decisions with source document numbers. It never reads reference
+returns. Structural identity checks permit provisional arithmetic only. The
+report contains private amounts and must remain in restricted storage. It
+cannot establish basis, participation, HSA eligibility or credit entitlement.
