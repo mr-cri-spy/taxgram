@@ -14,6 +14,9 @@ From the repository root:
     python benchmark.py
     uvicorn api:app --host 127.0.0.1 --port 8000
 
+The GitHub workflow also runs a Playwright browser smoke test. To run it locally,
+install Playwright and Chromium, then run `python browser_smoke.py`.
+
 Open http://127.0.0.1:8000 . The four views show the shared ontology, synthetic
 case, calculation path and execution trace. Select a field for its rule and
 source. Use Dependencies or Impact to explore multiple hops. The SPARQL workspace

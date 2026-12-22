@@ -25,7 +25,7 @@ edgeLayer.selectAll('*').remove();nodeLayer.selectAll('*').remove();edges=edgeLa
 groups.append('circle').attr('r',7);groups.append('text').attr('x',10).attr('y',4).text(label);groups.on('click',(e,d)=>inspect(d));
 sim=d3.forceSimulation(nodes).force('link',d3.forceLink(links).id(d=>d.id).distance(95)).force('charge',d3.forceManyBody().strength(-220)).force('center',d3.forceCenter(400,280)).force('collision',d3.forceCollide(23)).on('tick',draw);
 groups.call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
-highlight();document.querySelector('#status').textContent=nodes.length+' concepts · '+links.length+' relationships'+(data.result_cents==null?'':' · Synthetic result $'+(data.result_cents/100).toLocaleString());}
+highlight();document.querySelector('#status').dataset.view=view;document.querySelector('#status').textContent=nodes.length+' concepts · '+links.length+' relationships'+(data.result_cents==null?'':' · Synthetic result $'+(data.result_cents/100).toLocaleString());}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));load()});
 document.querySelector('#field').onchange=load;
 document.querySelector('#force').onclick=()=>{nodes.forEach(d=>{d.fx=null;d.fy=null});sim.alpha(1).restart()};

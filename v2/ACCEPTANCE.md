@@ -14,8 +14,9 @@
 - Synthetic draft, rental limitation, QBI threshold, deduction limit, graph
   view and report escaping checks passed.
 
-The browser suite was not verified because Playwright Chromium installation
-failed in this environment. Graph view data and JavaScript syntax were checked.
+The browser smoke test is configured in GitHub Actions. Local browser execution
+was unavailable because the Chromium binary was missing. Graph view data and
+JavaScript syntax were checked.
 
 ## Outstanding acceptance
 
