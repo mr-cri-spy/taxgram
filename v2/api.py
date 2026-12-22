@@ -10,7 +10,7 @@ app=FastAPI(title='TaxGram V2 research')
 root=Path(__file__).parent
 d=knowledge()
 g=d.graph(KG)
-SYNTHETIC={'1040 1a':10000000,'1040 2b':100000,'1040 3a':50000,'1040 3b':60000,
+SYNTHETIC={'1040 1a':10000000,'1040 25a':500000,'1040 2b':100000,'1040 3a':50000,'1040 3b':60000,
  'DIV 2a':10000,'A proceeds':100000,'A negative basis':-80000,
  'D proceeds':200000,'D negative basis':-150000,'K1 ordinary':300000,
  'K1 guaranteed':100000,'Allowed rental':0}
@@ -131,3 +131,6 @@ def explorer_js():return FileResponse(root/'explorer.js',media_type='application
 def lineage_js():return FileResponse(root/'lineage-ui.js',media_type='application/javascript')
 @app.get('/explorer.css')
 def explorer_css():return FileResponse(root/'explorer.css',media_type='text/css')
+
+from publish_review import register
+register(app, d, SYNTHETIC)

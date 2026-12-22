@@ -5,7 +5,7 @@
 <header class="top">
  <div class="brand"><span class="mark">T</span><div><strong>TaxGram</strong><small>Tax intelligence workspace</small></div></div>
  <div class="globalSearch"><input id="search" placeholder="Search fields, rules and sources" aria-label="Search workspace" autocomplete="off"><div id="matches" hidden></div></div>
- <span class="pill">2025 · MFJ · Research</span>
+ <span class="pill">2025 · MFJ · Research</span><button id="publishPdf" class="primary">Publish PDF</button>
 </header>
 <div class="appShell">
  <aside class="navSide">
@@ -28,7 +28,7 @@
  </aside>
  <main class="mainArea">
   <div class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="crumbCurrent">Overview</strong></div>
-  <div id="appError" class="notice" hidden></div>
+  <div id="appError" class="notice" hidden></div><p id="publishStatus" class="muted" role="status"></p>
   <section id="overviewPage" class="page" hidden>
    <div class="hero"><div class="eyebrow">TaxGram workspace</div><h1>Explore tax knowledge in one place.</h1>
     <p>Follow a tax field from its inputs through the calculation and back to its IRS references.</p>
@@ -80,6 +80,7 @@
     <aside class="inspector"><div class="eyebrow">Selected item</div><h2>Field inspector</h2>
      <div id="detail"><p class="muted">Select a field to understand its connections.</p></div>
      <div class="actions"><button id="back">Dependencies</button><button id="forward">Impact</button><button id="focus">Open as tree</button></div>
+     <div id="decisionContext" class="insight" hidden></div>
      <div id="pathInspector" class="insight" hidden></div>
      <button id="verifyField" class="primary" hidden>Check output trace</button>
      <div id="verification" aria-live="polite"></div>
@@ -89,7 +90,12 @@
   <section id="decisionsPage" class="page" hidden>
    <div class="pageHeading"><div><div class="eyebrow">Human review</div><h1>Preparer decisions</h1>
     <p class="muted">Review questions, evidence and possible implications for the MFJ research model.</p></div></div>
-   <div class="notice">Synthetic research only. Choices saved here are session notes. They do not approve a tax position or change calculations.</div>
+   <div class="notice">Synthetic research only. Recorded choices are advisory and do not change calculations. Demo identities identify a browser session.</div>
+   <div class="panel reviewIdentity"><strong>Review identity</strong><p id="reviewIdentityStatus" class="muted">Starting review session…</p>
+    <label>Reviewer token, if configured <input id="reviewToken" type="password" autocomplete="off" placeholder="Reviewer token"></label>
+    <button id="reviewLogin">Sign in as reviewer</button><p id="reviewLoginStatus" class="muted" aria-live="polite"></p>
+   </div>
+   <div class="panel reviewIdentity"><h2>Decision history</h2><div id="reviewHistory" aria-live="polite"></div></div>
    <div id="decisionList" class="listGrid"></div>
   </section>
   <section id="formsPage" class="page" hidden>

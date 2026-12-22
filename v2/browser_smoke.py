@@ -70,8 +70,15 @@ def main():
    page.locator('[data-route="decisions"]').click()
    page.wait_for_selector('.decisionCard')
    page.locator('.decisionCard select').first.select_option('0')
-   page.locator('.decisionCard button').first.click()
-   page.wait_for_function('document.querySelector(".decisionCard").textContent.includes("Session note saved")')
+   page.locator('.decisionCard textarea').first.fill('Synthetic review rationale')
+   page.get_by_role('button',name='Record decision').first.click()
+   page.wait_for_function('document.querySelector(".decisionCard").textContent.includes("Decision recorded")')
+   page.wait_for_function('document.querySelector("#reviewHistory").textContent.includes("Synthetic review rationale")')
+   page.locator('#reviewHistory button').first.click()
+   page.wait_for_function('location.hash.startsWith("#case")')
+   with page.expect_download() as download:
+    page.locator('#publishPdf').click()
+   assert download.value.suggested_filename=='TaxGram-2025-Review.pdf'
    page.locator('[data-route="admin"]').click()
    page.wait_for_selector('#adminPage:not([hidden]) .listItem')
    page.locator('#ruleSearch').fill('Total income')

@@ -292,7 +292,7 @@ function currentScope(){return view==='case'?'case':view==='trace'?'trace':'know
 function go(where,opts={}){
  if(!routeNames[where])where='overview';
  let params=new URLSearchParams();
- for(let k of ['node','scope','field','audience','direction'])if(opts[k])params.set(k,opts[k]);
+ for(let k of ['node','scope','field','audience','direction','decision'])if(opts[k])params.set(k,opts[k]);
  let hash='#'+where+(params.size?'?'+params.toString():'');
  if(location.hash===hash)navigate();else location.hash=hash;
 }
@@ -366,6 +366,7 @@ async function navigate(){
   $('#detail').replaceChildren(clean('p','muted','Select a field to inspect its connections.'));
   render();if(rootId)select(rootId,false);
   renderContext();
+  await renderDecisionContext(params.get('decision'),req);
   if(requested&&byId.has(requested)&&mode==='full')reveal(requested);
   logActivity('Opened '+routeNames[route].toLowerCase(),route,requested&&byId.has(requested)?requested:null,scope);
  }catch(e){if(req!==navRequest)return;$('#appError').hidden=false;$('#appError').textContent=e.message+'. Refresh to retry.'}
