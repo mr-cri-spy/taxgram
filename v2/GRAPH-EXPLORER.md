@@ -22,3 +22,16 @@ The Administrator view adds read-only rule versions, validity dates, review
 states, graph identifiers, a candidate-rule summary and fixed SPARQL queries.
 The view switch changes presentation only. It does not grant permissions or
 approve rules. This public preview contains synthetic evidence only.
+
+## Unified workspace
+
+The preview uses one application shell with Overview, Knowledge graph, Live
+tree, Forms & schedules, Case workspace, Calculation trace, IRS source library,
+Activity history and Administration. Links between these sections preserve the
+selected field where applicable and use browser history. Source details and
+linked rules are available inside the library. Opening the original IRS
+publication is optional.
+
+Activity history stores up to 100 recent navigation and inspection entries in
+the current browser's local storage. It is not an authenticated audit log or
+shared account history. The administrator section remains read-only.

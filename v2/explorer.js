@@ -2,14 +2,14 @@
 const $=s=>document.querySelector(s);
 const colors={calculation:'#147a76',input:'#477da9',rule:'#a76a27',source:'#a45072',evidence:'#7658a8'};
 const names={calculation:'Form calculation',input:'Input concept',rule:'Tax rule',source:'Source',evidence:'Evidence'};
-const svg=d3.select('#graph'), layer=svg.append('g');
+const svg=d3.select('#graphCanvas'), layer=svg.append('g');
 let fullNodes=[], labelLayer=null, audience='user';
 const zoom=d3.zoom().scaleExtent([.025,6]).on('zoom',e=>{
  layer.attr('transform',e.transform);if(mode==='full')paintLabels(e.transform);
 });
 svg.call(zoom);
 let data={nodes:[],links:[]}, byId=new Map(), adjacent=new Map(), selected=null, rootId=null;
-let mode='full', view='ontology', direction='back', history=[], collapsed=new Set(), expanded=new Set();
+let mode='full', view='ontology', direction='back', rootHistory=[], collapsed=new Set(), expanded=new Set();
 const relationNames={DEPENDS_ON:'Depends on',CALCULATED_BY:'Calculated by',SUPPORTED_BY:'Supported by',HAS_EVIDENCE:'Has evidence',FROM_SOURCE:'From source'};
 let enabled=new Set(Object.keys(colors)), relations=new Set(Object.keys(relationNames)), simulation=null, currentRequest=0, bounds=null;
 const fieldId=()=> 'https://taxgram.example/id/2025/'+encodeURIComponent($('#field').value);
@@ -35,7 +35,7 @@ function pathSet(id,dir){
 }
 function fit(){
  if(!bounds)return;
- let rect=$('#graph').getBoundingClientRect(),w=rect.width,h=rect.height;
+ let rect=$('#graphCanvas').getBoundingClientRect(),w=rect.width,h=rect.height;
  if(!w||!h)return;
  let [x0,y0,x1,y1]=bounds, scale=Math.min(1.45,(w-48)/Math.max(1,x1-x0),(h-64)/Math.max(1,y1-y0));
  scale=Math.max(.025,scale);
@@ -82,7 +82,7 @@ function renderFull(){
 // Keep labels readable at screen size and avoid overlapping captions in overview.
 function paintLabels(t){
  if(!labelLayer||mode!=='full')return;
- let box=$('#graph').getBoundingClientRect(),used=[],items=[];
+ let box=$('#graphCanvas').getBoundingClientRect(),used=[],items=[];
  let near=pathSet(selected,direction);
  let priority=n=>n.id===selected?0:n.label==='1040 9'?1:near.has(n.id)&&selected?2:
   n.kind==='calculation'&&n.label.startsWith('1040 ')?3:n.kind==='calculation'?4:n.kind==='input'?5:6;
@@ -161,15 +161,17 @@ function renderTree(){
  if(count>=limit)$('#status').textContent+=' · Tree limited to '+limit+' visible entries. Open a node as root to continue.';
 }
 function render(){
- $('#force').classList.toggle('active',mode==='full');$('#tree').classList.toggle('active',mode==='tree');
+ $('#force').classList.toggle('active',mode==='full');$('#treeButton').classList.toggle('active',mode==='tree');
  $('.treebar').hidden=mode!=='tree';
+ $('#rootback').textContent=rootHistory.length?'Previous root':'Return to graph';
  let v=visible();
  $('#status').dataset.view=view;
  $('#status').textContent=v.nodes.length+' nodes · '+v.links.length+' relationships · '+(mode==='full'?'Full graph':'Live tree')+' · 2025 MFJ';
  if(mode==='full')renderFull();else renderTree();
 }
-function select(id){
+function select(id,record=true){
  if(!byId.has(id))return;
+ if(record)logActivity("Inspected "+title(byId.get(id)),route,id,currentScope());
  selected=id;let n=byId.get(id),detail=$('#detail');detail.replaceChildren();
  let badge=clean('span','kind',names[n.kind]);badge.style.background=colors[n.kind];
  detail.append(badge,clean('h3','detailtitle',title(n)),clean('p','detailref',reference(n)));
@@ -213,7 +215,7 @@ function select(id){
  detail.append(insight);
  if(n.kind==='rule')detail.append(clean('span','reviewFlag','Review status · '+(n.meta.status||'unknown')));
  if(n.kind==='source'&&/^https:\/\//.test(n.meta.url||'')){
-  let a=clean('a','sourceLink','Open IRS reference ↗');a.href=n.meta.url;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)
+  let a=clean('button','sourceLink','View in source library');a.onclick=()=>go('sources',{node:n.id});detail.append(a)
  }
  // Provide a direct route to the rule's source from a calculated field.
  let sourceIds=new Set();
@@ -223,8 +225,10 @@ function select(id){
  }
  for(let sid of sourceIds){
   let src=byId.get(sid);if(!src)continue;
-  let a=clean('a','sourceLink',title(src)+' · '+reference(src)+' ↗');
-  if(/^https:\/\//.test(src.meta.url||'')){a.href=src.meta.url;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
+  if(/^https:\/\//.test(src.meta.url||'')){
+   let a=clean('button','sourceLink',title(src)+' · '+reference(src)+' · View source');
+   a.onclick=()=>go('sources',{node:sid});detail.append(a)
+  }
  }
  if(audience==='admin'){
   let area=clean('div','adminMeta');area.append(clean('div','eyebrow','Administration · read only'));
@@ -258,70 +262,120 @@ function select(id){
 function reveal(id){
  let n=layer.selectAll('.graphnode').filter(d=>d.id===id).datum();
  if(!n)return;
- let r=$('#graph').getBoundingClientRect(),k=1.6;
+ let r=$('#graphCanvas').getBoundingClientRect(),k=1.6;
  svg.transition().duration(300).call(zoom.transform,d3.zoomIdentity.translate(r.width/2-k*n.x,r.height/2-k*n.y).scale(k));
+}
+const routeNames={overview:'Overview',graph:'Knowledge graph',tree:'Live tree',forms:'Forms & schedules',case:'Case workspace',trace:'Calculation trace',sources:'IRS source library',activity:'Activity history',admin:'Administration'};
+const graphRoutes=new Set(['graph','tree','case','trace']);
+const scopes=new Set(['knowledge','case','trace']);
+let route='overview', knowledgeData=null, knowledgePromise=null, navRequest=0, activeForm='Form 1040', activeSource=null;
+const storageKey='taxgram.workspace.activity.v1';
+let activity=[];
+try{let saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))activity=saved.slice(0,100)}catch{}
+function saveActivity(){try{localStorage.setItem(storageKey,JSON.stringify(activity.slice(0,100)))}catch{}}
+function logActivity(action,where=route,nodeId=null,scope=null){
+ if(where==='activity'||!routeNames[where])return;
+ let item={action,route:where,node:nodeId,scope:scope||currentScope(),field:$('#field').value,at:new Date().toISOString()};
+ let last=activity[0];
+ if(last&&last.action===item.action&&last.route===item.route&&last.node===item.node&&Date.now()-Date.parse(last.at)<1500)return;
+ activity.unshift(item);activity=activity.slice(0,100);saveActivity();
+}
+function currentScope(){return view==='case'?'case':view==='trace'?'trace':'knowledge'}
+function go(where,opts={}){
+ if(!routeNames[where])where='overview';
+ let params=new URLSearchParams();
+ for(let k of ['node','scope','field','audience','direction'])if(opts[k])params.set(k,opts[k]);
+ let hash='#'+where+(params.size?'?'+params.toString():'');
+ if(location.hash===hash)navigate();else location.hash=hash;
+}
+function parseRoute(){
+ let [name,query='']=location.hash.slice(1).split('?');
+ return {name:routeNames[name]?name:'overview',params:new URLSearchParams(query)};
 }
 function openRoot(id,remember=true){
  if(!byId.has(id))return;
- if(remember&&rootId&&rootId!==id)history.push(rootId);
+ if(route!=='tree'){
+  go('tree',{node:id,scope:currentScope(),field:$('#field').value,direction,audience:audience==='admin'?'admin':null});return
+ }
+ if(remember&&rootId&&rootId!==id)rootHistory.push(rootId);
  rootId=id;mode='tree';collapsed.clear();expanded.clear();select(id);render()
 }
-async function load(){
- let req=++currentRequest;$('#status').textContent='Loading graph…';
- let scope=view==='ontology'?'knowledge':view==='case'?'case':'trace';
- try{
-  let response=await fetch('/explore?scope='+scope+'&field='+encodeURIComponent($('#field').value));
-  if(!response.ok)throw Error('Graph request failed');
-  let result=await response.json();if(req!==currentRequest)return;
-  data=result;index();updateAdminSummary();selected=null;rootId=fieldId();history=[];collapsed.clear();expanded.clear();
-  $('#detail').replaceChildren(clean('p','muted','Select a node to inspect its relationships and sources.'));
-  $('#matches').replaceChildren();$('#search').value='';render();
-  if(byId.has(rootId))select(rootId);
- }catch(e){if(req===currentRequest)$('#status').textContent=e.message}
+async function getKnowledge(){
+ if(!knowledgePromise)knowledgePromise=fetch('/explore?scope=knowledge').then(r=>{
+  if(!r.ok)throw Error('Knowledge graph could not be loaded');return r.json()
+ }).then(d=>(knowledgeData=d)).catch(e=>{knowledgePromise=null;throw e});
+ return knowledgePromise
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
- view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
- $('.heading h2').textContent={ontology:'IRS knowledge graph',case:'Synthetic case graph',calculation:'Calculation dependencies',trace:'Execution trace'}[view];load()
-});
-$('#field').onchange=load;
-$('#force').onclick=()=>{mode='full';render()};
-$('#tree').onclick=()=>openRoot(selected||rootId||fieldId());
+async function getGraph(scope,field){
+ if(scope==='knowledge')return getKnowledge();
+ let r=await fetch('/explore?scope='+scope+'&field='+encodeURIComponent(field));
+ if(!r.ok)throw Error('Graph could not be loaded');return r.json()
+}
+const graphDescriptions={
+ graph:'Explore the shared 2025 tax model, its rules and IRS references.',
+ tree:'Follow a selected field through its dependencies or downstream impact.',
+ case:'Explore the synthetic taxpayer case and its linked example evidence.',
+ trace:'Inspect the selected field’s synthetic calculation path and supporting sources.'
+};
+async function navigate(){
+ let req=++navRequest,{name,params}=parseRoute();
+ route=name;
+ let field=params.get('field');if(field&&[...$('#field').options].some(o=>o.value===field))$('#field').value=field;
+ document.querySelectorAll('[data-route]').forEach(a=>{
+  let active=a.dataset.route===route;a.classList.toggle('active',active);
+  if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ });
+ $('#crumbCurrent').textContent=routeNames[route];
+ for(let id of ['overview','graph','forms','sources','activity','admin']){
+  let show=id==='graph'?graphRoutes.has(route):id===route;
+  $('#'+id+'Page').hidden=!show
+ }
+ $('#appError').hidden=true;$('#matches').hidden=true;$('#search').value='';
+ audience=route==='admin'||params.get('audience')==='admin'?'admin':'user';
+ try{
+  await getKnowledge();if(req!==navRequest)return;
+  renderOverview();
+  if(route==='overview'){stop();logActivity('Opened overview');return}
+  if(route==='forms'){stop();renderForms();logActivity('Opened forms and schedules');return}
+  if(route==='sources'){stop();activeSource=params.get('node');renderSources();logActivity('Opened source library');return}
+  if(route==='activity'){stop();renderActivity();return}
+  if(route==='admin'){stop();renderAdmin();logActivity('Opened administration');return}
+  let scope=params.get('scope');
+  if(!scopes.has(scope))scope=route==='case'?'case':route==='trace'?'trace':'knowledge';
+  if(route==='case')scope='case';if(route==='trace')scope='trace';
+  view=scope==='knowledge'?'ontology':scope==='case'?'case':'trace';
+  mode=route==='tree'?'tree':'full';direction=params.get('direction')==='forward'?'forward':'back';$('#direction').value=direction;
+  $('#graphTitle').textContent=routeNames[route];
+  $('#graphIntro').textContent=graphDescriptions[route];
+  $('#graphEyebrow').textContent=scope==='knowledge'?'Shared knowledge':'Synthetic workspace';
+  $('#status').textContent='Loading graph…';
+  let result=await getGraph(scope,$('#field').value);if(req!==navRequest)return;
+  data=result;index();rootHistory=[];collapsed.clear();expanded.clear();selected=null;
+  let requested=params.get('node');rootId=requested&&byId.has(requested)?requested:fieldId();
+  if(!byId.has(rootId))rootId=data.nodes[0]?.id;
+  $('#detail').replaceChildren(clean('p','muted','Select a field to inspect its connections.'));
+  render();if(rootId)select(rootId,false);
+  renderContext();
+  if(requested&&byId.has(requested)&&mode==='full')reveal(requested);
+  logActivity('Opened '+routeNames[route].toLowerCase(),route,requested&&byId.has(requested)?requested:null,scope);
+ }catch(e){if(req!==navRequest)return;$('#appError').hidden=false;$('#appError').textContent=e.message+'. Refresh to retry.'}
+}
+$('#field').onchange=()=>go(route,{field:$('#field').value,scope:currentScope(),audience:audience==='admin'?'admin':null});
+$('#force').onclick=()=>{
+ if(route!=='tree'){mode='full';render();return}
+ let scope=currentScope(),destination=scope==='case'?'case':scope==='trace'?'trace':'graph';
+ go(destination,{node:selected,field:$('#field').value,audience:audience==='admin'?'admin':null})
+};
+$('#treeButton').onclick=()=>go('tree',{node:selected||rootId,scope:currentScope(),field:$('#field').value,audience:audience==='admin'?'admin':null});
 $('#focus').onclick=()=>openRoot(selected||rootId||fieldId());
 $('#back').onclick=()=>{direction='back';$('#direction').value='back';openRoot(selected||rootId||fieldId())};
 $('#forward').onclick=()=>{direction='forward';$('#direction').value='forward';openRoot(selected||rootId||fieldId())};
 $('#direction').onchange=e=>{direction=e.target.value;render()};
 $('#depth').onchange=()=>{collapsed.clear();expanded.clear();render()};
-$('#rootback').onclick=()=>{if(history.length)openRoot(history.pop(),false);else openRoot(fieldId(),false)};
+$('#rootback').onclick=()=>{if(rootHistory.length)openRoot(rootHistory.pop(),false);else $('#force').click()};
 $('#reset').onclick=fit;
 $('#plus').onclick=()=>svg.transition().call(zoom.scaleBy,1.4);
 $('#minus').onclick=()=>svg.transition().call(zoom.scaleBy,1/1.4);
-$('#search').oninput=e=>{
- let q=e.target.value.trim().toLowerCase(),box=$('#matches');box.replaceChildren();if(!q)return;
- let found=data.nodes.filter(n=>(title(n)+' '+reference(n)+' '+n.label+' '+n.kind+' '+n.id).toLowerCase().includes(q));
- box.append(clean('p','muted',found.length+' matches'));
- for(let n of found.slice(0,30)){
-  let b=clean('button','',title(n)+' · '+reference(n));b.onclick=()=>{
-   enabled.add(n.kind);let chk=document.querySelector('#filter-'+n.kind);if(chk)chk.checked=true;
-   box.replaceChildren();select(n.id);if(mode==='tree')openRoot(n.id);else{renderFull();select(n.id);reveal(n.id)}
-  };box.append(b)
- }
-};
-function updateAdminSummary(){
- let box=$('#adminSummary');box.replaceChildren(clean('strong','','Graph review summary'));
- let rules=data.nodes.filter(n=>n.kind==='rule'), candidates=rules.filter(n=>n.meta.status==='candidate');
- let sources=data.nodes.filter(n=>n.kind==='source'&&n.display?.context==='IRS citation');
- box.append(clean('span','',candidates.length+' of '+rules.length+' rules are candidates · '+sources.length+' IRS references in this view.'));
-}
-function setAudience(value){
- audience=value;
- $('#userMode').classList.toggle('active',value==='user');$('#adminMode').classList.toggle('active',value==='admin');
- $('#adminTools').hidden=value!=='admin';
- $('#adminSummary').hidden=value!=='admin';updateAdminSummary();
- $('#modeHelp').textContent=value==='user'?'Plain-language explanations and guided exploration.':'Read-only rule metadata, provenance and technical queries.';
- $('#guideText').textContent=value==='user'?'Select a field to understand its inputs. Open Live tree to follow the calculation.':'Inspect rule versions, effective dates, source references and dependency links. Review states are read only.';
- if(selected)select(selected);
-}
-$('#userMode').onclick=()=>setAudience('user');$('#adminMode').onclick=()=>setAudience('admin');
 for(let [kind,color] of Object.entries(colors)){
  let row=clean('label','filter'),check=clean('input');check.type='checkbox';check.checked=true;check.id='filter-'+kind;
  let dot=clean('i','dot');dot.style.background=color;
@@ -339,4 +393,180 @@ $('#run').onclick=async()=>{
  try{let r=await fetch('/queries/'+$('#query').value);if(!r.ok)throw Error('Query failed');$('#results').textContent=JSON.stringify(await r.json(),null,2)}
  catch(e){$('#results').textContent=e.message}
 };
-load();
+function renderContext(){
+ let panel=$('#contextPanel'),list=$('#contextList');list.replaceChildren();
+ let scope=currentScope();panel.hidden=scope==='knowledge';
+ if(panel.hidden)return;
+ let entries=[];
+ if(scope==='case'){
+  $('#contextTitle').textContent='Synthetic case evidence · '+data.nodes.filter(n=>n.kind==='evidence').length+' facts';
+  entries=data.nodes.filter(n=>n.kind==='evidence').sort((a,b)=>title(a).localeCompare(title(b)));
+ }else{
+  let root=fieldId(),seen=new Set();
+  function visit(id){
+   if(seen.has(id))return;seen.add(id);
+   for(let e of adjacent.get(id)||[])if(e.dir==='back'&&e.kind==='DEPENDS_ON')visit(e.id);
+   let n=byId.get(id);if(n&&['input','calculation'].includes(n.kind))entries.push(n);
+  }
+  visit(root);$('#contextTitle').textContent='Calculation steps · '+entries.length+' fields';
+ }
+ for(let n of entries){
+  let row=clean('button','contextRow',title(n));
+  let cents=n.meta.syntheticCents??n.meta.cents;
+  row.append(clean('small','',cents==null?reference(n):'$'+(cents/100).toLocaleString(undefined,{minimumFractionDigits:2})));
+  row.onclick=()=>{select(n.id);if(mode==='full')reveal(n.id);else openRoot(n.id);};
+  list.append(row)
+ }
+ if(scope==='case'){
+  let trace=clean('button','primary','Open trace for focus field');
+  trace.onclick=()=>go('trace',{field:$('#field').value});list.append(trace)
+ }else{
+  let back=clean('button','','Return to case workspace');back.onclick=()=>go('case',{field:$('#field').value});list.append(back)
+ }
+}
+function metric(value,label){
+ let box=clean('div','metric');box.append(clean('strong','',String(value)),clean('span','',label));return box
+}
+function sourceGroups(){
+ let groups=new Map();
+ for(let n of knowledgeData?.nodes||[]){
+  if(n.kind!=='source'||!n.meta.url?.startsWith('https://www.irs.gov/'))continue;
+  let base=n.meta.url.split('#')[0],group=groups.get(base);
+  if(!group){group={node:n,url:base,pages:new Set(),rules:new Set()};groups.set(base,group)}
+  group.pages.add(n.id);
+ }
+ for(let l of knowledgeData?.links||[]){
+  if(l.kind!=='SUPPORTED_BY')continue;
+  for(let g of groups.values())if(g.pages.has(l.target))g.rules.add(l.source)
+ }
+ return [...groups.values()].sort((a,b)=>title(a.node).localeCompare(title(b.node)))
+}
+function renderOverview(){
+ if(!knowledgeData)return;
+ let nodes=knowledgeData.nodes,metrics=$('#overviewMetrics');metrics.replaceChildren(
+  metric(nodes.length,'Graph nodes'),metric(knowledgeData.links.length,'Relationships'),
+  metric(nodes.filter(n=>n.kind==='rule').length,'Candidate rules'),metric(sourceGroups().length,'IRS publications referenced'));
+ let recent=$('#recentList');recent.replaceChildren();
+ for(let item of activity.filter(a=>a.route!=='overview'&&routeNames[a.route]).slice(0,4)){
+  let b=clean('button','recentItem',item.action);b.append(clean('small','',routeNames[item.route]));
+  b.onclick=()=>go(item.route,{node:item.node,scope:item.scope,field:item.field});recent.append(b)
+ }
+ if(!recent.children.length)recent.append(clean('p','muted','Open a workspace section to start your activity history.'));
+}
+function formGroups(){
+ let groups=new Map();
+ for(let n of knowledgeData.nodes){
+  let form=n.display?.context;
+  if(!['input','calculation'].includes(n.kind)||!form||!/^(Form |Schedule )/.test(form))continue;
+  if(!groups.has(form))groups.set(form,[]);groups.get(form).push(n)
+ }
+ return groups
+}
+function renderForms(){
+ let groups=formGroups(),forms=$('#formList'),fields=$('#formFields');forms.replaceChildren();fields.replaceChildren();
+ if(!groups.has(activeForm))activeForm=[...groups.keys()][0];
+ for(let form of [...groups.keys()].sort()){
+  let b=clean('button','listItem'+(form===activeForm?' chosen':''),form);
+  b.append(clean('small','',groups.get(form).length+' fields'));
+  b.onclick=()=>{activeForm=form;$('#formSearch').value='';renderForms()};forms.append(b)
+ }
+ $('#formTitle').textContent=activeForm||'Fields';
+ let q=$('#formSearch').value.trim().toLowerCase();
+ for(let n of (groups.get(activeForm)||[]).filter(n=>(title(n)+' '+reference(n)).toLowerCase().includes(q))
+  .sort((a,b)=>reference(a).localeCompare(reference(b),undefined,{numeric:true}))){
+  let row=clean('div','formField'),info=clean('div');info.append(clean('strong','',title(n)),clean('small','',reference(n)));
+  let b=clean('button','','Explore');b.onclick=()=>go('tree',{node:n.id});row.append(info,b);fields.append(row)
+ }
+ if(!fields.children.length)fields.append(clean('p','muted','No matching fields.'));
+}
+$('#formSearch').oninput=()=>renderForms();
+function renderSources(){
+ let q=$('#sourceSearch').value.trim().toLowerCase(),box=$('#sourceList');box.replaceChildren();
+ let groups=sourceGroups().filter(g=>(title(g.node)+' '+reference(g.node)+' '+g.url).toLowerCase().includes(q));
+ for(let g of groups){
+  let card=clean('article','panel sourceCard');
+  card.append(clean('div','eyebrow','IRS reference · 2025'),clean('h2','',title(g.node)),
+   clean('p','muted',g.rules.size+' linked rules · '+g.pages.size+' citation references'),
+   clean('p','reviewFlag',g.node.meta.verification||'Citation reference'));
+  let actions=clean('div','cardActions'),inspect=clean('button','','Inspect in graph');
+  let viewSource=clean('button','primary','View references');viewSource.onclick=()=>go('sources',{node:g.node.id});actions.append(viewSource);
+  inspect.onclick=()=>go('graph',{node:g.node.id});actions.append(inspect);
+  let official=clean('a','linkButton','Open IRS publication ↗');official.href=g.url;official.target='_blank';official.rel='noopener noreferrer';actions.append(official);
+  card.append(actions);box.append(card)
+ }
+ if(!groups.length)box.append(clean('p','muted','No matching sources.'));
+ let detail=$('#sourceDetail');detail.replaceChildren();detail.hidden=true;
+ let group=sourceGroups().find(g=>g.pages.has(activeSource));
+ if(!group)return;
+ detail.hidden=false;
+ let close=clean('button','','Close details');close.onclick=()=>go('sources');
+ detail.append(clean('div','eyebrow','Publication details'),clean('h2','',title(group.node)),
+  clean('p','muted',group.node.meta.verification||'Citation reference'),close);
+ let link=clean('a','linkButton','Open original IRS publication ↗');link.href=group.url;link.target='_blank';link.rel='noopener noreferrer';detail.append(link);
+ detail.append(clean('div','subhead','Citation pages'));
+ for(let id of group.pages){
+  let n=knowledgeData.nodes.find(x=>x.id===id);if(!n)continue;
+  let b=clean('button','contextRow',reference(n)+' · Inspect citation');b.onclick=()=>go('graph',{node:id});detail.append(b)
+ }
+ detail.append(clean('div','subhead','Linked rules · '+group.rules.size));
+ let rules=clean('div','scrollList');
+ for(let id of group.rules){
+  let n=knowledgeData.nodes.find(x=>x.id===id);if(!n)continue;
+  let b=clean('button','listItem',title(n));b.onclick=()=>go('graph',{node:id});rules.append(b)
+ }
+ detail.append(rules)
+}
+function renderActivity(){
+ let box=$('#activityList');box.replaceChildren();
+ $('#clearActivity').disabled=!activity.length;$('#clearConfirm').hidden=true;
+ for(let item of activity){
+  if(!routeNames[item.route]||item.route==='activity')continue;
+  let card=clean('article','panel activityItem'),info=clean('div');
+  info.append(clean('strong','',item.action),clean('p','muted',new Date(item.at).toLocaleString()+' · '+routeNames[item.route]));
+  let open=clean('button','','Reopen');
+  open.onclick=()=>go(item.route,{node:item.node,scope:item.scope,field:item.field});card.append(info,open);box.append(card)
+ }
+ if(!box.children.length)box.append(clean('p','muted','Your recent workspace activity will appear here.'));
+}
+function renderAdmin(){
+ let nodes=knowledgeData.nodes,rules=nodes.filter(n=>n.kind==='rule'),summary=$('#adminSummary');
+ summary.replaceChildren(metric(rules.length,'Rules in graph'),metric(rules.filter(n=>n.meta.status==='candidate').length,'Candidate rules'),
+  metric(sourceGroups().length,'IRS publications referenced'));
+ let recent=$('#recentList');recent.replaceChildren();
+ for(let item of activity.filter(a=>a.route!=='overview'&&routeNames[a.route]).slice(0,4)){
+  let b=clean('button','recentItem',item.action);b.append(clean('small','',routeNames[item.route]));
+  b.onclick=()=>go(item.route,{node:item.node,scope:item.scope,field:item.field});recent.append(b)
+ }
+ if(!recent.children.length)recent.append(clean('p','muted','Open a workspace section to start your activity history.'));;
+ renderRules()
+}
+function renderRules(){
+ let q=$('#ruleSearch').value.trim().toLowerCase(),box=$('#ruleList');box.replaceChildren();
+ for(let n of knowledgeData.nodes.filter(n=>n.kind==='rule'&&(title(n)+' '+reference(n)).toLowerCase().includes(q)).sort((a,b)=>title(a).localeCompare(title(b)))){
+  let b=clean('button','listItem',title(n));b.append(clean('small','',reference(n)+' · '+n.meta.status));
+  b.onclick=()=>go('graph',{node:n.id,audience:'admin'});box.append(b)
+ }
+ if(!box.children.length)box.append(clean('p','muted','No matching rules.'));
+}
+$('#sourceSearch').oninput=renderSources;
+$('#ruleSearch').oninput=()=>{if(knowledgeData)renderRules()};
+$('#clearActivity').onclick=()=>$('#clearConfirm').hidden=false;
+$('#cancelClear').onclick=()=>$('#clearConfirm').hidden=true;
+$('#confirmClear').onclick=()=>{activity=[];saveActivity();renderActivity()};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#search').oninput=async e=>{
+ let q=e.target.value.trim().toLowerCase(),box=$('#matches');box.replaceChildren();box.hidden=!q;if(!q)return;
+ try{
+  await getKnowledge();if($('#search').value.trim().toLowerCase()!==q)return;
+  let found=knowledgeData.nodes.filter(n=>(title(n)+' '+reference(n)+' '+n.label+' '+n.kind).toLowerCase().includes(q));
+  box.append(clean('p','muted',found.length+' results'));
+  for(let n of found.slice(0,25)){
+   let b=clean('button','searchResult',title(n));b.append(clean('small','',reference(n)+' · '+names[n.kind]));
+   b.onclick=()=>{box.hidden=true;go('graph',{node:n.id})};box.append(b)
+  }
+ }catch{box.append(clean('p','muted','Search is temporarily unavailable.'))}
+};
+$('#search').onkeydown=e=>{if(e.key==='Escape'){$('#matches').hidden=true;$('#search').blur()}};
+document.addEventListener('click',e=>{if(!e.target.closest('.globalSearch'))$('#matches').hidden=true});
+window.addEventListener('hashchange',navigate);
+navigate();
