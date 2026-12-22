@@ -1,0 +1,45 @@
+{
+  "reviewer": "",
+  "scope_verified": false,
+  "reviewed_taxable_income_cents": null,
+  "allowed_rental_loss": {
+    "cents": null,
+    "evidence": ""
+  },
+  "other_adjustments": {
+    "cents": null,
+    "evidence": ""
+  },
+  "deduction_line12e": {
+    "cents": null,
+    "evidence": ""
+  },
+  "qbi_line13a": {
+    "cents": null,
+    "evidence": ""
+  },
+  "additional_line13b": {
+    "cents": null,
+    "evidence": ""
+  },
+  "tax_line16": {
+    "cents": null,
+    "evidence": ""
+  },
+  "schedule2_line3": {
+    "cents": null,
+    "evidence": ""
+  },
+  "credits_line19": {
+    "cents": null,
+    "evidence": ""
+  },
+  "schedule3_line8": {
+    "cents": null,
+    "evidence": ""
+  },
+  "other_taxes_line23": {
+    "cents": null,
+    "evidence": ""
+  }
+}

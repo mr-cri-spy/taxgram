@@ -1,0 +1,7 @@
+*
+!.gitignore
+!*.py
+!taxgram/
+!README.md
+!requirements.txt
+!decisions.example.json
