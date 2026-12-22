@@ -154,3 +154,28 @@ operations, including the restricted MFJ tax worksheet. Both implementations
 share the IRS tax table data. These checks establish arithmetic consistency
 within the modeled rules. They do not establish legal correctness, evidence
 completeness or professional approval. Unknown operations fail the check.
+
+## Publish PDF and decision history
+
+The synthetic workspace exports a PDF containing populated 2025 IRS form
+layouts and the recorded decision history. Each decision includes its selected
+option, alternatives, rationale, server timestamp, identity type and a link to
+its graph location. The forms are research copies with identity and unsupported
+fields left blank. They cannot be filed. Decisions are advisory and do not
+change the calculation.
+
+The server stores append-only decision events in SQLite. Demo sessions have
+server-generated identities scoped to their own browser cookie. They do not
+identify a verified person. To enable named research reviewers, configure
+`TAXGRAM_REVIEWERS` as a JSON object mapping long random secret tokens to
+reviewer names. Reviewers share the research workspace. Use HTTPS, keep tokens
+secret and set `TAXGRAM_DEMO_SESSIONS=false` to require tokens. This is a
+research authentication mechanism and needs enterprise identity, authorization
+and security review before handling real taxpayer data.
+
+Set `TAXGRAM_REVIEW_DB` to a path on a persistent mounted disk for durability
+across deployments. The default /tmp database is ephemeral on Render. Configure
+backups and access controls for the disk. Demo sessions expire after seven
+days. A lost demo cookie cannot recover its private workspace. Set
+`TAXGRAM_PUBLIC_URL` to the HTTPS service origin for stable PDF graph links.
+Only the fixed synthetic case is available through the preview API.

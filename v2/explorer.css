@@ -67,3 +67,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;b
 .decisionCard textarea{font:inherit;min-height:70px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px}
 .decisionCard .insight{margin:0}
 #verification{max-height:420px;overflow:auto}
+.reviewIdentity{margin:12px 0;display:grid;gap:8px;justify-items:start}
+.reviewIdentity label{display:grid;gap:4px}
+#publishStatus:empty{display:none}

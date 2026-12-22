@@ -91,9 +91,71 @@ async function verifySelected(){
   for(let error of result.errors||[])box.append(clean('p','notice',error.issue))
  }catch(e){if(request===verificationRequest)box.replaceChildren(clean('p','notice',e.message))}
 }
-const decisionStorageKey='taxgram.research.decision-notes.v1';
-function readDecisionNotes(){
- try{return JSON.parse(sessionStorage.getItem(decisionStorageKey)||'{}')||{}}catch{return {}}
+let reviewSession=null;
+async function reviewRequest(path,options={}){
+ let r=await fetch(path,{credentials:'same-origin',...options});
+ if(!r.ok){let body=await r.json().catch(()=>({}));throw Error(typeof body.detail==='string'?body.detail:'Review request failed')}
+ return r
+}
+async function ensureReviewSession(token=''){
+ if(reviewSession&&!token)return reviewSession;
+ let r;
+ if(!token){
+  r=await fetch('/review/session',{credentials:'same-origin'});
+  if(r.ok){reviewSession=await r.json();return reviewSession}
+ }
+ r=await reviewRequest('/review/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+ reviewSession=await r.json();return reviewSession
+}
+async function refreshReviewHistory(){
+ let identity=$('#reviewIdentityStatus'),history=$('#reviewHistory');
+ try{
+  let current=await ensureReviewSession();
+  identity.textContent=current.actor+' · '+current.identity_kind;
+  let r=await reviewRequest('/review/decisions'),data=await r.json();
+  history.replaceChildren();
+  if(!data.events.length)history.append(clean('p','muted','No decisions recorded yet.'));
+  for(let event of data.events){
+   let item=clean('div','insight');
+   item.append(clean('strong','',event.catalog.title),
+    clean('span','','Selected · '+event.catalog.options[event.option_index].label),
+    clean('small','muted',event.actor+' · '+event.identity_kind+' · '+new Date(event.created_at).toLocaleString()),
+    clean('p','',event.rationale));
+   let open=clean('button','contextRow','View decision in graph');
+   open.onclick=()=>go('case',{node:event.graph_node,field:'1040 9',decision:event.id});
+   item.append(open);history.append(item)
+  }
+ }catch(e){identity.textContent=e.message;history.replaceChildren()}
+}
+async function renderDecisionContext(id,request){
+ let box=$('#decisionContext');box.hidden=true;box.replaceChildren();
+ if(!id)return;
+ try{
+  let data=await (await reviewRequest('/review/decisions')).json();
+  if(request!==navRequest)return;
+  let event=data.events.find(e=>e.id===id);
+  box.hidden=false;
+  if(!event){box.append(clean('p','muted','Decision unavailable in this review session.'));return}
+  let item=event.catalog,chosen=item.options[event.option_index];
+  box.append(clean('strong','',item.title),
+   clean('p','muted',event.actor+' · '+new Date(event.created_at).toLocaleString()),
+   clean('p','','Selected · '+chosen.label),clean('p','',event.rationale));
+  for(let [i,option] of item.options.entries()){
+   box.append(clean('p',i===event.option_index?'reviewFlag':'muted',
+    (i===event.option_index?'Selected · ':'Alternative · ')+option.label+' — '+option.implication))
+  }
+  let back=clean('button','contextRow','Open decision history');back.onclick=()=>go('decisions');box.append(back)
+ }catch(e){if(request===navRequest){box.hidden=false;box.append(clean('p','muted',e.message))}}
+}
+async function publishReviewPdf(){
+ let status=$('#publishStatus');
+ try{
+  await ensureReviewSession();
+  let response=await reviewRequest('/review/publish.pdf'),blob=await response.blob();
+  let url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='TaxGram-2025-Review.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  status.textContent='PDF generated with synthetic forms and decision history.';
+ }catch(e){status.textContent=e.message}
 }
 async function renderDecisions(){
  let box=$('#decisionList');box.replaceChildren(clean('p','muted','Loading review prompts…'));
@@ -108,7 +170,12 @@ async function renderDecisions(){
    let related=await fetch('/traverse?'+q);
    if(related.ok){let result=await related.json();data.decisions=result.decisions}
   }
-  let notes=readDecisionNotes();box.replaceChildren();
+  await refreshReviewHistory();
+  let notes={};
+  try{let history=await (await reviewRequest('/review/decisions')).json();
+   for(let event of history.events)notes[event.decision_id]={option:event.option_index,rationale:event.rationale};
+  }catch{}
+  box.replaceChildren();
   if(start){
    let all=clean('button','','Show all review prompts');all.onclick=()=>go('decisions');box.append(all)
   }
@@ -128,15 +195,20 @@ async function renderDecisions(){
      item.options[Number(selectBox.value)].implication
    }
    selectBox.onchange=updateImplication;updateImplication();
-   let rationale=clean('textarea','');rationale.placeholder='Add a synthetic review note';
+   let rationale=clean('textarea','');rationale.placeholder='Explain the synthetic review decision';
    rationale.setAttribute('aria-label',item.title+' rationale');rationale.value=notes[item.id]?.rationale||'';
-   let status=clean('p','muted',notes[item.id]?'Session note saved.':'No session note saved.');
-   let save=clean('button','primary','Save session note');
-   save.onclick=()=>{
-    if(selectBox.value===''){status.textContent='Choose a review action first.';return}
-    let latest=readDecisionNotes();latest[item.id]={option:Number(selectBox.value),rationale:rationale.value};
-    try{sessionStorage.setItem(decisionStorageKey,JSON.stringify(latest));status.textContent='Session note saved. Calculation unchanged.'}
-    catch{status.textContent='Unable to save the session note.'}
+   let status=clean('p','muted',notes[item.id]?'Decision recorded.':'No decision recorded.');
+   let save=clean('button','primary','Record decision');
+   save.onclick=async()=>{
+    if(selectBox.value===''||!rationale.value.trim()){status.textContent='Choose an action and add a reason.';return}
+    save.disabled=true;
+    try{
+     let current=await ensureReviewSession();
+     await reviewRequest('/review/decisions',{method:'POST',headers:{'Content-Type':'application/json','X-Review-CSRF':current.csrf},
+      body:JSON.stringify({decision_id:item.id,option_index:Number(selectBox.value),rationale:rationale.value})});
+     status.textContent='Decision recorded. Calculation unchanged.';await refreshReviewHistory();
+    }catch(e){status.textContent=e.message}
+    finally{save.disabled=false}
    };
    let source=clean('a','linkButton','Read IRS reference ↗');source.href=item.source;source.target='_blank';source.rel='noopener noreferrer';
    card.append(selectBox,implication,rationale,save,status,source);
@@ -153,4 +225,12 @@ function initLineageUI(){
  $('#runTraversal').onclick=runTraversal;
  $('#clearTraversal').onclick=()=>{clearTraversal();highlight();if(mode==='full')paintLabels(d3.zoomTransform(svg.node()))};
  $('#verifyField').onclick=verifySelected;
+ $('#publishPdf').onclick=publishReviewPdf;
+ $('#reviewLogin').onclick=async()=>{
+  let token=$('#reviewToken').value,status=$('#reviewLoginStatus');
+  if(!token){status.textContent='Enter a configured reviewer token.';return}
+  try{await ensureReviewSession(token);status.textContent='Reviewer signed in.';await refreshReviewHistory()}
+  catch(e){status.textContent=e.message}
+  finally{$('#reviewToken').value=''}
+ };
 }
