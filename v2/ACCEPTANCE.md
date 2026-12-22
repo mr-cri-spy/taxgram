@@ -39,3 +39,11 @@ The frozen-draft comparator was exercised with synthetic candidates against the
 private reference reader. This checks parsing and pairing only. It is not an
 independent full-return match. The preflight reports outstanding review
 assertions without reading reference returns.
+
+## Source-only reconciliation
+
+The private source-only review computed capital gains, partnership income
+before rental limitations, Schedule SE and Additional Medicare Tax candidates.
+It also calculated conditional income bounds. The bounds are not a finding
+that any rental loss is deductible. HSA, charity overlap, medical
+reimbursements, itemization, credits, QBI and payment decisions remain open.

@@ -185,3 +185,14 @@ def test_extended_payment_breakdown():
  qbi_scope_confirmed=True,rental_is_qbi=False,deduction_scope_confirmed=True,standard_age_blind_count=0)
  f=generate_extended(facts,payroll,review,{'Rental reported loss':100000})['fields_cents']
  assert f['25d']==1003000 and f['32']==9000 and f['33']==1015000
+
+def test_provisional_source_checks():
+ from mfj_adapter import normalize,payroll_facts
+ with pytest.raises(ValueError,match='Confirm distinct'):
+  normalize([])
+ with pytest.raises(ValueError,match='Ambiguous source identity'):
+  normalize([],provisional=True)
+ with pytest.raises(ValueError,match='Confirm payroll'):
+  payroll_facts([])
+ with pytest.raises(ValueError,match='Unresolved payroll'):
+  payroll_facts([],provisional=True)

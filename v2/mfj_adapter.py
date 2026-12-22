@@ -19,9 +19,15 @@ def extract(archive):
  buf.seek(0)
  return list(load(buf).values())
 
-def normalize(docs, distinct_confirmed=False):
+def normalize(docs, distinct_confirmed=False, *, provisional=False):
  if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
- if not distinct_confirmed:raise ValueError('Confirm distinct current documents and ownership first')
+ if not distinct_confirmed and not provisional:raise ValueError('Confirm distinct current documents and ownership first')
+ if provisional:
+  for form in ('W-2','SCHEDULE K-1'):
+   group_docs=[d for d in docs if d['form']==form]
+   if len(group_docs)!=2 or not all(d.get('identity_known') for d in group_docs):
+    raise ValueError('Ambiguous source identity: '+form)
+  if len({d['digest'] for d in docs})!=len(docs):raise ValueError('Duplicate source documents')
  if any(d.get('correction') or d.get('related') for d in docs):raise ValueError('Resolve corrected or overlapping records')
  def group(kind):return [d for d in docs if d['form']==kind]
  def total(kind,line,n):
@@ -57,9 +63,9 @@ if __name__=='__main__':
   print(json.dumps(result,indent=2))
  except ValueError as e:print(json.dumps({'status':'held','reason':str(e)}))
 
-def payroll_facts(docs, confirmed=False):
+def payroll_facts(docs, confirmed=False, *, provisional=False):
  # Ownership matching is provisional until a reviewer verifies the records.
- if not confirmed:raise ValueError('Confirm payroll scope and ownership')
+ if not confirmed and not provisional:raise ValueError('Confirm payroll scope and ownership')
  if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
  ws=[d for d in docs if d['form']=='W-2']
  ks=[d for d in docs if d['form']=='SCHEDULE K-1']
