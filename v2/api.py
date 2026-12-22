@@ -80,3 +80,16 @@ def rule(field:str):
  r=next(g.subjects(T.output,node(field)),None)
  if not r:raise HTTPException(404,'Rule unavailable')
  return {'rule':str(r),'metadata':[[str(p),str(o)] for p,o in g.predicate_objects(r)]}
+
+from explorer import Explorer
+explorer = Explorer(d, SYNTHETIC, TARGETS)
+
+@app.get('/explore')
+def explore(scope:Literal['knowledge','case','trace']='knowledge',field:str='1040 9'):
+ try:return explorer.project(scope,field)
+ except ValueError as exc:raise HTTPException(400,str(exc))
+
+@app.get('/explorer.js')
+def explorer_js():return FileResponse(root/'explorer.js',media_type='application/javascript')
+@app.get('/explorer.css')
+def explorer_css():return FileResponse(root/'explorer.css',media_type='text/css')
