@@ -134,3 +134,23 @@ of unresolved decisions with source document numbers. It never reads reference
 returns. Structural identity checks permit provisional arithmetic only. The
 report contains private amounts and must remain in restricted storage. It
 cannot establish basis, participation, HSA eligibility or credit entitlement.
+
+## Private decision packet and independent arithmetic checks
+
+From `v2`, create a source-only packet in a restricted directory.
+
+    python review_packet.py /private/case.zip /private/decisions.json
+
+The packet links review questions to source documents and includes provisional
+receipt totals. EOB responsibility is excluded from the receipt total. Gift
+amounts are kept separate until overlap and eligibility are resolved. The
+packet contains private amounts and document hashes. Do not upload it to the
+public preview. All decisions remain unapproved. Complete the existing
+source-bound review template only after a qualified reviewer verifies the
+underlying evidence.
+
+Trace checks now use a separate arithmetic implementation for supported
+operations, including the restricted MFJ tax worksheet. Both implementations
+share the IRS tax table data. These checks establish arithmetic consistency
+within the modeled rules. They do not establish legal correctness, evidence
+completeness or professional approval. Unknown operations fail the check.
