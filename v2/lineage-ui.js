@@ -79,6 +79,10 @@ async function verifySelected(){
    if(step.source?.startsWith('https://www.irs.gov/')){
     let a=clean('a','linkButton','IRS reference ↗');a.href=step.source;a.target='_blank';a.rel='noopener noreferrer';row.append(a)
    }
+   for(let source of step.additional_sources||[]){
+    if(!source.startsWith('https://www.irs.gov/'))continue;
+    let a=clean('a','linkButton','Supporting IRS reference ↗');a.href=source;a.target='_blank';a.rel='noopener noreferrer';row.append(a)
+   }
    if(byId.has(step.field)){
     let b=clean('button','contextRow','Inspect step');b.onclick=()=>{select(step.field);if(mode==='full')reveal(step.field)};row.append(b)
    }
