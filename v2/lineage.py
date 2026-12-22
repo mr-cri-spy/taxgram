@@ -102,6 +102,7 @@ def validate_execution(dataset, target, facts, result):
                       "rule_status": str(g.value(rule, T.status) or "") if rule else "",
                       "valid_from": str(g.value(rule, T.validFrom) or "") if rule else "",
                       "valid_to": str(g.value(rule, T.validTo) or "") if rule else "",
+                      "additional_sources": sorted(str(s) for s in g.objects(rule, T.supportedBy)) if rule else [],
                       "operands": operands_detail,
                       "inputs": step.get("inputs", []), "cents": step.get("cents"),
                       "state": state, "issue": issue})
