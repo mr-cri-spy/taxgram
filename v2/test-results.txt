@@ -1,2 +1,2 @@
-............                                                             [100%]
-12 passed, 7 warnings in 0.55s
+.....................                                                    [100%]
+21 passed, 56 warnings in 3.45s

@@ -41,271 +41,229 @@
 
     ns1:Transaction a rdfs:Class .
 
-    <https://taxgram.example/id/2025/edge/1040%207a%7CD%2016> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%207a> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%2016> ;
+    <https://taxgram.example/id/2025/rule/1040%2010> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2010%7CReviewed%20adjustments> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2010> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20adjustments> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/1040%208%7CSch%201%2010> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%208> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/Sch%201%2010> ;
+    <https://taxgram.example/id/2025/rule/1040%2011a> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2011a%7C1040%2010>,
+            <https://taxgram.example/id/2025/edge/1040%2011a%7C1040%209> ;
+        ns1:operation "difference" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2011a> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2010>,
+            <https://taxgram.example/id/2025/1040%209> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/1040%209%7C1040%201a> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/1040%201a> ;
+    <https://taxgram.example/id/2025/rule/1040%2012e> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2012e%7CReviewed%20deduction> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2012e> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20deduction> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/1040%209%7C1040%202b> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/1040%202b> ;
+    <https://taxgram.example/id/2025/rule/1040%2013a> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2013a%7CReviewed%20QBI%20deduction> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2013a> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20QBI%20deduction> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/1040%209%7C1040%203b> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/1040%203b> ;
+    <https://taxgram.example/id/2025/rule/1040%2013b> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2013b%7CReviewed%20additional%20deduction> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2013b> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20additional%20deduction> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/1040%209%7C1040%207a> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/1040%207a> ;
+    <https://taxgram.example/id/2025/rule/1040%2014> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2014%7C1040%2012e>,
+            <https://taxgram.example/id/2025/edge/1040%2014%7C1040%2013a>,
+            <https://taxgram.example/id/2025/edge/1040%2014%7C1040%2013b> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2014> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2012e>,
+            <https://taxgram.example/id/2025/1040%2013a>,
+            <https://taxgram.example/id/2025/1040%2013b> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/1040%209%7C1040%208> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/1040%208> ;
+    <https://taxgram.example/id/2025/rule/1040%2015> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2015%7C1040%2011a>,
+            <https://taxgram.example/id/2025/edge/1040%2015%7C1040%2014> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2015> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2011a>,
+            <https://taxgram.example/id/2025/1040%2014> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/8949%20A%7CA%20negative%20basis> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/8949%20A> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/A%20negative%20basis> ;
+    <https://taxgram.example/id/2025/rule/1040%2016> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2016%7C1040%2015>,
+            <https://taxgram.example/id/2025/edge/1040%2016%7C1040%203a>,
+            <https://taxgram.example/id/2025/edge/1040%2016%7CQBI%20net%20gain> ;
+        ns1:operation "tax_mfj" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2016> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2015>,
+            <https://taxgram.example/id/2025/1040%203a>,
+            <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=38> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/8949%20A%7CA%20proceeds> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/8949%20A> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/A%20proceeds> ;
+    <https://taxgram.example/id/2025/rule/1040%2017> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2017%7CReviewed%20Schedule%202%20line%203> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2017> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20Schedule%202%20line%203> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/8949%20D%7CD%20negative%20basis> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/8949%20D> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%20negative%20basis> ;
+    <https://taxgram.example/id/2025/rule/1040%2018> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2018%7C1040%2016>,
+            <https://taxgram.example/id/2025/edge/1040%2018%7C1040%2017> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2018> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2016>,
+            <https://taxgram.example/id/2025/1040%2017> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/8949%20D%7CD%20proceeds> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/8949%20D> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%20proceeds> ;
+    <https://taxgram.example/id/2025/rule/1040%2019> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2019%7CReviewed%20credits%20line%2019> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2019> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20credits%20line%2019> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/D%2013%7CDIV%202a> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%2013> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/DIV%202a> ;
+    <https://taxgram.example/id/2025/rule/1040%2020> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2020%7CReviewed%20Schedule%203%20line%208> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2020> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20Schedule%203%20line%208> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/D%2015%7CD%2013> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%2015> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%2013> ;
+    <https://taxgram.example/id/2025/rule/1040%2021> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2021%7C1040%2019>,
+            <https://taxgram.example/id/2025/edge/1040%2021%7C1040%2020> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2021> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2019>,
+            <https://taxgram.example/id/2025/1040%2020> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/D%2015%7CD%208b> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%2015> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%208b> ;
+    <https://taxgram.example/id/2025/rule/1040%2022> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2022%7C1040%2018>,
+            <https://taxgram.example/id/2025/edge/1040%2022%7C1040%2021> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2022> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2018>,
+            <https://taxgram.example/id/2025/1040%2021> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/D%2016%7CD%2015> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%2016> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%2015> ;
+    <https://taxgram.example/id/2025/rule/1040%2023> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2023%7CReviewed%20other%20taxes> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2023> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20other%20taxes> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
-    <https://taxgram.example/id/2025/edge/D%2016%7CD%207> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%2016> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%207> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/D%201b%7C8949%20A> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%201b> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/8949%20A> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/D%207%7CD%201b> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%207> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/D%201b> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/D%208b%7C8949%20D> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/D%208b> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/8949%20D> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/E%2028%7CK1%20guaranteed> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/E%2028> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/K1%20guaranteed> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/E%2028%7CK1%20ordinary> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/E%2028> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/K1%20ordinary> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/E%2030%7CE%2028> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/E%2030> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/E%2028> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/E%2032%7CAllowed%20rental> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/E%2032> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/Allowed%20rental> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/E%2032%7CE%2030> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/E%2032> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/E%2030> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/E%2041%7CE%2032> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/E%2041> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
-        ns1:toNode <https://taxgram.example/id/2025/E%2032> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/Sch%201%2010%7CSch%201%205> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/Sch%201%2010> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/Sch%201%205> ;
-        ns1:validFrom "2025-01-01"^^xsd:date ;
-        ns1:validTo "2026-01-01"^^xsd:date ;
-        ns1:version "2025.1" ;
-        ns1:year 2025 .
-
-    <https://taxgram.example/id/2025/edge/Sch%201%205%7CE%2041> a ns1:Relationship ;
-        ns1:fromNode <https://taxgram.example/id/2025/Sch%201%205> ;
-        ns1:kind ns1:dependsOn ;
-        ns1:source <https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1> ;
-        ns1:toNode <https://taxgram.example/id/2025/E%2041> ;
+    <https://taxgram.example/id/2025/rule/1040%2024> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%2024%7C1040%2022>,
+            <https://taxgram.example/id/2025/edge/1040%2024%7C1040%2023> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/1040%2024> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%2022>,
+            <https://taxgram.example/id/2025/1040%2023> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
         ns1:version "2025.1" ;
@@ -313,6 +271,7 @@
 
     <https://taxgram.example/id/2025/rule/1040%207a> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%207a%7CD%2016> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/1040%207a> ;
         ns1:requires <https://taxgram.example/id/2025/D%2016> ;
@@ -325,6 +284,7 @@
 
     <https://taxgram.example/id/2025/rule/1040%208> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%208%7CSch%201%2010> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/1040%208> ;
         ns1:requires <https://taxgram.example/id/2025/Sch%201%2010> ;
@@ -337,6 +297,11 @@
 
     <https://taxgram.example/id/2025/rule/1040%209> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/1040%209%7C1040%201a>,
+            <https://taxgram.example/id/2025/edge/1040%209%7C1040%202b>,
+            <https://taxgram.example/id/2025/edge/1040%209%7C1040%203b>,
+            <https://taxgram.example/id/2025/edge/1040%209%7C1040%207a>,
+            <https://taxgram.example/id/2025/edge/1040%209%7C1040%208> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/1040%209> ;
         ns1:requires <https://taxgram.example/id/2025/1040%201a>,
@@ -353,6 +318,8 @@
 
     <https://taxgram.example/id/2025/rule/8949%20A> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8949%20A%7CA%20negative%20basis>,
+            <https://taxgram.example/id/2025/edge/8949%20A%7CA%20proceeds> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/8949%20A> ;
         ns1:requires <https://taxgram.example/id/2025/A%20negative%20basis>,
@@ -366,6 +333,8 @@
 
     <https://taxgram.example/id/2025/rule/8949%20D> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8949%20D%7CD%20negative%20basis>,
+            <https://taxgram.example/id/2025/edge/8949%20D%7CD%20proceeds> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/8949%20D> ;
         ns1:requires <https://taxgram.example/id/2025/D%20negative%20basis>,
@@ -377,8 +346,336 @@
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
+    <https://taxgram.example/id/2025/rule/8959%2011> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8959%2011%7CMFJ%20Medicare%20threshold>,
+            <https://taxgram.example/id/2025/edge/8959%2011%7CMedicare%20wages> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/8959%2011> ;
+        ns1:requires <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold>,
+            <https://taxgram.example/id/2025/Medicare%20wages> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8959%2012> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8959%2012%7C8959%2011>,
+            <https://taxgram.example/id/2025/edge/8959%2012%7CSE%206> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/8959%2012> ;
+        ns1:requires <https://taxgram.example/id/2025/8959%2011>,
+            <https://taxgram.example/id/2025/SE%206> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8959%2013> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8959%2013%7C8959%2012> ;
+        ns1:operation "extra_med" ;
+        ns1:output <https://taxgram.example/id/2025/8959%2013> ;
+        ns1:requires <https://taxgram.example/id/2025/8959%2012> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8959%2018> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8959%2018%7C8959%2013>,
+            <https://taxgram.example/id/2025/edge/8959%2018%7C8959%207> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/8959%2018> ;
+        ns1:requires <https://taxgram.example/id/2025/8959%2013>,
+            <https://taxgram.example/id/2025/8959%207> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8959%206> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8959%206%7CMFJ%20Medicare%20threshold>,
+            <https://taxgram.example/id/2025/edge/8959%206%7CMedicare%20wages> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/8959%206> ;
+        ns1:requires <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold>,
+            <https://taxgram.example/id/2025/Medicare%20wages> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8959%207> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8959%207%7C8959%206> ;
+        ns1:operation "extra_med" ;
+        ns1:output <https://taxgram.example/id/2025/8959%207> ;
+        ns1:requires <https://taxgram.example/id/2025/8959%206> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8960%2015> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8960%2015%7C8960%2013>,
+            <https://taxgram.example/id/2025/edge/8960%2015%7CMFJ%20NIIT%20threshold> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/8960%2015> ;
+        ns1:requires <https://taxgram.example/id/2025/8960%2013>,
+            <https://taxgram.example/id/2025/MFJ%20NIIT%20threshold> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8960%2016> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8960%2016%7C8960%2012>,
+            <https://taxgram.example/id/2025/edge/8960%2016%7C8960%2015> ;
+        ns1:operation "minimum" ;
+        ns1:output <https://taxgram.example/id/2025/8960%2016> ;
+        ns1:requires <https://taxgram.example/id/2025/8960%2012>,
+            <https://taxgram.example/id/2025/8960%2015> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8960%2017> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8960%2017%7C8960%2016> ;
+        ns1:operation "niit" ;
+        ns1:output <https://taxgram.example/id/2025/8960%2017> ;
+        ns1:requires <https://taxgram.example/id/2025/8960%2016> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%2010> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%2010%7C8995%205> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/8995%2010> ;
+        ns1:requires <https://taxgram.example/id/2025/8995%205> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%2011> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%2011%7CTaxable%20before%20QBI> ;
+        ns1:operation "qbi_threshold" ;
+        ns1:output <https://taxgram.example/id/2025/8995%2011> ;
+        ns1:requires <https://taxgram.example/id/2025/Taxable%20before%20QBI> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%2012> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%2012%7C1040%203a>,
+            <https://taxgram.example/id/2025/edge/8995%2012%7CQBI%20net%20gain> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/8995%2012> ;
+        ns1:requires <https://taxgram.example/id/2025/1040%203a>,
+            <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%2013> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%2013%7C8995%2011>,
+            <https://taxgram.example/id/2025/edge/8995%2013%7C8995%2012> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/8995%2013> ;
+        ns1:requires <https://taxgram.example/id/2025/8995%2011>,
+            <https://taxgram.example/id/2025/8995%2012> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%2014> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%2014%7C8995%2013> ;
+        ns1:operation "twenty" ;
+        ns1:output <https://taxgram.example/id/2025/8995%2014> ;
+        ns1:requires <https://taxgram.example/id/2025/8995%2013> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%2015> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%2015%7C8995%2010>,
+            <https://taxgram.example/id/2025/edge/8995%2015%7C8995%2014> ;
+        ns1:operation "minimum" ;
+        ns1:output <https://taxgram.example/id/2025/8995%2015> ;
+        ns1:requires <https://taxgram.example/id/2025/8995%2010>,
+            <https://taxgram.example/id/2025/8995%2014> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%202> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%202%7CQBI%20active%20net>,
+            <https://taxgram.example/id/2025/edge/8995%202%7CQBI%20eligible%20rental%20loss> ;
+        ns1:operation "difference" ;
+        ns1:output <https://taxgram.example/id/2025/8995%202> ;
+        ns1:requires <https://taxgram.example/id/2025/QBI%20active%20net>,
+            <https://taxgram.example/id/2025/QBI%20eligible%20rental%20loss> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%204> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%204%7C8995%202> ;
+        ns1:operation "positive" ;
+        ns1:output <https://taxgram.example/id/2025/8995%204> ;
+        ns1:requires <https://taxgram.example/id/2025/8995%202> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/8995%205> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/8995%205%7C8995%204> ;
+        ns1:operation "twenty" ;
+        ns1:output <https://taxgram.example/id/2025/8995%205> ;
+        ns1:requires <https://taxgram.example/id/2025/8995%204> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/A%2017> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/A%2017%7CA%204>,
+            <https://taxgram.example/id/2025/edge/A%2017%7CA%205e>,
+            <https://taxgram.example/id/2025/edge/A%2017%7CReviewed%20charity%20deduction>,
+            <https://taxgram.example/id/2025/edge/A%2017%7CReviewed%20mortgage%20deduction>,
+            <https://taxgram.example/id/2025/edge/A%2017%7CReviewed%20other%20itemized> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/A%2017> ;
+        ns1:requires <https://taxgram.example/id/2025/A%204>,
+            <https://taxgram.example/id/2025/A%205e>,
+            <https://taxgram.example/id/2025/Reviewed%20charity%20deduction>,
+            <https://taxgram.example/id/2025/Reviewed%20mortgage%20deduction>,
+            <https://taxgram.example/id/2025/Reviewed%20other%20itemized> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/A%203> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/A%203%7CAGI%20for%20deductions> ;
+        ns1:operation "medical_floor" ;
+        ns1:output <https://taxgram.example/id/2025/A%203> ;
+        ns1:requires <https://taxgram.example/id/2025/AGI%20for%20deductions> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/A%204> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/A%204%7CA%203>,
+            <https://taxgram.example/id/2025/edge/A%204%7CReviewed%20medical%20expenses> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/A%204> ;
+        ns1:requires <https://taxgram.example/id/2025/A%203>,
+            <https://taxgram.example/id/2025/Reviewed%20medical%20expenses> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/A%205e> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/A%205e%7CReviewed%20SALT%20paid>,
+            <https://taxgram.example/id/2025/edge/A%205e%7CSALT%20cap> ;
+        ns1:operation "minimum" ;
+        ns1:output <https://taxgram.example/id/2025/A%205e> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20SALT%20paid>,
+            <https://taxgram.example/id/2025/SALT%20cap> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
     <https://taxgram.example/id/2025/rule/D%2013> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/D%2013%7CDIV%202a> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/D%2013> ;
         ns1:requires <https://taxgram.example/id/2025/DIV%202a> ;
@@ -391,6 +688,8 @@
 
     <https://taxgram.example/id/2025/rule/D%2015> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/D%2015%7CD%2013>,
+            <https://taxgram.example/id/2025/edge/D%2015%7CD%208b> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/D%2015> ;
         ns1:requires <https://taxgram.example/id/2025/D%2013>,
@@ -404,6 +703,8 @@
 
     <https://taxgram.example/id/2025/rule/D%2016> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/D%2016%7CD%2015>,
+            <https://taxgram.example/id/2025/edge/D%2016%7CD%207> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/D%2016> ;
         ns1:requires <https://taxgram.example/id/2025/D%2015>,
@@ -417,6 +718,7 @@
 
     <https://taxgram.example/id/2025/rule/D%201b> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/D%201b%7C8949%20A> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/D%201b> ;
         ns1:requires <https://taxgram.example/id/2025/8949%20A> ;
@@ -429,6 +731,7 @@
 
     <https://taxgram.example/id/2025/rule/D%207> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/D%207%7CD%201b> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/D%207> ;
         ns1:requires <https://taxgram.example/id/2025/D%201b> ;
@@ -441,6 +744,7 @@
 
     <https://taxgram.example/id/2025/rule/D%208b> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/D%208b%7C8949%20D> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/D%208b> ;
         ns1:requires <https://taxgram.example/id/2025/8949%20D> ;
@@ -451,8 +755,25 @@
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
+    <https://taxgram.example/id/2025/rule/Deduction%20choice> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Deduction%20choice%7CA%2017>,
+            <https://taxgram.example/id/2025/edge/Deduction%20choice%7CStandard%20deduction> ;
+        ns1:operation "maximum" ;
+        ns1:output <https://taxgram.example/id/2025/Deduction%20choice> ;
+        ns1:requires <https://taxgram.example/id/2025/A%2017>,
+            <https://taxgram.example/id/2025/Standard%20deduction> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
     <https://taxgram.example/id/2025/rule/E%2028> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/E%2028%7CK1%20guaranteed>,
+            <https://taxgram.example/id/2025/edge/E%2028%7CK1%20ordinary> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/E%2028> ;
         ns1:requires <https://taxgram.example/id/2025/K1%20guaranteed>,
@@ -466,6 +787,7 @@
 
     <https://taxgram.example/id/2025/rule/E%2030> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/E%2030%7CE%2028> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/E%2030> ;
         ns1:requires <https://taxgram.example/id/2025/E%2028> ;
@@ -478,6 +800,8 @@
 
     <https://taxgram.example/id/2025/rule/E%2032> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/E%2032%7CAllowed%20rental>,
+            <https://taxgram.example/id/2025/edge/E%2032%7CE%2030> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/E%2032> ;
         ns1:requires <https://taxgram.example/id/2025/Allowed%20rental>,
@@ -491,6 +815,7 @@
 
     <https://taxgram.example/id/2025/rule/E%2041> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/E%2041%7CE%2032> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/E%2041> ;
         ns1:requires <https://taxgram.example/id/2025/E%2032> ;
@@ -501,8 +826,261 @@
         ns1:version "2025.1" ;
         ns1:year 2025 .
 
+    <https://taxgram.example/id/2025/rule/MFJ%20Medicare%20threshold> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operation "med_cap" ;
+        ns1:output <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/MFJ%20NIIT%20threshold> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operation "niit_cap" ;
+        ns1:output <https://taxgram.example/id/2025/MFJ%20NIIT%20threshold> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/QBI%20active%20after%20SE> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/QBI%20active%20after%20SE%7CK1%20ordinary>,
+            <https://taxgram.example/id/2025/edge/QBI%20active%20after%20SE%7CReviewed%20QBI%20SE%20deduction> ;
+        ns1:operation "difference" ;
+        ns1:output <https://taxgram.example/id/2025/QBI%20active%20after%20SE> ;
+        ns1:requires <https://taxgram.example/id/2025/K1%20ordinary>,
+            <https://taxgram.example/id/2025/Reviewed%20QBI%20SE%20deduction> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/QBI%20active%20net> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/QBI%20active%20net%7CQBI%20active%20after%20SE>,
+            <https://taxgram.example/id/2025/edge/QBI%20active%20net%7CReviewed%20QBI%20other%20deductions> ;
+        ns1:operation "difference" ;
+        ns1:output <https://taxgram.example/id/2025/QBI%20active%20net> ;
+        ns1:requires <https://taxgram.example/id/2025/QBI%20active%20after%20SE>,
+            <https://taxgram.example/id/2025/Reviewed%20QBI%20other%20deductions> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/QBI%20net%20gain> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/QBI%20net%20gain%7CD%2015>,
+            <https://taxgram.example/id/2025/edge/QBI%20net%20gain%7CD%2016> ;
+        ns1:operation "nonnegative_minimum" ;
+        ns1:output <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:requires <https://taxgram.example/id/2025/D%2015>,
+            <https://taxgram.example/id/2025/D%2016> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/Rental%20after%20at%20risk> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Rental%20after%20at%20risk%7CRental%20after%20basis>,
+            <https://taxgram.example/id/2025/edge/Rental%20after%20at%20risk%7CReviewed%20at%20risk%20capacity> ;
+        ns1:operation "minimum" ;
+        ns1:output <https://taxgram.example/id/2025/Rental%20after%20at%20risk> ;
+        ns1:requires <https://taxgram.example/id/2025/Rental%20after%20basis>,
+            <https://taxgram.example/id/2025/Reviewed%20at%20risk%20capacity> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i1065sk1--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/Rental%20after%20basis> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Rental%20after%20basis%7CRental%20reported%20loss>,
+            <https://taxgram.example/id/2025/edge/Rental%20after%20basis%7CReviewed%20basis%20capacity> ;
+        ns1:operation "minimum" ;
+        ns1:output <https://taxgram.example/id/2025/Rental%20after%20basis> ;
+        ns1:requires <https://taxgram.example/id/2025/Rental%20reported%20loss>,
+            <https://taxgram.example/id/2025/Reviewed%20basis%20capacity> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i1065sk1--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/Rental%20allowed> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Rental%20allowed%7CRental%20after%20at%20risk>,
+            <https://taxgram.example/id/2025/edge/Rental%20allowed%7CReviewed%20passive%20income> ;
+        ns1:operation "minimum" ;
+        ns1:output <https://taxgram.example/id/2025/Rental%20allowed> ;
+        ns1:requires <https://taxgram.example/id/2025/Rental%20after%20at%20risk>,
+            <https://taxgram.example/id/2025/Reviewed%20passive%20income> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:supportedBy <https://www.irs.gov/pub/irs-prior/i1065sk1--2025.pdf> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SALT%20cap> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SALT%20cap%7CAGI%20for%20deductions> ;
+        ns1:operation "salt_cap" ;
+        ns1:output <https://taxgram.example/id/2025/SALT%20cap> ;
+        ns1:requires <https://taxgram.example/id/2025/AGI%20for%20deductions> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=7> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%2010> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%2010%7CSE%206>,
+            <https://taxgram.example/id/2025/edge/SE%2010%7CSE%209> ;
+        ns1:operation "ss_tax" ;
+        ns1:output <https://taxgram.example/id/2025/SE%2010> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%206>,
+            <https://taxgram.example/id/2025/SE%209> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%2011> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%2011%7CSE%206> ;
+        ns1:operation "med_tax" ;
+        ns1:output <https://taxgram.example/id/2025/SE%2011> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%206> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%2012> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%2012%7CSE%2010>,
+            <https://taxgram.example/id/2025/edge/SE%2012%7CSE%2011> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/SE%2012> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%2010>,
+            <https://taxgram.example/id/2025/SE%2011> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%2013> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%2013%7CSE%2012> ;
+        ns1:operation "half" ;
+        ns1:output <https://taxgram.example/id/2025/SE%2013> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%2012> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%204a> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%204a%7CSE%20eligible%20earnings> ;
+        ns1:operation "se_net" ;
+        ns1:output <https://taxgram.example/id/2025/SE%204a> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%20eligible%20earnings> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%206> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%206%7CSE%204a> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/SE%206> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%204a> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%207> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operation "ss_cap" ;
+        ns1:output <https://taxgram.example/id/2025/SE%207> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%208a> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%208a%7CActive%20spouse%20SS%20wages> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/SE%208a> ;
+        ns1:requires <https://taxgram.example/id/2025/Active%20spouse%20SS%20wages> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/SE%209> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/SE%209%7CSE%207>,
+            <https://taxgram.example/id/2025/edge/SE%209%7CSE%208a> ;
+        ns1:operation "subtract_floor" ;
+        ns1:output <https://taxgram.example/id/2025/SE%209> ;
+        ns1:requires <https://taxgram.example/id/2025/SE%207>,
+            <https://taxgram.example/id/2025/SE%208a> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
     <https://taxgram.example/id/2025/rule/Sch%201%2010> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Sch%201%2010%7CSch%201%205> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/Sch%201%2010> ;
         ns1:requires <https://taxgram.example/id/2025/Sch%201%205> ;
@@ -515,10 +1093,50 @@
 
     <https://taxgram.example/id/2025/rule/Sch%201%205> a ns1:TaxRule ;
         ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Sch%201%205%7CE%2041> ;
         ns1:operation "sum" ;
         ns1:output <https://taxgram.example/id/2025/Sch%201%205> ;
         ns1:requires <https://taxgram.example/id/2025/E%2041> ;
         ns1:source <https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/Standard%20addition> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Standard%20addition%7CReviewed%20age%20blind%20count> ;
+        ns1:operation "standard_add" ;
+        ns1:output <https://taxgram.example/id/2025/Standard%20addition> ;
+        ns1:requires <https://taxgram.example/id/2025/Reviewed%20age%20blind%20count> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=33> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/Standard%20base> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operation "standard_base" ;
+        ns1:output <https://taxgram.example/id/2025/Standard%20base> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=33> ;
+        ns1:status "candidate" ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/rule/Standard%20deduction> a ns1:TaxRule ;
+        ns1:filingStatus ns1:MFJ ;
+        ns1:operand <https://taxgram.example/id/2025/edge/Standard%20deduction%7CStandard%20addition>,
+            <https://taxgram.example/id/2025/edge/Standard%20deduction%7CStandard%20base> ;
+        ns1:operation "sum" ;
+        ns1:output <https://taxgram.example/id/2025/Standard%20deduction> ;
+        ns1:requires <https://taxgram.example/id/2025/Standard%20addition>,
+            <https://taxgram.example/id/2025/Standard%20base> ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=33> ;
         ns1:status "candidate" ;
         ns1:validFrom "2025-01-01"^^xsd:date ;
         ns1:validTo "2026-01-01"^^xsd:date ;
@@ -621,11 +1239,1417 @@
         ns1:status "retrieved; rule review pending" ;
         ns1:year 2025 .
 
+    <https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf> a ns1:Publication ;
+        ns1:retrieved_at "2026-12-22T08:20:22.660904+00:00" ;
+        ns1:sha256 "b0999b12d9dc4b13868501a9c1879011c00d2fc035f13a1391251d355a6242c8" ;
+        ns1:status "retrieved; rule review pending" ;
+        ns1:year 2025 .
+
     <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf> a ns1:Publication ;
         ns1:retrieved_at "2026-12-22T07:55:39.400569+00:00" ;
         ns1:sha256 "76787e11a385d1205faf70a07924cdec4efd5e66628e6f47e5316d29e6035f71" ;
         ns1:status "retrieved; rule review pending" ;
         ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2010%7CReviewed%20adjustments> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2010> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20adjustments> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2011a%7C1040%2010> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2011a> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2010> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2011a%7C1040%209> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2011a> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%209> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2012e%7CReviewed%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2012e> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2013a%7CReviewed%20QBI%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2013a> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20QBI%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2013b%7CReviewed%20additional%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2013b> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20additional%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2014%7C1040%2012e> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2014> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2012e> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2014%7C1040%2013a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2014> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2013a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2014%7C1040%2013b> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2014> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 2 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2013b> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2015%7C1040%2011a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2011a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2015%7C1040%2014> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2014> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2016%7C1040%2015> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=38> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2015> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2016%7C1040%203a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=38> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%203a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2016%7CQBI%20net%20gain> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 2 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=38> ;
+        ns1:toNode <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2017%7CReviewed%20Schedule%202%20line%203> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20Schedule%202%20line%203> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2018%7C1040%2016> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2018> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2016> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2018%7C1040%2017> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2018> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2017> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2019%7CReviewed%20credits%20line%2019> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2019> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20credits%20line%2019> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2020%7CReviewed%20Schedule%203%20line%208> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2020> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20Schedule%203%20line%208> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2021%7C1040%2019> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2021> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2019> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2021%7C1040%2020> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2021> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2020> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2022%7C1040%2018> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2022> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2018> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2022%7C1040%2021> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2022> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2021> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2023%7CReviewed%20other%20taxes> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2023> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20other%20taxes> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2024%7C1040%2022> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2024> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2022> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%2024%7C1040%2023> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%2024> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%2023> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%207a%7CD%2016> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%207a> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%2016> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%208%7CSch%201%2010> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%208> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Sch%201%2010> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%209%7C1040%201a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%201a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%209%7C1040%202b> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%202b> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%209%7C1040%203b> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 2 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%203b> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%209%7C1040%207a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 3 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%207a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/1040%209%7C1040%208> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/1040%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 4 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%208> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8949%20A%7CA%20negative%20basis> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8949%20A> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/A%20negative%20basis> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8949%20A%7CA%20proceeds> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8949%20A> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/A%20proceeds> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8949%20D%7CD%20negative%20basis> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8949%20D> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%20negative%20basis> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8949%20D%7CD%20proceeds> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8949%20D> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8949--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%20proceeds> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2011%7CMFJ%20Medicare%20threshold> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2011> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2011%7CMedicare%20wages> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2011> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Medicare%20wages> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2012%7C8959%2011> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2012> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8959%2011> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2012%7CSE%206> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2012> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%206> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2013%7C8959%2012> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2013> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8959%2012> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2018%7C8959%2013> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2018> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8959%2013> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%2018%7C8959%207> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%2018> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8959%207> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%206%7CMFJ%20Medicare%20threshold> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%206> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%206%7CMedicare%20wages> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%206> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Medicare%20wages> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8959%207%7C8959%206> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8959%207> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8959--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8959%206> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8960%2015%7C8960%2013> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8960%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8960%2013> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8960%2015%7CMFJ%20NIIT%20threshold> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8960%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/MFJ%20NIIT%20threshold> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8960%2016%7C8960%2012> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8960%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8960%2012> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8960%2016%7C8960%2015> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8960%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8960%2015> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8960%2017%7C8960%2016> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8960%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8960--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8960%2016> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2010%7C8995%205> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2010> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%205> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2011%7CTaxable%20before%20QBI> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2011> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Taxable%20before%20QBI> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2012%7C1040%203a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2012> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/1040%203a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2012%7CQBI%20net%20gain> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2012> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2013%7C8995%2011> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2013> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%2011> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2013%7C8995%2012> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2013> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%2012> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2014%7C8995%2013> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2014> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%2013> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2015%7C8995%2010> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%2010> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%2015%7C8995%2014> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%2014> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%202%7CQBI%20active%20net> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%202> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/QBI%20active%20net> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%202%7CQBI%20eligible%20rental%20loss> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%202> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/QBI%20eligible%20rental%20loss> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%204%7C8995%202> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%204> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%202> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/8995%205%7C8995%204> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/8995%205> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8995%204> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%2017%7CA%204> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/A%204> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%2017%7CA%205e> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/A%205e> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%2017%7CReviewed%20charity%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 3 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20charity%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%2017%7CReviewed%20mortgage%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 2 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20mortgage%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%2017%7CReviewed%20other%20itemized> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%2017> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 4 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20other%20itemized> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%203%7CAGI%20for%20deductions> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%203> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/AGI%20for%20deductions> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%204%7CA%203> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%204> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/A%203> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%204%7CReviewed%20medical%20expenses> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%204> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20medical%20expenses> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%205e%7CReviewed%20SALT%20paid> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%205e> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20SALT%20paid> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/A%205e%7CSALT%20cap> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/A%205e> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sa--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SALT%20cap> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%2013%7CDIV%202a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%2013> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/DIV%202a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%2015%7CD%2013> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%2013> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%2015%7CD%208b> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%2015> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%208b> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%2016%7CD%2015> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%2015> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%2016%7CD%207> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%2016> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%207> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%201b%7C8949%20A> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%201b> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8949%20A> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%207%7CD%201b> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%207> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%201b> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/D%208b%7C8949%20D> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/D%208b> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sd--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/8949%20D> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Deduction%20choice%7CA%2017> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Deduction%20choice> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/A%2017> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Deduction%20choice%7CStandard%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Deduction%20choice> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Standard%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/E%2028%7CK1%20guaranteed> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/E%2028> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/K1%20guaranteed> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/E%2028%7CK1%20ordinary> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/E%2028> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/K1%20ordinary> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/E%2030%7CE%2028> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/E%2030> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/E%2028> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/E%2032%7CAllowed%20rental> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/E%2032> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/Allowed%20rental> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/E%2032%7CE%2030> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/E%2032> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/E%2030> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/E%2041%7CE%2032> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/E%2041> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040se--2025.pdf#page=2> ;
+        ns1:toNode <https://taxgram.example/id/2025/E%2032> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/QBI%20active%20after%20SE%7CK1%20ordinary> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/QBI%20active%20after%20SE> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/K1%20ordinary> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/QBI%20active%20after%20SE%7CReviewed%20QBI%20SE%20deduction> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/QBI%20active%20after%20SE> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20QBI%20SE%20deduction> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/QBI%20active%20net%7CQBI%20active%20after%20SE> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/QBI%20active%20net> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/QBI%20active%20after%20SE> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/QBI%20active%20net%7CReviewed%20QBI%20other%20deductions> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/QBI%20active%20net> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20QBI%20other%20deductions> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/QBI%20net%20gain%7CD%2015> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%2015> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/QBI%20net%20gain%7CD%2016> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/QBI%20net%20gain> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f8995--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/D%2016> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Rental%20after%20at%20risk%7CRental%20after%20basis> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Rental%20after%20at%20risk> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Rental%20after%20basis> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Rental%20after%20at%20risk%7CReviewed%20at%20risk%20capacity> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Rental%20after%20at%20risk> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20at%20risk%20capacity> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Rental%20after%20basis%7CRental%20reported%20loss> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Rental%20after%20basis> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Rental%20reported%20loss> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Rental%20after%20basis%7CReviewed%20basis%20capacity> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Rental%20after%20basis> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20basis%20capacity> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Rental%20allowed%7CRental%20after%20at%20risk> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Rental%20allowed> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Rental%20after%20at%20risk> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Rental%20allowed%7CReviewed%20passive%20income> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Rental%20allowed> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i8582--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20passive%20income> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SALT%20cap%7CAGI%20for%20deductions> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SALT%20cap> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=7> ;
+        ns1:toNode <https://taxgram.example/id/2025/AGI%20for%20deductions> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%2010%7CSE%206> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%2010> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%206> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%2010%7CSE%209> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%2010> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%209> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%2011%7CSE%206> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%2011> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%206> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%2012%7CSE%2010> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%2012> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%2010> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%2012%7CSE%2011> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%2012> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%2011> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%2013%7CSE%2012> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%2013> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%2012> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%204a%7CSE%20eligible%20earnings> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%204a> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%20eligible%20earnings> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%206%7CSE%204a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%206> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%204a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%208a%7CActive%20spouse%20SS%20wages> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%208a> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Active%20spouse%20SS%20wages> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%209%7CSE%207> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%207> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/SE%209%7CSE%208a> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/SE%209> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/SE%208a> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Sch%201%2010%7CSch%201%205> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Sch%201%2010> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/Sch%201%205> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Sch%201%205%7CE%2041> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Sch%201%205> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=1> ;
+        ns1:toNode <https://taxgram.example/id/2025/E%2041> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Standard%20addition%7CReviewed%20age%20blind%20count> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Standard%20addition> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=33> ;
+        ns1:toNode <https://taxgram.example/id/2025/Reviewed%20age%20blind%20count> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Standard%20deduction%7CStandard%20addition> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Standard%20deduction> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 1 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=33> ;
+        ns1:toNode <https://taxgram.example/id/2025/Standard%20addition> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/edge/Standard%20deduction%7CStandard%20base> a ns1:Relationship ;
+        ns1:fromNode <https://taxgram.example/id/2025/Standard%20deduction> ;
+        ns1:kind ns1:dependsOn ;
+        ns1:position 0 ;
+        ns1:source <https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=33> ;
+        ns1:toNode <https://taxgram.example/id/2025/Standard%20base> ;
+        ns1:validFrom "2025-01-01"^^xsd:date ;
+        ns1:validTo "2026-01-01"^^xsd:date ;
+        ns1:version "2025.1" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/8960%2017> a ns1:FormField ;
+        rdfs:label "8960 17" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8960%2016> .
+
+    <https://taxgram.example/id/2025/SE%2013> a ns1:FormField ;
+        rdfs:label "SE 13" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%2012> .
+
+    <https://taxgram.example/id/2025/1040%2024> a ns1:FormField ;
+        rdfs:label "1040 24" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2022>,
+            <https://taxgram.example/id/2025/1040%2023> .
+
+    <https://taxgram.example/id/2025/8959%2018> a ns1:FormField ;
+        rdfs:label "8959 18" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8959%2013>,
+            <https://taxgram.example/id/2025/8959%207> .
+
+    <https://taxgram.example/id/2025/8995%2015> a ns1:FormField ;
+        rdfs:label "8995 15" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8995%2010>,
+            <https://taxgram.example/id/2025/8995%2014> .
+
+    <https://taxgram.example/id/2025/Deduction%20choice> a ns1:FormField ;
+        rdfs:label "Deduction choice" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/A%2017>,
+            <https://taxgram.example/id/2025/Standard%20deduction> .
+
+    <https://taxgram.example/id/2025/Rental%20allowed> a ns1:FormField ;
+        rdfs:label "Rental allowed" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Rental%20after%20at%20risk>,
+            <https://taxgram.example/id/2025/Reviewed%20passive%20income> .
+
+    <https://www.irs.gov/pub/irs-prior/i1065sk1--2025.pdf> a ns1:Publication ;
+        ns1:retrieved_at "2026-12-22T08:17:59.357050+00:00" ;
+        ns1:sha256 "659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb" ;
+        ns1:status "retrieved; rule review pending" ;
+        ns1:year 2025 .
+
+    <https://taxgram.example/id/2025/MFJ%20NIIT%20threshold> a ns1:FormField ;
+        rdfs:label "MFJ NIIT threshold" .
+
+    <https://taxgram.example/id/2025/SE%207> a ns1:FormField ;
+        rdfs:label "SE 7" .
+
+    <https://taxgram.example/id/2025/Standard%20base> a ns1:FormField ;
+        rdfs:label "Standard base" .
+
+    <https://taxgram.example/id/2025/1040%2010> a ns1:FormField ;
+        rdfs:label "1040 10" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20adjustments> .
+
+    <https://taxgram.example/id/2025/1040%2012e> a ns1:FormField ;
+        rdfs:label "1040 12e" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20deduction> .
+
+    <https://taxgram.example/id/2025/1040%2013a> a ns1:FormField ;
+        rdfs:label "1040 13a" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20QBI%20deduction> .
+
+    <https://taxgram.example/id/2025/1040%2013b> a ns1:FormField ;
+        rdfs:label "1040 13b" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20additional%20deduction> .
+
+    <https://taxgram.example/id/2025/1040%2017> a ns1:FormField ;
+        rdfs:label "1040 17" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20Schedule%202%20line%203> .
+
+    <https://taxgram.example/id/2025/1040%2019> a ns1:FormField ;
+        rdfs:label "1040 19" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20credits%20line%2019> .
+
+    <https://taxgram.example/id/2025/1040%2020> a ns1:FormField ;
+        rdfs:label "1040 20" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20Schedule%203%20line%208> .
+
+    <https://taxgram.example/id/2025/1040%2023> a ns1:FormField ;
+        rdfs:label "1040 23" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20other%20taxes> .
 
     <https://taxgram.example/id/2025/1040%207a> a ns1:FormField ;
         rdfs:label "1040 7a" ;
@@ -634,6 +2658,38 @@
     <https://taxgram.example/id/2025/1040%208> a ns1:FormField ;
         rdfs:label "1040 8" ;
         ns1:dependsOn <https://taxgram.example/id/2025/Sch%201%2010> .
+
+    <https://taxgram.example/id/2025/8959%2013> a ns1:FormField ;
+        rdfs:label "8959 13" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8959%2012> .
+
+    <https://taxgram.example/id/2025/8959%207> a ns1:FormField ;
+        rdfs:label "8959 7" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8959%206> .
+
+    <https://taxgram.example/id/2025/8995%2010> a ns1:FormField ;
+        rdfs:label "8995 10" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8995%205> .
+
+    <https://taxgram.example/id/2025/8995%2011> a ns1:FormField ;
+        rdfs:label "8995 11" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Taxable%20before%20QBI> .
+
+    <https://taxgram.example/id/2025/8995%2014> a ns1:FormField ;
+        rdfs:label "8995 14" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8995%2013> .
+
+    <https://taxgram.example/id/2025/8995%204> a ns1:FormField ;
+        rdfs:label "8995 4" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8995%202> .
+
+    <https://taxgram.example/id/2025/8995%205> a ns1:FormField ;
+        rdfs:label "8995 5" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8995%204> .
+
+    <https://taxgram.example/id/2025/A%203> a ns1:FormField ;
+        rdfs:label "A 3" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/AGI%20for%20deductions> .
 
     <https://taxgram.example/id/2025/D%2013> a ns1:FormField ;
         rdfs:label "D 13" ;
@@ -659,6 +2715,22 @@
         rdfs:label "E 41" ;
         ns1:dependsOn <https://taxgram.example/id/2025/E%2032> .
 
+    <https://taxgram.example/id/2025/SALT%20cap> a ns1:FormField ;
+        rdfs:label "SALT cap" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/AGI%20for%20deductions> .
+
+    <https://taxgram.example/id/2025/SE%2011> a ns1:FormField ;
+        rdfs:label "SE 11" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%206> .
+
+    <https://taxgram.example/id/2025/SE%204a> a ns1:FormField ;
+        rdfs:label "SE 4a" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%20eligible%20earnings> .
+
+    <https://taxgram.example/id/2025/SE%208a> a ns1:FormField ;
+        rdfs:label "SE 8a" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Active%20spouse%20SS%20wages> .
+
     <https://taxgram.example/id/2025/Sch%201%2010> a ns1:FormField ;
         rdfs:label "Sch 1 10" ;
         ns1:dependsOn <https://taxgram.example/id/2025/Sch%201%205> .
@@ -667,13 +2739,34 @@
         rdfs:label "Sch 1 5" ;
         ns1:dependsOn <https://taxgram.example/id/2025/E%2041> .
 
-    <https://taxgram.example/id/2025/1040%209> a ns1:FormField ;
-        rdfs:label "1040 9" ;
-        ns1:dependsOn <https://taxgram.example/id/2025/1040%201a>,
-            <https://taxgram.example/id/2025/1040%202b>,
-            <https://taxgram.example/id/2025/1040%203b>,
-            <https://taxgram.example/id/2025/1040%207a>,
-            <https://taxgram.example/id/2025/1040%208> .
+    <https://taxgram.example/id/2025/Standard%20addition> a ns1:FormField ;
+        rdfs:label "Standard addition" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20age%20blind%20count> .
+
+    <https://taxgram.example/id/2025/1040%2011a> a ns1:FormField ;
+        rdfs:label "1040 11a" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2010>,
+            <https://taxgram.example/id/2025/1040%209> .
+
+    <https://taxgram.example/id/2025/1040%2015> a ns1:FormField ;
+        rdfs:label "1040 15" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2011a>,
+            <https://taxgram.example/id/2025/1040%2014> .
+
+    <https://taxgram.example/id/2025/1040%2018> a ns1:FormField ;
+        rdfs:label "1040 18" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2016>,
+            <https://taxgram.example/id/2025/1040%2017> .
+
+    <https://taxgram.example/id/2025/1040%2021> a ns1:FormField ;
+        rdfs:label "1040 21" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2019>,
+            <https://taxgram.example/id/2025/1040%2020> .
+
+    <https://taxgram.example/id/2025/1040%2022> a ns1:FormField ;
+        rdfs:label "1040 22" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2018>,
+            <https://taxgram.example/id/2025/1040%2021> .
 
     <https://taxgram.example/id/2025/8949%20A> a ns1:FormField ;
         rdfs:label "8949 A" ;
@@ -685,15 +2778,55 @@
         ns1:dependsOn <https://taxgram.example/id/2025/D%20negative%20basis>,
             <https://taxgram.example/id/2025/D%20proceeds> .
 
-    <https://taxgram.example/id/2025/D%2015> a ns1:FormField ;
-        rdfs:label "D 15" ;
-        ns1:dependsOn <https://taxgram.example/id/2025/D%2013>,
-            <https://taxgram.example/id/2025/D%208b> .
+    <https://taxgram.example/id/2025/8959%2011> a ns1:FormField ;
+        rdfs:label "8959 11" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold>,
+            <https://taxgram.example/id/2025/Medicare%20wages> .
 
-    <https://taxgram.example/id/2025/D%2016> a ns1:FormField ;
-        rdfs:label "D 16" ;
-        ns1:dependsOn <https://taxgram.example/id/2025/D%2015>,
-            <https://taxgram.example/id/2025/D%207> .
+    <https://taxgram.example/id/2025/8959%2012> a ns1:FormField ;
+        rdfs:label "8959 12" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8959%2011>,
+            <https://taxgram.example/id/2025/SE%206> .
+
+    <https://taxgram.example/id/2025/8959%206> a ns1:FormField ;
+        rdfs:label "8959 6" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold>,
+            <https://taxgram.example/id/2025/Medicare%20wages> .
+
+    <https://taxgram.example/id/2025/8960%2015> a ns1:FormField ;
+        rdfs:label "8960 15" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8960%2013>,
+            <https://taxgram.example/id/2025/MFJ%20NIIT%20threshold> .
+
+    <https://taxgram.example/id/2025/8960%2016> a ns1:FormField ;
+        rdfs:label "8960 16" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8960%2012>,
+            <https://taxgram.example/id/2025/8960%2015> .
+
+    <https://taxgram.example/id/2025/8995%2012> a ns1:FormField ;
+        rdfs:label "8995 12" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%203a>,
+            <https://taxgram.example/id/2025/QBI%20net%20gain> .
+
+    <https://taxgram.example/id/2025/8995%2013> a ns1:FormField ;
+        rdfs:label "8995 13" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/8995%2011>,
+            <https://taxgram.example/id/2025/8995%2012> .
+
+    <https://taxgram.example/id/2025/8995%202> a ns1:FormField ;
+        rdfs:label "8995 2" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/QBI%20active%20net>,
+            <https://taxgram.example/id/2025/QBI%20eligible%20rental%20loss> .
+
+    <https://taxgram.example/id/2025/A%204> a ns1:FormField ;
+        rdfs:label "A 4" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/A%203>,
+            <https://taxgram.example/id/2025/Reviewed%20medical%20expenses> .
+
+    <https://taxgram.example/id/2025/A%205e> a ns1:FormField ;
+        rdfs:label "A 5e" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Reviewed%20SALT%20paid>,
+            <https://taxgram.example/id/2025/SALT%20cap> .
 
     <https://taxgram.example/id/2025/E%2028> a ns1:FormField ;
         rdfs:label "E 28" ;
@@ -704,5 +2837,101 @@
         rdfs:label "E 32" ;
         ns1:dependsOn <https://taxgram.example/id/2025/Allowed%20rental>,
             <https://taxgram.example/id/2025/E%2030> .
+
+    <https://taxgram.example/id/2025/QBI%20active%20after%20SE> a ns1:FormField ;
+        rdfs:label "QBI active after SE" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/K1%20ordinary>,
+            <https://taxgram.example/id/2025/Reviewed%20QBI%20SE%20deduction> .
+
+    <https://taxgram.example/id/2025/QBI%20active%20net> a ns1:FormField ;
+        rdfs:label "QBI active net" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/QBI%20active%20after%20SE>,
+            <https://taxgram.example/id/2025/Reviewed%20QBI%20other%20deductions> .
+
+    <https://taxgram.example/id/2025/Rental%20after%20at%20risk> a ns1:FormField ;
+        rdfs:label "Rental after at risk" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Rental%20after%20basis>,
+            <https://taxgram.example/id/2025/Reviewed%20at%20risk%20capacity> .
+
+    <https://taxgram.example/id/2025/Rental%20after%20basis> a ns1:FormField ;
+        rdfs:label "Rental after basis" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Rental%20reported%20loss>,
+            <https://taxgram.example/id/2025/Reviewed%20basis%20capacity> .
+
+    <https://taxgram.example/id/2025/SE%2010> a ns1:FormField ;
+        rdfs:label "SE 10" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%206>,
+            <https://taxgram.example/id/2025/SE%209> .
+
+    <https://taxgram.example/id/2025/SE%2012> a ns1:FormField ;
+        rdfs:label "SE 12" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%2010>,
+            <https://taxgram.example/id/2025/SE%2011> .
+
+    <https://taxgram.example/id/2025/SE%209> a ns1:FormField ;
+        rdfs:label "SE 9" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%207>,
+            <https://taxgram.example/id/2025/SE%208a> .
+
+    <https://taxgram.example/id/2025/Standard%20deduction> a ns1:FormField ;
+        rdfs:label "Standard deduction" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/Standard%20addition>,
+            <https://taxgram.example/id/2025/Standard%20base> .
+
+    <https://taxgram.example/id/2025/1040%2014> a ns1:FormField ;
+        rdfs:label "1040 14" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2012e>,
+            <https://taxgram.example/id/2025/1040%2013a>,
+            <https://taxgram.example/id/2025/1040%2013b> .
+
+    <https://taxgram.example/id/2025/1040%2016> a ns1:FormField ;
+        rdfs:label "1040 16" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%2015>,
+            <https://taxgram.example/id/2025/1040%203a>,
+            <https://taxgram.example/id/2025/QBI%20net%20gain> .
+
+    <https://taxgram.example/id/2025/MFJ%20Medicare%20threshold> a ns1:FormField ;
+        rdfs:label "MFJ Medicare threshold" .
+
+    <https://taxgram.example/id/2025/1040%209> a ns1:FormField ;
+        rdfs:label "1040 9" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/1040%201a>,
+            <https://taxgram.example/id/2025/1040%202b>,
+            <https://taxgram.example/id/2025/1040%203b>,
+            <https://taxgram.example/id/2025/1040%207a>,
+            <https://taxgram.example/id/2025/1040%208> .
+
+    <https://taxgram.example/id/2025/A%2017> a ns1:FormField ;
+        rdfs:label "A 17" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/A%204>,
+            <https://taxgram.example/id/2025/A%205e>,
+            <https://taxgram.example/id/2025/Reviewed%20charity%20deduction>,
+            <https://taxgram.example/id/2025/Reviewed%20mortgage%20deduction>,
+            <https://taxgram.example/id/2025/Reviewed%20other%20itemized> .
+
+    <https://taxgram.example/id/2025/D%2015> a ns1:FormField ;
+        rdfs:label "D 15" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/D%2013>,
+            <https://taxgram.example/id/2025/D%208b> .
+
+    <https://taxgram.example/id/2025/D%2016> a ns1:FormField ;
+        rdfs:label "D 16" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/D%2015>,
+            <https://taxgram.example/id/2025/D%207> .
+
+    <https://taxgram.example/id/2025/QBI%20net%20gain> a ns1:FormField ;
+        rdfs:label "QBI net gain" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/D%2015>,
+            <https://taxgram.example/id/2025/D%2016> .
+
+    <https://taxgram.example/id/2025/SE%206> a ns1:FormField ;
+        rdfs:label "SE 6" ;
+        ns1:dependsOn <https://taxgram.example/id/2025/SE%204a> .
+
+    <https://www.irs.gov/pub/irs-prior/i8995--2025.pdf> a ns1:Publication ;
+        ns1:retrieved_at "2026-12-22T08:18:02.720883+00:00" ;
+        ns1:sha256 "875843baead68f6fa9aa7c3f6f27d6c1f37cb971ac334bcf414acdb4c1487684" ;
+        ns1:status "retrieved; rule review pending" ;
+        ns1:year 2025 .
 }
 

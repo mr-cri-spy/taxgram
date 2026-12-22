@@ -26,7 +26,7 @@ def normalize(docs, distinct_confirmed=False):
   ds=group(kind)
   if len(ds)!=n or any(line not in d['facts'] for d in ds):raise ValueError('Incomplete '+kind)
   return sum(d['facts'][line]['cents'] for d in ds)
- facts={'1040 1a':total('W-2','1a',2),'1040 2b':total('1099-INT','2b',1),
+ facts={'1040 1a':total('W-2','1a',2),'1040 25a':total('W-2','25a',2),'1040 2b':total('1099-INT','2b',1),
         '1040 3a':total('1099-DIV','3a',1),'1040 3b':total('1099-DIV','3b',1)}
  div=group('1099-DIV')[0]['path'].get('DIV 2a')
  if div is None:raise ValueError('Missing dividend distribution')
@@ -54,3 +54,49 @@ if __name__=='__main__':
   except ValueError as e:result['total_income_hold']=str(e)
   print(json.dumps(result,indent=2))
  except ValueError as e:print(json.dumps({'status':'held','reason':str(e)}))
+
+def payroll_facts(docs, confirmed=False):
+ # Ownership matching is provisional until a reviewer verifies the records.
+ if not confirmed:raise ValueError('Confirm payroll scope and ownership')
+ if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
+ ws=[d for d in docs if d['form']=='W-2']
+ ks=[d for d in docs if d['form']=='SCHEDULE K-1']
+ if len(ws)!=2 or len(ks)!=2 or any(not d.get('identity_known') or d.get('correction') or d.get('related') for d in ws+ks):
+  raise ValueError('Unresolved payroll documents')
+ def owner(d):return min([d['revision']]+d['payroll'].get('prior_owner',[]))
+ if len({owner(w) for w in ws})!=2:raise ValueError('Ambiguous wage ownership')
+ active=[k for k in ks if k['payroll'].get('se') is not None and k['payroll']['se']>0]
+ if len(active)!=1:raise ValueError('Only one active SE partner supported')
+ matches=[w for w in ws if owner(w)==owner(active[0])]
+ if len(matches)!=1:raise ValueError('Cannot match active partner to wages')
+ ss=matches[0]['payroll'].get('ss');med=[w['payroll'].get('med') for w in ws]
+ se=active[0]['payroll']['se']
+ if any(v is None or v<0 or v%100 for v in [ss,se]+med):
+  raise ValueError('Missing or fractional payroll amounts outside scope')
+ return {'Active spouse SS wages':ss,'Medicare wages':sum(med),'SE eligible earnings':se}
+
+def rental_facts(docs):
+ if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
+ ks=[d for d in docs if d['form']=='SCHEDULE K-1']
+ if len(ks)!=2:raise ValueError('Unsupported partnership count')
+ losses=[d['path'].get('2') for d in ks]
+ if any(v is None or v>0 or v%100 for v in losses) or sum(v<0 for v in losses)!=1:
+  raise ValueError('Exactly one current rental loss required')
+ return {'Rental reported loss':-sum(losses)}
+
+def evidence_index(docs):
+ """Private source locators for normalized facts. No taxpayer identifiers."""
+ if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
+ mapping={'W-2':['1040 1a','1040 25a','Active spouse SS wages','Medicare wages'],
+          '1099-INT':['1040 2b'],'1099-DIV':['1040 3a','1040 3b','DIV 2a'],
+          'SCHEDULE K-1':['K1 ordinary','K1 guaranteed','SE eligible earnings','Rental reported loss']}
+ result={}
+ for d in docs:
+  concepts=mapping.get(d['form'],[])
+  if d['form']=='FORM 1099-B':
+   code=d['path'].get('code')
+   concepts=[code+' proceeds',code+' negative basis'] if code in ('A','D') else []
+  for concept in concepts:
+   result.setdefault(concept,[]).append({'document':d['revision'],'form':d['form'],
+                                       'sha256':d['digest']})
+ return result

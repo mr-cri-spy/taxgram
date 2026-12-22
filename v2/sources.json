@@ -134,5 +134,29 @@
     "retrieved_at": "2026-12-22T07:55:39.428579+00:00",
     "sha256": "008cfd3fe3ebd0860452069b90fd0a3d53dda6dd8a5d870278370aa899a63f82",
     "status": "retrieved; rule review pending"
+  },
+  {
+    "url": "https://www.irs.gov/pub/irs-prior/i1065sk1--2025.pdf",
+    "publication": "i1065sk1",
+    "year": 2025,
+    "retrieved_at": "2026-12-22T08:17:59.357050+00:00",
+    "sha256": "659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb",
+    "status": "retrieved; rule review pending"
+  },
+  {
+    "url": "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf",
+    "publication": "i8995",
+    "year": 2025,
+    "retrieved_at": "2026-12-22T08:18:02.720883+00:00",
+    "sha256": "875843baead68f6fa9aa7c3f6f27d6c1f37cb971ac334bcf414acdb4c1487684",
+    "status": "retrieved; rule review pending"
+  },
+  {
+    "url": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+    "publication": "i1040sca",
+    "year": 2025,
+    "retrieved_at": "2026-12-22T08:20:22.660904+00:00",
+    "sha256": "b0999b12d9dc4b13868501a9c1879011c00d2fc035f13a1391251d355a6242c8",
+    "status": "retrieved; rule review pending"
   }
 ]

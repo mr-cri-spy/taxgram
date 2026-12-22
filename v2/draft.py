@@ -16,43 +16,34 @@ def generate(facts, review):
   if type(x.get('dollars')) is not int or x['dollars']<0 or not x.get('evidence'):
    raise ValueError('Missing reviewed decision: '+k)
   amounts[k]=x['dollars']*100
- e=Engine(knowledge());trace=[]
- def calc(k,fs):
-  r=e.run(k,fs);trace.extend(r['trace']);return r['cents']
- def dollars(v):
-  if v%100:raise ValueError('Whole-dollar inputs required')
-  return v//100
- gain=calc('1040 7a',facts)
- d16=calc('D 16',facts);d15=calc('D 15',facts)
- e30=calc('E 30',facts)
- loss=amounts['allowed_rental_loss']
- # The allowed amount is a separately documented tax judgment.
- if loss>review.get('verified_rental_loss_ceiling_dollars',-1)*100:
+ ceiling=review.get('verified_rental_loss_ceiling_dollars')
+ if type(ceiling) is not int or amounts['allowed_rental_loss']>ceiling*100:
   raise ValueError('Verify rental loss ceiling')
- f=dict(facts,**{'Allowed rental':-loss})
- additional=calc('1040 8',f)
- # Derived fields cannot be injected into the engine.
- total=calc('1040 9',f)
- agi=total-amounts['adjustments']
- if agi<0:raise ValueError('Negative AGI outside scope')
- deductions=amounts['itemized_or_standard']+amounts['qbi']+amounts['additional_deduction']
- taxable=max(0,agi-deductions)
- # Qualified dividends must be a reviewed subset of ordinary dividends.
  if facts['1040 3a']>facts['1040 3b']:raise ValueError('Invalid qualified dividends')
- w=worksheet(dollars(taxable),dollars(facts['1040 3a']),
-             dollars(max(0,min(d15,d16))),eligible=True)
- tax=w['tax']*100
- before=tax+amounts['schedule2_line3']
- credits=amounts['credits_line19']+amounts['schedule3_line8']
- after=max(0,before-credits)
- fields={'1a':facts['1040 1a'],'2b':facts['1040 2b'],'3a':facts['1040 3a'],
-         '3b':facts['1040 3b'],'7a':gain,'8':additional,'9':total,
-         '10':amounts['adjustments'],'11a':agi,'12e':amounts['itemized_or_standard'],
-         '13a':amounts['qbi'],'13b':amounts['additional_deduction'],'14':deductions,
-         '15':taxable,'16':tax,'17':amounts['schedule2_line3'],'18':before,
-         '19':amounts['credits_line19'],'20':amounts['schedule3_line8'],'21':credits,
-         '22':after,'23':amounts['other_taxes_line23'],'24':after+amounts['other_taxes_line23']}
+ e=Engine(knowledge())
+ f=dict(facts)
+ f.update({'Allowed rental':-amounts['allowed_rental_loss'],
+           'Reviewed adjustments':amounts['adjustments'],
+           'Reviewed deduction':amounts['itemized_or_standard'],
+           'Reviewed QBI deduction':amounts['qbi'],
+           'Reviewed additional deduction':amounts['additional_deduction'],
+           'Reviewed Schedule 2 line 3':amounts['schedule2_line3'],
+           'Reviewed credits line 19':amounts['credits_line19'],
+           'Reviewed Schedule 3 line 8':amounts['schedule3_line8'],
+           'Reviewed other taxes':amounts['other_taxes_line23']})
+ final=e.run('1040 24',f)
+ trace=final['trace']
+ values={r['field']:r['cents'] for r in trace}
+ from engine import node
+ def value(k):
+  n=str(node('1040 '+k))
+  return values[n] if n in values else facts['1040 '+k]
+ if value('7a')<0 or value('11a')<0:raise ValueError('Loss limitation outside scope')
+ fields={k:value(k) for k in ('1a','2b','3a','3b','7a','8','9','10','11a','12e',
+       '13a','13b','14','15','16','17','18','19','20','21','22','23','24')}
+ gain=e.run('QBI net gain',facts)['cents']
+ w=worksheet(fields['15']//100,facts['1040 3a']//100,gain//100,eligible=True)
  return dict(status='reviewer-assisted draft',filing_ready=False,year=2025,
-             fields_cents=fields,worksheet=w,trace=trace,
-             decisions=review,required_forms=['1040','8949','Schedule D','Schedule E','Schedule 1'],
+             fields_cents=fields,worksheet=w,trace=trace,decisions=review,
+             required_forms=['1040','8949','Schedule D','Schedule E','Schedule 1'],
              form_selection='Restricted case path. Review all additional schedules and credits.')

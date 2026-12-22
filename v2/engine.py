@@ -3,6 +3,11 @@ from pathlib import Path
 from rdflib import Dataset, Graph, Namespace, RDF, RDFS, Literal, URIRef, XSD
 from pyshacl import validate
 from decimal import Decimal
+from payroll_rules import EXTRA, operate
+from rental_rules import RULES as RENTAL
+from qbi_rules import RULES as QBI
+from return_rules import RULES as RETURN
+from deduction_rules import RULES as DEDUCTIONS
 from urllib.parse import quote
 import json
 
@@ -31,7 +36,7 @@ RULES = {
  '1040 9': ('f1040',1,'sum',['1040 1a','1040 2b','1040 3b','1040 7a','1040 8']),
 }
 def node(k): return K[quote(k,safe='')]
-def knowledge():
+def build_knowledge():
  d=Dataset();g=d.graph(KG)
  inventory=Path(__file__).with_name('sources.json')
  if inventory.exists():
@@ -42,14 +47,24 @@ def knowledge():
     if key in entry:g.add((u,T[key],Literal(entry[key])))
  for cls in ['Taxpayer','Spouse','Household','FilingStatus','TaxYear','FinancialAccount','Transaction','Income','Deduction','Credit','TaxRule','IRSForm','FormField','Schedule','Publication','Evidence','Calculation','TaxReturn','Relationship']:
   g.add((T[cls],RDF.type,RDFS.Class))
- for target,(form,page,op,deps) in RULES.items():
+ combined=dict(RULES)
+ combined.update({k:(form,page,op,deps) for k,(op,deps,form,page) in EXTRA.items()})
+ combined.update({k:(form,page,op,deps) for k,(op,deps,form,page) in RENTAL.items()})
+ combined.update({k:(form,page,op,deps) for k,(op,deps,form,page) in QBI.items()})
+ combined.update({k:(form,page,op,deps) for k,(op,deps,form,page) in RETURN.items()})
+ combined.update({k:(form,page,op,deps) for k,(op,deps,form,page) in DEDUCTIONS.items()})
+ for target,(form,page,op,deps) in combined.items():
   r=K['rule/'+quote(target,safe='')];n=node(target);src=URIRef(IRS+form+'--2025.pdf#page='+str(page))
   g.add((n,RDF.type,T.FormField));g.add((n,RDFS.label,Literal(target)))
   for prop,val in [(RDF.type,T.TaxRule),(T.output,n),(T.source,src),(T.operation,Literal(op)),(T.year,Literal(2025)),(T.status,Literal('candidate')),(T.validFrom,Literal('2025-01-01',datatype=XSD.date)),(T.validTo,Literal('2026-01-01',datatype=XSD.date)),(T.filingStatus,T.MFJ),(T.version,Literal('2025.1'))]:
    g.add((r,prop,val))
-  for k in deps:
+  if target.startswith('Rental '):
+   g.add((r,T.supportedBy,URIRef(IRS+'i1065sk1--2025.pdf')))
+  if target.startswith('8995 ') or target.startswith('QBI '):
+   g.add((r,T.supportedBy,URIRef(IRS+'i8995--2025.pdf')))
+  for position,k in enumerate(deps):
    edge=K['edge/'+quote(target+'|'+k,safe='')]
-   g.add((r,T.requires,node(k)));g.add((n,T.dependsOn,node(k)))
+   g.add((r,T.requires,node(k)));g.add((r,T.operand,edge));g.add((edge,T.position,Literal(position)));g.add((n,T.dependsOn,node(k)))
    for prop,val in [(RDF.type,T.Relationship),(T.fromNode,n),(T.toNode,node(k)),(T.kind,T.dependsOn),(T.source,src),(T.year,Literal(2025)),(T.validFrom,Literal('2025-01-01',datatype=XSD.date)),(T.validTo,Literal('2026-01-01',datatype=XSD.date)),(T.version,Literal('2025.1'))]:
     g.add((edge,prop,val))
  return d
@@ -67,6 +82,10 @@ t:RuleShape a sh:NodeShape; sh:targetClass t:TaxRule;
 '''
 def check(g):
  return validate(g,shacl_graph=Graph().parse(data=SHAPES,format='turtle'))[0]
+def knowledge():
+ # Runtime reads the persisted, versioned graph created before taxpayer input.
+ return load(Path(__file__).with_name('knowledge.trig'))
+
 def load(path):
  d=Dataset();d.parse(path,format='trig');return d
 def save(d,path): d.serialize(destination=str(path),format='trig')
@@ -82,7 +101,14 @@ class Engine:
    if not start <= f'{self.year}-12-31' < end:continue
    if self.g.value(r,T.filingStatus)!=T.MFJ:continue
    if self.g.value(r,T.status)!=Literal('candidate'):continue
-   out=self.g.value(r,T.output);rules[out]=(r,list(self.g.objects(r,T.requires)))
+   out=self.g.value(r,T.output)
+   operands=list(self.g.objects(r,T.operand))
+   operands.sort(key=lambda edge:int(self.g.value(edge,T.position)))
+   ordered=[self.g.value(edge,T.toNode) for edge in operands]
+   if set(ordered)!=set(self.g.objects(r,T.requires)) or len(ordered)!=len(set(ordered)):
+    raise ValueError('Invalid or duplicate rule operands')
+   if out in rules:raise ValueError('Ambiguous rule output')
+   rules[out]=(r,ordered)
   vals={};trace=[];active=set()
   for k,v in facts.items():
    n=node(k)
@@ -95,13 +121,12 @@ class Engine:
    if n not in rules:raise ValueError('Missing or unsupported input: '+str(n))
    active.add(n);r,deps=rules[n]
    values=[visit(x) for x in deps]
-   if str(self.g.value(r,T.operation))!='sum':raise ValueError('Unsupported operation')
-   vals[n]=sum(values);active.remove(n)
+   vals[n]=operate(str(self.g.value(r,T.operation)),values);active.remove(n)
    trace.append(dict(field=str(n),cents=vals[n],rule=str(r),source=str(self.g.value(r,T.source)),inputs=list(map(str,deps)),state='candidate'))
    return vals[n]
   return dict(cents=visit(node(target)),trace=trace,review_required=True)
 if __name__=='__main__':
- d=knowledge();assert check(d.graph(KG));save(d,Path(__file__).with_name('knowledge.trig'))
+ d=build_knowledge();assert check(d.graph(KG));save(d,Path(__file__).with_name('knowledge.trig'))
 
 QUERIES = {
  'mfj_rules': 'SELECT ?rule ?field WHERE { ?rule t:filingStatus t:MFJ; t:output ?field }',

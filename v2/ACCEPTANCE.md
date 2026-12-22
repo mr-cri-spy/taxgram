@@ -1,28 +1,33 @@
 # Acceptance status
 
-The existing non-browser suite passed 63 tests. The V2 suite passed 12 tests.
-The browser suite could not run because Playwright Chromium installation failed
-in this environment.
+## Verified locally
 
-A source-only MFJ1 adapter produced a candidate capital gain that matched the
-reference when compared afterward. The source-only total-income path stopped
-at unresolved rental eligibility. A restricted reviewer-assisted draft now
-supports a candidate 1040 calculation and an IRS tax worksheet. Its synthetic
-test passes. An independently generated and validated full MFJ1 return has not
-been established.
+- 21 V2 tests passed.
+- 63 existing non-browser tests passed.
+- 13 existing runner tests passed with the private case archive.
+- The source-only Form 1040 capital gain candidate matched the reference.
+- Source-only Schedule SE lines 12 and 13 and Form 8959 line 18 matched the
+  reference after candidate execution, under the distinct-record and payroll
+  scope assertions.
+- The persisted RDF graph matches the graph builder and ordered operands
+  survive serialization.
+- Synthetic draft, rental limitation, QBI threshold, deduction limit, graph
+  view and report escaping checks passed.
 
-The graph is a candidate research model. SHACL checks structural constraints
-only. No production deployment was performed.
+The browser suite was not verified because Playwright Chromium installation
+failed in this environment. Graph view data and JavaScript syntax were checked.
 
-## Remaining acceptance work
+## Outstanding acceptance
 
-1. Resolve source discrepancies and verify ownership, corrections, basis,
-   at-risk and passive activity eligibility.
-2. Independently implement and verify remaining deductions, credits, additional
-   taxes, withholding, complete forms and automatic form routing.
-3. Add approved rule states, complete source mapping and reviewed test vectors.
-4. Implement authenticated tenant-scoped graph storage, authorization and query
-   resource limits.
-5. Benchmark alternative persistent servers and concurrent workloads.
-6. Run browser tests and independent full-return comparison before deploying
-   staging with real data.
+The complete MFJ1 return has not been independently generated or validated.
+The available source set does not establish all basis, at-risk, passive,
+deduction, credit and classification decisions. The extended draft requires
+documented review of those decisions and only supports the restricted paths
+described in the README.
+
+A qualified tax professional must resolve the evidence and scope questions,
+then run a separate full-return comparison and investigate differences.
+Complete official form rendering, automatic coverage of remaining credits and
+adjustments, authenticated tenant isolation, transactional graph storage,
+comparative server benchmarks and production security review remain open.
+No staging or production deployment has been made.

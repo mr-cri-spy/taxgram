@@ -1,0 +1,84 @@
+{
+  "additional_deduction": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "schedule2_line3": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "credits_line19": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "schedule3_line8": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "other_adjustments": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "other_taxes_excluding_se_medniit": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "net_investment_income": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "other_payments": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "basis_capacity": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "at_risk_capacity": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "passive_income": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "qbi_other_allocable_deductions": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "qbi_allocable_se_deduction": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "medical_expenses": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "salt_paid": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "mortgage_deduction": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "charity_deduction": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "other_itemized": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "scope_confirmed": false,
+  "reviewer": "",
+  "qualified_dividend_worksheet_eligible": false,
+  "payroll_scope_confirmed": false,
+  "niit_scope_confirmed": false,
+  "rental_scope_confirmed": false,
+  "qbi_scope_confirmed": false,
+  "rental_is_qbi": null,
+  "deduction_scope_confirmed": false,
+  "standard_age_blind_count": null
+}
