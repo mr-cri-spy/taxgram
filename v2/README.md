@@ -50,7 +50,13 @@ in a checkout containing `runner`, or from `tools/mfj1_review/requirements.txt`
 in the GitHub repository. Keep all source files, review decisions and outputs
 in restricted local storage.
 
-Copy `extended-review-template.json` to a private location. A qualified reviewer
+Create a source-bound private template first, from `v2`:
+
+    python review_manifest.py /private/case.zip /private/review.json
+    python preflight.py /private/case.zip --review /private/review.json
+
+Use `--basic` with the first command only for the older basic draft path.
+The template contains source hashes and unconfirmed decisions. A qualified reviewer
 must verify the scope flags, source ownership, category eligibility and evidence
 for each amount. Zero means verified zero. The rental basis and at-risk
 capacities must be available to the specific activity after applicable prior
@@ -61,7 +67,10 @@ eligibility and limits. The MAGI paths assume no foreign-income adjustments.
 Other taxes and payments must exclude amounts calculated by the graph.
 The payment lines require separate reviewed amounts, including any additional
 Medicare withholding in other withholding.
-The assertions are not authenticated or independently verified by software.
+The draft commands require the reviewed manifest to match the exact source set.
+If documents change, create a new template and review the decisions again.
+Keep templates and manifests in restricted storage. The reviewer name and
+assertions are not authenticated or independently verified by software.
 
     python generate_extended.py /private/case.zip /private/review.json /private/draft.json --confirm-distinct
     python render_draft.py /private/draft.json /private/draft.html
