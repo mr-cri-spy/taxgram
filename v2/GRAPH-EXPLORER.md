@@ -11,3 +11,14 @@ Run the V2 research service from `v2` with `uvicorn api:app --host 127.0.0.1 --p
 Edges in the full graph point from a field to its dependencies and rule, and from a rule to its sources. Tree direction follows or reverses these edges. A repeated node can appear on several branches of a tree. A return arrow marks a cycle. Tree rendering stops at 350 entries per view; select a node as root to continue.
 
 The projection reads the persisted RDF knowledge graph. Synthetic evidence and calculated values are explicitly labeled. This explorer does not establish full MFJ1 correctness or filing readiness.
+
+## User and administrator views
+
+The User view shows plain-language names, form references, calculation inputs,
+source links and downstream impact. Select a label or node, then use
+Dependencies or Impact to open its live tree. Zoom in to reveal additional labels.
+
+The Administrator view adds read-only rule versions, validity dates, review
+states, graph identifiers, a candidate-rule summary and fixed SPARQL queries.
+The view switch changes presentation only. It does not grant permissions or
+approve rules. This public preview contains synthetic evidence only.

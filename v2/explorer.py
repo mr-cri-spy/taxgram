@@ -2,6 +2,7 @@
 from functools import lru_cache
 from urllib.parse import unquote
 from engine import T, KG, RDF, RDFS, node, customer_graph, Engine
+from display import field_display, source_display, rule_display
 
 def label(identifier):
     return unquote(str(identifier).split('/')[-1])
@@ -22,10 +23,12 @@ class Explorer:
         def add(n, kind, title=None, **meta):
             if n is None:return
             key=str(n)
+            display=meta.pop('display',None)
             if key not in nodes:
                 nodes[key]={'id':key,'kind':kind,'label':title or label(n),'meta':meta}
             else:
                 nodes[key]['meta'].update(meta)
+            if display:nodes[key]['display']=display
         def link(a,b,kind,**meta):
             if a is None or b is None:return
             key=(str(a),str(b),kind)
@@ -34,16 +37,22 @@ class Explorer:
             if s is None:return
             url=str(s)
             title=url.split('/')[-1] if url.startswith('https://') else url
-            add(s,'source',title,url=url,verification=str(g.value(s,T.status) or 'Citation reference'))
+            from rdflib import URIRef
+            from urllib.parse import urldefrag
+            base=URIRef(urldefrag(url)[0])
+            inventory_status=g.value(base,T.status)
+            add(s,'source',title,url=url,verification=str(inventory_status or 'Citation reference; retrieval not established'),
+                display=source_display(url))
         rules=list(g.subjects(RDF.type,T.TaxRule))
         outputs={g.value(r,T.output) for r in rules}
         for r in rules:
             out=g.value(r,T.output)
             if out is None:continue
-            add(out,'calculation',str(g.value(out,RDFS.label) or label(out)))
+            out_label=str(g.value(out,RDFS.label) or label(out))
+            add(out,'calculation',out_label,display=field_display(out_label))
             meta={k:str(g.value(r,T[k]) or '') for k in
                   ('operation','year','status','version','validFrom','validTo','filingStatus')}
-            add(r,'rule','Rule · '+label(r),**meta)
+            add(r,'rule','Rule · '+label(r),display=rule_display(out_label,meta['operation']),**meta)
             link(out,r,'CALCULATED_BY')
             for s in set(g.objects(r,T.source)) | set(g.objects(r,T.supportedBy)):
                 source(s);link(r,s,'SUPPORTED_BY')
@@ -51,7 +60,7 @@ class Explorer:
                 inp=g.value(operand,T.toNode)
                 if inp is None:continue
                 if inp not in outputs:
-                    add(inp,'input',label(inp))
+                    add(inp,'input',label(inp),display=field_display(label(inp)))
                 link(out,inp,'DEPENDS_ON',
                      position=str(g.value(operand,T.position) or '0'),
                      validFrom=str(g.value(operand,T.validFrom) or ''),
@@ -68,7 +77,9 @@ class Explorer:
                 if str(concept) not in nodes:continue
                 cents=int(case.value(fact,T.cents))
                 s=case.value(fact,T.source)
-                add(fact,'evidence','Evidence · '+label(concept),cents=cents,synthetic=True)
+                add(fact,'evidence','Evidence · '+label(concept),cents=cents,synthetic=True,
+                    display=dict(name='Sample evidence · '+field_display(label(concept))['name'],
+                                 reference=label(concept),context='Synthetic evidence'))
                 source(s);link(concept,fact,'HAS_EVIDENCE');link(fact,s,'FROM_SOURCE')
                 values[str(concept)]=cents
             for target in self.targets:

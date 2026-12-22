@@ -36,7 +36,7 @@ def main():
    page.locator('#back').click()
    page.locator('#search').fill('1040 9')
    page.locator('#matches button').first.click()
-   assert '1040 9' in page.locator('#detail').inner_text()
+   assert 'Total income' in page.locator('#detail').inner_text()
    page.locator('#force').click()
    page.wait_for_selector('.graphnode circle')
    page.locator('.graphnode circle').first.dispatch_event('click')
@@ -49,9 +49,14 @@ def main():
    page.wait_for_function('document.querySelector("#status").dataset.view==="trace"')
    page.locator('#force').click()
    page.wait_for_selector('.graphnode circle')
+   page.locator('#adminMode').click()
+   assert page.locator('#adminTools').is_visible()
+   assert page.locator('.adminMeta').count()==1
    page.locator('#query').select_option('mfj_rules')
    page.locator('#run').click()
    page.wait_for_function('document.querySelector("#results").textContent.includes("https://")')
+   page.locator('#userMode').click()
+   assert not page.locator('#adminTools').is_visible()
    assert not errors,errors
    if os.getenv('TAXGRAM_SCREENSHOT'):page.screenshot(path=os.environ['TAXGRAM_SCREENSHOT'])
    browser.close()

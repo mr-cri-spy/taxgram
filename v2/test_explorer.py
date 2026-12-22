@@ -26,3 +26,14 @@ def test_invalid_projection_rejected():
     import pytest
     with pytest.raises(ValueError):explorer.project('private')
     with pytest.raises(ValueError):explorer.project('trace','not a field')
+
+def test_display_names_preserve_identifiers_and_review_states():
+    p=explorer.project('case')
+    assert all(n.get('display',{}).get('name') and n['display'].get('reference') for n in p['nodes'])
+    total=next(n for n in p['nodes'] if n['id']==str(node('1040 9')))
+    assert total['label']=='1040 9'
+    assert total['display']['name']=='Total income'
+    assert total['display']['reference']=='Form 1040 · line 9'
+    rules=[n for n in p['nodes'] if n['kind']=='rule']
+    assert all(n['meta']['status']=='candidate' and n['display']['description'] for n in rules)
+    assert all(n['meta'].get('synthetic') for n in p['nodes'] if n['kind']=='evidence')

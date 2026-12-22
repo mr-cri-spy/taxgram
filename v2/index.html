@@ -5,10 +5,14 @@
 <header class="top"><div class="brand"><span class="mark">T</span><div><strong>TaxGram</strong><small>Tax intelligence workspace</small></div></div><div class="topmeta"><span class="live"></span> Graph connected <span class="pill">2025 · MFJ</span></div></header>
 <div class="shell">
 <aside class="sidebar">
-<div class="eyebrow">Workspace</div><h1>Graph explorer</h1><p class="muted">Explore the IRS knowledge model and follow calculations to their evidence.</p>
+<div class="eyebrow">Workspace</div><h1>Graph explorer</h1><p class="muted">Understand a tax field, its inputs and the rules behind it.</p>
+<div class="eyebrow section">View mode</div>
+<div class="scopeMode" role="group" aria-label="View mode"><button id="userMode" class="active">User</button><button id="adminMode">Administrator</button></div>
+<p id="modeHelp" class="muted">Plain-language explanations and guided exploration.</p>
+<div id="adminSummary" class="insight" hidden></div>
 <div class="eyebrow section">Graph scope</div>
 <div class="scope"><button data-view="ontology" class="active">IRS knowledge</button><button data-view="case">Synthetic case</button><button data-view="calculation">Calculation</button><button data-view="trace">Execution trace</button></div>
-<label class="section" for="field">Focus field</label><select id="field"><option>1040 9</option><option>1040 7a</option><option>1040 8</option><option>D 16</option><option>E 41</option></select>
+<label class="section" for="field">Focus field</label><select id="field"><option value="1040 9">Total income · Form 1040 line 9</option><option value="1040 7a">Capital gain or loss · Form 1040 line 7a</option><option value="1040 8">Additional income · Form 1040 line 8</option><option value="D 16">Combined capital gain or loss · Schedule D line 16</option><option value="E 41">Supplemental income · Schedule E line 41</option></select>
 <label class="section" for="search">Find a node</label><input id="search" placeholder="Search fields, rules, sources…" autocomplete="off"><div id="matches"></div>
 <div class="eyebrow section">Node types</div><div id="filters"></div>
 <details class="section"><summary>Relationship types</summary><div id="relationfilters"></div></details>
@@ -18,14 +22,15 @@
 <div class="heading"><div><div class="eyebrow">Semantic workspace</div><h2>IRS knowledge graph</h2></div><span class="pill">Read only</span></div>
 <div class="toolbar"><div class="seg"><button id="force" class="active">Full graph</button><button id="tree">Live tree</button></div><div class="tools"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit view</button></div></div>
 <div class="treebar" hidden><label>Direction <select id="direction"><option value="back">Dependencies</option><option value="forward">Impact</option></select></label><label>Depth <select id="depth"><option selected>2</option><option>4</option><option>6</option><option>10</option></select></label><button id="rootback">Previous root</button></div>
+<div class="guide"><span class="guideIcon">i</span><span id="guideText">Select a labeled field to see its meaning, connected inputs and IRS references. Use Live tree to follow the branches.</span></div>
 <div class="canvas"><svg id="graph" aria-label="Interactive knowledge graph"></svg><div class="hint">Drag to pan · Scroll to zoom · Select a node</div></div>
 <div class="status" id="status" aria-live="polite"></div>
 <div class="legend" id="legend"></div>
 </main>
-<aside class="inspector"><div class="eyebrow">Inspector</div><h2>Node details</h2><div id="detail"><p class="muted">Select any node to inspect its relationships, rule metadata and citations.</p></div>
+<aside class="inspector"><div class="eyebrow">Inspector</div><h2>Field inspector</h2><div id="detail"><p class="muted">Select a field to understand its role and connections.</p></div>
 <div class="actions"><button id="back">Dependencies</button><button id="forward">Impact</button><button id="focus">Open as tree</button></div>
-<div class="divider"></div><div class="eyebrow">Technical tools</div><h2>SPARQL workspace</h2><p class="muted">Run a predefined read-only query.</p>
-<select id="query"></select><button id="run">Run query</button><pre id="results">Choose a query.</pre>
+<div id="adminTools" hidden><div class="divider"></div><div class="eyebrow">Technical tools</div><h2>SPARQL workspace</h2><p class="muted">Run a predefined read-only query.</p>
+<select id="query"></select><button id="run">Run query</button><pre id="results">Choose a query.</pre></div>
 </aside>
 </div>
 <script src="/d3.min.js"></script><script src="/explorer.js"></script>

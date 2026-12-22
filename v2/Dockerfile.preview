@@ -3,7 +3,7 @@ FROM python:3.12-slim
 WORKDIR /app/v2
 COPY v2/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY v2/api.py v2/engine.py v2/explorer.py v2/payroll_rules.py v2/rental_rules.py v2/qbi_rules.py v2/return_rules.py v2/deduction_rules.py ./
+COPY v2/api.py v2/display.py v2/engine.py v2/explorer.py v2/payroll_rules.py v2/rental_rules.py v2/qbi_rules.py v2/return_rules.py v2/deduction_rules.py ./
 COPY v2/knowledge.trig v2/sources.json v2/index.html v2/explorer.js v2/explorer.css v2/d3.min.js v2/D3-LICENSE ./
 USER 65534
 ENV PORT=10000
