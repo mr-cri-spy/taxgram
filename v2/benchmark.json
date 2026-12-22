@@ -1,0 +1,8 @@
+{
+  "triples": 605,
+  "load_ms": 22.075,
+  "query_ms": 244.346,
+  "traversal_ms": 4.3,
+  "instances_100_ms": 3118.514,
+  "peak_python_bytes": 72606812
+}

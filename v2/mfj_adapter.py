@@ -1,0 +1,56 @@
+"""Offline candidate extraction. Original documents remain local. No reference values enter execution."""
+import sys, io, zipfile, json
+from pathlib import Path
+from engine import Engine, knowledge
+
+def extract(archive):
+ # Only source files are passed to the existing parser.
+ root=Path(__file__).resolve().parents[1]
+ sys.path.insert(0,str(root/'runner' if (root/'runner').exists() else root/'tools/mfj1_review'))
+ from run import load
+ buf=io.BytesIO()
+ with zipfile.ZipFile(archive) as src, zipfile.ZipFile(buf,'w') as out:
+  for entry in src.infolist():
+   if not entry.is_dir() and '2025-FromAccount' in entry.filename.split('/')[:-1]:
+    if entry.file_size>20_000_000:raise ValueError('Oversized source')
+    out.writestr(entry.filename,src.read(entry))
+ buf.seek(0)
+ return list(load(buf).values())
+
+def normalize(docs, distinct_confirmed=False):
+ if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
+ if not distinct_confirmed:raise ValueError('Confirm distinct current documents and ownership first')
+ if any(d.get('correction') or d.get('related') for d in docs):raise ValueError('Resolve corrected or overlapping records')
+ def group(kind):return [d for d in docs if d['form']==kind]
+ def total(kind,line,n):
+  ds=group(kind)
+  if len(ds)!=n or any(line not in d['facts'] for d in ds):raise ValueError('Incomplete '+kind)
+  return sum(d['facts'][line]['cents'] for d in ds)
+ facts={'1040 1a':total('W-2','1a',2),'1040 2b':total('1099-INT','2b',1),
+        '1040 3b':total('1099-DIV','3b',1)}
+ div=group('1099-DIV')[0]['path'].get('DIV 2a')
+ if div is None:raise ValueError('Missing dividend distribution')
+ facts['DIV 2a']=div
+ for code in 'AD':
+  ds=[d for d in group('FORM 1099-B') if d['path'].get('code')==code]
+  if len(ds)!=1 or not ds[0]['path'].get('supported'):raise ValueError('Unsupported trade')
+  p=ds[0]['path']
+  facts[code+' proceeds']=p['proceeds'];facts[code+' negative basis']=-p['basis']
+ ks=group('SCHEDULE K-1')
+ if len(ks)!=2 or any(k['path'].get('1') is None or k['path'].get('4c') is None for k in ks):raise ValueError('Incomplete K-1')
+ facts['K1 ordinary']=sum(k['path']['1'] for k in ks)
+ facts['K1 guaranteed']=sum(k['path']['4c'] for k in ks)
+ # Allowed rental is deliberately absent until basis, at-risk and passive rules are reviewed.
+ return facts
+
+if __name__=='__main__':
+ import argparse
+ p=argparse.ArgumentParser();p.add_argument('archive');p.add_argument('--confirm-distinct',action='store_true');a=p.parse_args()
+ docs=extract(a.archive)
+ try:
+  facts=normalize(docs,a.confirm_distinct)
+  result=Engine(knowledge()).run('1040 7a',facts)
+  try:Engine(knowledge()).run('1040 9',facts)
+  except ValueError as e:result['total_income_hold']=str(e)
+  print(json.dumps(result,indent=2))
+ except ValueError as e:print(json.dumps({'status':'held','reason':str(e)}))
