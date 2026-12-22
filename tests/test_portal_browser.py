@@ -436,3 +436,37 @@ def test_scan_review_with_real_ocr_and_signed_sessions(sessions, monkeypatch):
     client.reload()
     pw.expect(client.locator("#body")).to_contain_text("scan.pdf")
     pw.expect(client.locator(".scan")).to_have_count(0)
+
+
+def test_separate_accounts_require_explicit_review_and_survive_refresh(sessions):
+    session, _ = sessions
+    preparer = session("preparer", "beta")
+    preparer.goto(ORIGIN + "/clients.html")
+    pw.expect(preparer.locator("#body")).to_contain_text("This case is empty")
+    files = [statement(f"bank-{n}.pdf", f"1099-INT Account {n}", {
+        "CalendarYear2_1": "2025", "f2_9": "120", "f2_2": "000123456", "f2_3": "001234567"
+    }) for n in (1, 2)]
+    preparer.locator("#files").set_input_files(files)
+    click(preparer, "Store in client vault")
+    pw.expect(preparer.locator("#message")).to_contain_text("2 checked")
+    reviewer = session("reviewer", "beta")
+    reviewer.goto(ORIGIN + "/clients.html")
+    panel = reviewer.get_by_role("region", name="1099-INT reconciliation")
+    pw.expect(panel).to_contain_text("Possible duplicate")
+    for n in (1, 2):
+        panel.get_by_label(f"Count statement {n}").check()
+    pw.expect(panel.get_by_text("Preview selection")).to_be_disabled()
+    panel.get_by_label("I verified that the overlapping").check()
+    click(reviewer, "Preview selection")
+    pw.expect(panel).to_contain_text("$240.00")
+    reviewer.get_by_label("Reason · omit personal details").fill("Separate accounts confirmed")
+    click(reviewer, "Record 2 changes")
+    pw.expect(reviewer.locator("#message")).to_contain_text("Recorded revision 1")
+    reviewer.reload()
+    pw.expect(panel).to_contain_text("$240.00")
+    pw.expect(panel).to_contain_text("Confirmed separate")
+    taxpayer = session("taxpayer", "beta")
+    taxpayer.goto(ORIGIN + "/clients.html")
+    pw.expect(taxpayer.locator("#body")).to_contain_text("bank-2.pdf")
+    pw.expect(taxpayer.locator(".recon")).to_have_count(0)
+    pw.expect(taxpayer.locator("body")).not_to_contain_text("Separate accounts confirmed")

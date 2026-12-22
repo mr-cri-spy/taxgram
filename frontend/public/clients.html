@@ -9,6 +9,26 @@ summary{cursor:pointer;padding:14px;background:#e7f3f2;font-size:15px;font-weigh
 .compare{border-top:4px solid #08776b}.compare>.row:first-child{font-size:12px;color:#22665f;letter-spacing:.6px}.compare h2{margin:8px 0 0;font-size:22px;letter-spacing:-.45px}.compare p{margin:5px 0 12px}.compare .sources{gap:10px 26px}.compare .sources>div{overflow-wrap:anywhere}.compare small{display:block;margin:3px 0}.compare .linegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:14px;margin:15px 0}.linecard{border:1px solid #d4e2e7;border-radius:10px;background:#f8fbfc;padding:15px;min-width:0;overflow-wrap:anywhere}.linecard .row{gap:6px 12px}.linecard .row:first-child a{font-weight:650}.linecard .readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(115px,100%),1fr));gap:12px;padding:12px 0;border-bottom:1px solid #d6e2e7;margin-bottom:12px}.readings strong{font-size:20px;font-variant-numeric:tabular-nums}.compare .refs{margin-top:5px;gap:4px 9px;font-variant-numeric:tabular-nums}.compare button[aria-pressed=true]{opacity:1;background:#005b53}.compare>small{margin-top:10px}.compare a:focus-visible,tr[tabindex]:focus{outline:3px solid #008577;outline-offset:2px}
 .gap{border-top:4px solid #08776b}.gap>.row:first-child{color:#245d57;font-size:12px;letter-spacing:.5px}.gap h2{font-size:23px;margin:6px 0;letter-spacing:-.5px}.gapline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;border:1px solid #d8e4e9;border-radius:10px;overflow:hidden;background:#f5f9fa}.gapline>div{padding:15px;min-width:0;overflow-wrap:anywhere}.gapline>div:first-child{color:white;background:#113749}.gapline>div:first-child small{color:#cde7eb}.gapline strong{font-size:19px;display:block;font-variant-numeric:tabular-nums}.gapdraft{margin:14px 0;background:#eaf6f3;border-left:3px solid #168778;padding:11px 16px}.gapdraft strong{display:block;margin:4px 0}.gap .row{gap:10px}.gap p{color:#274659}.gap .steps{margin:12px 0}@media(max-width:760px){.gapline{grid-template-columns:1fr 1fr}.gapline>div{padding:10px}.gapline strong{font-size:16px}.gap .steps{font-size:12px;gap:4px}}
 .scan{border-top:4px solid #007469;overflow-wrap:anywhere}.scan>.row:first-child{color:#136058;font-size:12px;letter-spacing:.4px}.scan h2{font-size:23px;letter-spacing:-.5px;margin:10px 0 0}.scan p{margin:6px 0 15px}.scanlayout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;align-items:start}.scanlayout.wide{grid-template-columns:minmax(0,1fr)}.sourcepage{background:#edf3f6;padding:15px;border-radius:10px;overflow:auto}.scanframe{position:relative;background:white;box-shadow:0 2px 8px #0c31491c}.scanframe img{display:block;width:100%;height:auto}.wide .scanframe{min-width:950px}.sourcepage button{margin-top:12px}.scanmark{position:absolute;outline:2px solid #087465;outline-offset:3px;background:#6bdfb845;border-radius:3px}.scanmark.chosen{outline:4px solid #ae5300;background:#ffce5e71}.scanfields,.scanresults{display:grid;gap:10px}.scanbox{padding:15px;border:1px solid #d6e1e6;border-radius:10px}.scanbox small{display:block;margin:4px 0 8px}.scan .row{gap:9px}.scanamount{font-variant-numeric:tabular-nums;font-size:21px}.scan .verify{margin:13px 0;font-size:14px;cursor:pointer;display:flex;flex-wrap:nowrap;align-items:flex-start}.verify input{accent-color:#007469;margin:2px 0;width:17px;height:17px;flex-shrink:0}.scanbox .verify{margin-bottom:0}.scanbox label{margin-top:10px}.scanresults{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}.scanresults>div{border-radius:10px;background:#113849;color:white;padding:14px 18px}.scanresults small{color:#c5e7e6;display:block}.scanresults strong{font-size:21px;margin-right:12px}.scanresults span{display:inline-block}.scanfields:empty{display:none}@media(max-width:800px){.scanlayout{grid-template-columns:minmax(0,1fr)}.sourcepage{padding:10px}.scanbox{padding:12px}.scanresults>div{padding:12px}.scanresults strong{font-size:17px}.scan .right{margin-left:0}}
+.recon{padding:0;overflow-wrap:anywhere;--ink:#103446}
+.recon:focus{outline:3px solid #56a79b}
+.recon>.row{background:var(--ink);padding:17px 21px;color:white}
+.recon>.row small{color:#9de6d7;letter-spacing:1.25px;font-weight:650}
+.recon h2{margin:3px 0 0;font-size:22px;letter-spacing:-.4px}
+.recon .inside{padding:16px 21px}
+.recon p{margin:0 0 13px}
+.recon label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.recon input{width:18px;height:18px;flex:none;accent-color:#007468;margin:0}
+.recon .statement{display:grid;grid-template-columns:minmax(190px,1.6fr) repeat(var(--count),minmax(100px,.85fr)) minmax(180px,1.2fr);gap:12px;padding:12px 0;border-top:1px solid #dbe5e9;align-items:center}
+.recon .statement span{min-width:0}
+.recon .statement:has(:checked){background:#f2fbf9}
+.recon small{display:block}
+.recon .statement b,.recon .balance b{font-variant-numeric:tabular-nums}
+.recon .balance{margin:14px 0 4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.recon .balance>div{background:#f4f8fa;border-radius:9px;padding:13px 16px}
+.recon .balance b{font-size:21px}
+.recon .balance .row{justify-content:space-between;gap:6px}
+.recon .confirm{padding:11px;background:#fff5e3;border-radius:7px;margin-bottom:12px}
+@media(max-width:800px){.recon .inside,.recon>.row{padding:14px}.recon .statement{grid-template-columns:1fr 1fr;gap:8px}.recon .statement label,.recon .statement>span:last-child{grid-column:1/-1}}
 </style>
 <header><strong>◈ TaxGram</strong> / Client review <button hidden id="firmLink">Firm queue</button><a href="/">Return to workspace ↗</a></header>
 <div id="firm" hidden></div><main><div class="row"><div><small>FEDERAL INDIVIDUAL TAX　 /　 2025</small><h1>Evidence review</h1></div><label class="right">Client workspace<select id="client"></select></label><button id="reset">Reset preview</button></div>
@@ -370,6 +390,110 @@ function lab(host,d){
  if(demo&&location.hash==='#investigate')toggle.click()
 }
 let intakeStep=0,receipts=[];
+function reconcilePanel(host,d){
+ const docs=new Map(d.documents.map(doc=>[doc.revision,doc]));
+ const checks=new Map(d.checks?.map(c=>[c.line,c]));
+ const copies=d.documents.filter(doc=>doc.role==='reference'&&doc.form==='1040');
+ function apply(selection){
+  if(d.ledger&&!baseline)baseline={revision:d.ledger.revision,snapshot:d.ledger.snapshot};
+  Object.assign(decisions,selection)
+ }
+ if(copies.length>1){
+  const box=el('section',host);
+  el('h2',box,'Choose one preparer copy');
+  el('p',box,d.copy_hold?'Comparison is on hold. Confirm which return is current before comparing any lines.':'Only the selected return supplies comparison amounts.');
+  for(const doc of copies){
+   const row=el('div',box,null,'row');
+   el('a',row,'#'+doc.revision+' · '+doc.filename).href='#doc'+doc.revision;
+   const button=el('button',row,'Use copy #'+doc.revision,'chip');
+   button.disabled=!d.copy_hold&&doc.decision==='include';
+   button.onclick=()=>{apply(Object.fromEntries(copies.map(x=>[x.digest,x===doc?'include':'exclude'])));load()}
+  }
+ }
+ for(const g of d.reconciliation||[]){
+  if(g.documents.length===2&&g.pairs.length===1&&g.pairs[0].linked&&
+     !g.pairs[0].requires_distinct)continue;
+  const panel=el('section',host,null,'recon'),bar=el('div',panel,null,'row');
+  panel.id='reconcile-'+g.form;panel.tabIndex=-1;panel.setAttribute('aria-label',g.form+' reconciliation');
+  const title=el('div',bar);
+  el('small',title,'2025   /   SOURCE REVIEW');
+  el('h2',title,'Reconcile '+g.form+' statements');
+  const rows=g.documents.map(n=>docs.get(n)),inside=el('div',panel,null,'inside');
+  const included=rows.filter(r=>['include','distinct'].includes(r.decision));
+  el('span',bar,g.blocked.length?'Review required':included.length+' of '+rows.length+' included','right tag'+(g.blocked.length?'':' match'));
+  el('p',inside,'Select every statement that should count. Check the payer, recipient, account and corrections. Unchecked statements stay in the register.');
+  const boxes=new Map();
+  for(const doc of rows){
+   const n=doc.revision,row=el('div',inside,null,'statement');
+   row.style.setProperty('--count',g.lines.length);
+   const label=el('label',row),input=el('input',label);
+   input.type='checkbox';input.checked=included.includes(doc);input.setAttribute('aria-label','Count statement '+n);
+   boxes.set(n,input);
+   const source=el('span',label);
+   el('b',source,'#'+n+' · '+doc.filename);
+   el('small',source,({pending:'Pending review',include:'Included',exclude:'Excluded',distinct:'Confirmed separate'})[doc.decision]);
+   for(const line of g.lines){
+    const f=doc.facts[line],amount=el('span',row);
+    el('small',amount,(f?'Box '+f.box+' · ':'')+'Line '+line);
+    el('b',amount,f?money(f.cents):'Not mapped')
+   }
+   const note=el('span',row);
+   const related=g.pairs.filter(p=>p.documents.includes(n));
+   const same=related.find(p=>p.signal==='duplicate');
+   const peer=p=>'#'+p.documents.find(x=>x!==n);
+   const changed=related.find(p=>p.signal==='changed');
+   const correction=related.find(p=>p.signal==='correction');
+   if(doc.correction)el('b',note,'Correction marked','tag');
+   else if(same)el('b',note,'Possible duplicate','tag');
+   else if(changed)el('b',note,'Different amounts','tag');
+   else if(correction)el('b',note,'Check correction','tag');
+   else el('b',note,'Check source');
+   if(same)el('small',note,'Same mapped amounts as '+peer(same));
+   else if(changed)el('small',note,'Compare with '+peer(changed));
+   else if(correction)el('small',note,'Compare with '+peer(correction));
+   if(doc.form==='1099-DIV')el('small',note,'Box 2a · '+money(doc.path?.['DIV 2a'])+' · Check Schedule D')
+  }
+  const confirm=el('label',inside,null,'confirm'),separate=el('input',confirm);
+  separate.type='checkbox';
+  el('span',confirm,'I verified that the overlapping statements I selected represent separate income sources.');
+  const controls=el('div',inside,null,'row'),submit=el('button',controls,'Preview selection');
+  const reset=el('button',controls,'Reset group','chip'),hint=el('small',controls);
+  const refresh=async()=>{const client=$('client').value;await load();if(client===$('client').value)$(panel.id)?.focus()};
+  function overlaps(){
+   return new Set(g.pairs.filter(p=>p.requires_distinct&&p.documents.every(n=>boxes.get(n).checked)).flatMap(p=>p.documents))
+  }
+  function update(){
+   const risks=overlaps(),count=rows.filter(r=>boxes.get(r.revision).checked).length;
+   confirm.hidden=!risks.size;
+   submit.disabled=!count||(!confirm.hidden&&!separate.checked);
+   hint.textContent=count+' selected · '+(rows.length-count)+' left out'+(risks.size&&!separate.checked?' · Check overlapping sources':'')
+  }
+  for(const box of boxes.values())box.onchange=()=>{separate.checked=false;update()};
+  separate.onchange=update;
+  separate.checked=included.some(r=>r.decision==='distinct')&&[...overlaps()].every(n=>docs.get(n).decision==='distinct');
+  update();
+  submit.onclick=()=>{
+   const risks=overlaps();
+   apply(Object.fromEntries(rows.map(r=>[r.digest,!boxes.get(r.revision).checked?'exclude':risks.has(r.revision)?'distinct':'include'])));
+   refresh()
+  };
+  reset.onclick=()=>{for(const r of rows)delete decisions[r.digest];if(!Object.keys(decisions).length)clearDraft();refresh()};
+  const totals=el('div',inside,null,'balance');
+  for(const line of g.lines){
+   const c=checks.get(line),tile=el('div',totals),v=c.candidate_cents;
+   el('small',tile,'Form 1040 · '+line+' · '+names[line]);
+   const amounts=el('div',tile,null,'row');
+   el('b',amounts,v==null?'On hold':money(v));
+   if(v!=null&&c.expected_cents!=null){
+    const diff=v-c.expected_cents;
+    el('span',amounts,diff?(diff>0?'+':'')+money(diff)+' vs. copy':'Matches copy','tag '+(diff?'difference':'match'))
+   }
+   el('small',tile,'Preparer copy · '+money(c.expected_cents));
+   if(v!=null)el('small',tile,c.inputs.map(n=>'#'+n+' '+money(docs.get(n).facts[line].cents)).join(' + '))
+  }
+  el('small',inside,'Totals reflect the last preview. '+(demo?'Reload to clear this exercise.':'Only a reviewer can record decisions with a reason.'))
+ }
+}
 function compareSources(host,d){
  if(!d.comparisons?.length)return;
  const docs=new Map(d.documents.map(x=>[x.revision,x]));
@@ -383,6 +507,7 @@ function compareSources(host,d){
   }
  };
  for(const group of d.comparisons){
+  if(group.documents.length>2)continue;
   const ids=group.documents,pair=ids.map(n=>docs.get(n));
   const panel=el('section',host,null,'compare');
   panel.id='compare-'+ids[0];panel.tabIndex=-1;
@@ -396,7 +521,7 @@ function compareSources(host,d){
   for(const doc of pair){
    const item=el('div',files);
    link(item,doc.revision);el('span',item,' · '+doc.filename);
-   el('small',item,({pending:'Pending review',include:'Included',exclude:'Excluded'})[doc.decision]+(doc.correction?' · '+doc.correction:''))
+   el('small',item,({pending:'Pending review',include:'Included',exclude:'Excluded',distinct:'Confirmed separate'})[doc.decision]+(doc.correction?' · '+doc.correction:''))
   }
   const grid=el('div',panel,null,'linegrid');
   for(const f of group.fields){
@@ -457,7 +582,7 @@ function compareSources(host,d){
  }
 }
 function intakePanel(host,d){
- if(demo&&d.case==='Sample A'&&d.step===undefined){const nav=el('div',host,null,'row');el('button',nav,'Review scanned W-2 →','chip').onclick=()=>{$('client').value='Scan';reset()};el('button',nav,'Find missing evidence →','chip').onclick=()=>{$('client').value='Gaps';reset()};el('button',nav,'Replay document intake →','chip').onclick=()=>{$('client').value='Intake';reset()}}
+ if(demo&&d.case==='Sample A'&&d.step===undefined){const nav=el('div',host,null,'row');el('button',nav,'Reconcile statements →','chip').onclick=()=>{$('client').value='Reconcile';reset()};el('button',nav,'Review scanned W-2 →','chip').onclick=()=>{$('client').value='Scan';reset()};el('button',nav,'Find missing evidence →','chip').onclick=()=>{$('client').value='Gaps';reset()};el('button',nav,'Replay document intake →','chip').onclick=()=>{$('client').value='Intake';reset()}}
  if(d.step!==undefined){
   const box=el('section',host,null,'intake');
   const heading=el('div',box,null,'row'),i=d.step;
@@ -482,6 +607,7 @@ function intakePanel(host,d){
   const t=table(panel,['File','Detected form','Outcome']);
   for(const item of receipts){const row=el('tr',t);for(const v of [item.name,item.form||'—',item.result])el('td',row,v)}
  }
+ reconcilePanel(host,d);
  compareSources(host,d);
  const compared=new Set((d.comparisons||[]).flatMap(g=>g.documents));
  for(const f of d.intake||[]){
@@ -712,7 +838,7 @@ function portalLink(host,client){
 }
 function render(d){
  const host=$('body');host.replaceChildren();
- if(d.gap_step===undefined&&!d.scan_example)portalLink(host,d.case);
+ if(d.gap_step===undefined&&!d.scan_example&&d.case!=="Reconciliation")portalLink(host,d.case);
  scanReview(host,d);
  showGaps(host,d);
  intakePanel(host,d);
@@ -755,8 +881,8 @@ function render(d){
  if(doc.path)for(const [k,v] of Object.entries(doc.path.reference||doc.path))if(typeof v==='number')el('div',amounts,k+' · '+money(v));
  if(doc.checklist)el('div',amounts,'Q15 · '+doc.checklist.certification+' · '+(doc.checklist.year_verified?'2025':'Verify year'));
  if(!amounts.childNodes.length)amounts.textContent='Manual review';
- const cell=el('td',r);if(demo&&(d.scan_example||d.step!==undefined||d.gap_step!==undefined||doc.revision>2||d.case==='Schedules')){cell.textContent=doc.decision==='exclude'?'Superseded':d.step===3&&doc.revision===2?'Selected':'Fixed sample';continue}
- const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));field.value=doc.decision;
+ const cell=el('td',r);if(demo&&(d.case==='Reconciliation'||d.scan_example||d.step!==undefined||d.gap_step!==undefined||doc.revision>2||d.case==='Schedules')){cell.textContent=d.case==='Reconciliation'?doc.decision:doc.decision==='exclude'?'Superseded':d.step===3&&doc.revision===2?'Selected':'Fixed sample';continue}
+ const field=el('select',cell);field.setAttribute('aria-label','Document '+doc.revision);for(const v of ['pending','include','exclude'])field.add(new Option(v,v));if(doc.decision==='distinct')field.add(new Option('Confirmed separate','distinct'));field.value=doc.decision;
  field.onchange=()=>{if(d.ledger&&!baseline)baseline={revision:d.ledger.revision,snapshot:d.ledger.snapshot};decisions[doc.digest]=field.value;load()}}
  if(d.tasks&&d.checks.length){const side=el('section',g);el('h2',side,'Review queue · '+d.tasks.length);if(!d.tasks.length)el('p',side,'No outstanding basic input checks. Review schedule exceptions separately.');const ul=el('ul',side);for(const task of d.tasks)el('li',ul,task);el('small',side,'Changes stay in preview until a reviewer records them. No files are removed and no return is approved.')}
 }
@@ -767,8 +893,9 @@ async function load(){
   history.replaceState({client},'',location.pathname);
  }
  try{const query=new URLSearchParams({second:client==='Sample B',original:decisions.demo1==='include',corrected:decisions.demo2==='include',omit_original:decisions.demo1==='exclude',omit_corrected:decisions.demo2==='exclude'});
- const data=demo?await request(client==='Scan'?'/sample/scan?confirmed='+sampleVerified:client==='Gaps'?'/sample/gaps?step='+gapStep:client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
- if(seq!==n)return;if(demo)$('notice').textContent=client==='Scan'?'Fictional W-2 · This exercise runs OCR on a built-in scan. Review changes reset on reload.':client==='Gaps'?'Fictional case · Test the missing bank statement. Nothing is posted to a real portal.':client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic case · Preview each W-2 to see what changes on Form 1040. Select #2 to check the corrected wages.';$('message').textContent='';render(data)
+ const choices=[1,2,3,4].map(n=>(decisions['wage'+n]||'pending')[0]).join('');
+ const data=demo?await request(client==='Reconcile'?'/sample/reconcile?choices='+choices:client==='Scan'?'/sample/scan?confirmed='+sampleVerified:client==='Gaps'?'/sample/gaps?step='+gapStep:client==='Intake'?'/sample/intake?step='+intakeStep:client==='Schedules'?'/sample/schedules?support=true&revised='+revised:'/sample/review?'+query):await request('/v1/private/clients/'+encodeURIComponent(client)+'/2025',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decisions})});
+ if(seq!==n)return;if(demo)$('notice').textContent=client==='Reconcile'?'Fictional case · Harbor confirmed that #3 replaces #1 and #2. Juniper is a separate employer. Select #3 and #4, then preview the totals.':client==='Scan'?'Fictional W-2 · This exercise runs OCR on a built-in scan. Review changes reset on reload.':client==='Gaps'?'Fictional case · Test the missing bank statement. Nothing is posted to a real portal.':client==='Intake'?'Synthetic walkthrough · No personal documents are uploaded.':client==='Schedules'?(data.revised?'Synthetic review · Revised 8949 selected. Verify the lot identity and rental activity.':location.hash==='#ask'?'Synthetic case · Trace a field to its documents or open the review queue.':'Synthetic review · Try a revised Form 8949 and see which questions remain.'):client==='Sample B'?'Synthetic review · Empty client workspace.':'Synthetic case · Preview each W-2 to see what changes on Form 1040. Select #2 to check the corrected wages.';$('message').textContent='';render(data)
  }catch(e){if(seq===n)$('message').textContent=e.message}}
 function reset(){sampleVerified=false;gapStep=0;receipts=[];intakeStep=0;previous=null;revised=false;skipped.clear();clearDraft();$('upload').reset();load()}
 $('reset').onclick=reset;
@@ -982,6 +1109,8 @@ async function start(){
    $('client').add(new Option('Intake walkthrough','Intake'));
    $('client').add(new Option('Missing evidence','Gaps'));
    $('client').add(new Option('Scan review','Scan'));
+   $('client').add(new Option('Reconcile statements','Reconcile'));
+   if(location.hash==='#reconcile')$('client').value='Reconcile';
    if(location.hash==='#scan')$('client').value='Scan';
    if(location.hash==='#gaps')$('client').value='Gaps';
    if(location.hash==='#intake')$('client').value='Intake';

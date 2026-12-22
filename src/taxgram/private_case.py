@@ -10,7 +10,7 @@ import zipfile
 from decimal import Decimal
 from pathlib import Path
 from .return_paths import analyze, parse_path
-from .intake import identity, signals, intake_findings, LINES, source_comparisons
+from .intake import identity, signals, intake_findings, LINES, source_comparisons, reconciliation_groups
 
 
 
@@ -255,6 +255,7 @@ def extract(blob, role, *, group=None):
                 if re.search(pattern, text, re.I):
                     kind = category
                     break
+    pair = None
     correction = None
     related = []
     if role=="input":
@@ -282,7 +283,7 @@ def extract(blob, role, *, group=None):
                 observations.append(dict(label="1040 line 37",cents=value,page=2,locator="f2_35"))
         elif kind=="FORM 8867":
             marks=checklist(pdf,pages)
-    return dict(form=kind, correction=correction, related=related, checklist=marks, observations=observations, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
+    return dict(form=kind, correction=correction, identity_known=bool(pair), related=related, checklist=marks, observations=observations, pages=len(pages), text_pages=sum(bool(t.strip()) for t in pages),
                 facts=facts, role=role, review=True, path=parse_path(kind, role, fields, text))
 
 
@@ -411,7 +412,18 @@ def preview(client, records, decisions):
     held={f["document"] for f in findings if f["held"]}
     blocked={line for f in findings if f["held"]
              for line in LINES.get("W-2" if f["form"]=="W-2c" else f["form"],())}
+    groups = reconciliation_groups(items)
+    conflicts = {line for group in groups for line in group["blocked"]}
     active=[d for d in items if d["decision"]!="exclude"]
+    copies = [d for d in items if d["role"] == "reference" and d["form"] == "1040"]
+    ambiguous = len(copies) > 1 and (any(d["decision"] == "pending" for d in copies)
+                                     or sum(d["decision"] != "exclude" for d in copies) > 1)
+    # Do not splice disjoint boxes from different versions of the preparer copy.
+    if ambiguous:
+        active = [dict(d, path={}, observations=[]) if d in copies else d for d in active]
+    if conflicts.intersection(LINES["1099-DIV"]):
+        active = [dict(d, path={**d.get("path", {}), "DIV 2a": None})
+                  if d["form"] == "1099-DIV" and d["role"] == "input" else d for d in active]
     # Preserve document lineage but withhold affected totals in the review graph.
     if any(f["held"] and f["form"]=="1099-DIV" for f in findings):
         active=[dict(d,path={**d.get("path",{}),"DIV 2a":None})
@@ -420,10 +432,21 @@ def preview(client, records, decisions):
         active=[dict(d,path={**d.get("path",{}),"supported":False})
                 if d["revision"] in held and d["form"]=="FORM 1099-B" else d for d in active]
     result = reconcile(client, active)
+    result["reconciliation"] = groups
+    result["copy_hold"] = ambiguous
     result["intake"]=findings
     result["comparisons"] = comparisons
     result["documents"] = items
     result["tasks"] = []
+    if ambiguous:
+        result["tasks"].append("Select a single preparer copy and exclude superseded returns.")
+    for group in groups:
+        if any(p["held"] for p in group["pairs"]):
+            result["tasks"].append(f"Check overlapping {group['form']} statements. "
+                                   "Exclude replaced copies or verify separate sources.")
+        if group["blocked"] and not group["pending"] and not any(p["held"] for p in group["pairs"]):
+            result["tasks"].append("Inspect missing boxes on selected statements for lines "
+                                   + ", ".join(group["blocked"]) + ".")
     for d in items:
         if not d["facts"] and not d.get("path") and not d.get("observations") and not d.get("checklist") and d["decision"] != "exclude":
             result["tasks"].append(f"Review document #{d['revision']} manually. No mapped fields.")
@@ -448,6 +471,12 @@ def preview(client, records, decisions):
                 check[key] = None
                 check["status"] = "review"
                 result["tasks"].append(f"Line {line} has multiple {role} documents. Include or exclude each.")
+        if ambiguous:
+            check["expected_cents"] = None
+            check["status"] = "review"
+        if line in conflicts:
+            check["candidate_cents"] = None
+            check["status"] = "review"
         if line in blocked:
             check["candidate_cents"]=None
             check["status"]="review"
@@ -458,7 +487,7 @@ def preview(client, records, decisions):
             result["tasks"].append(f"Line {line} needs one reference return.")
         if check["status"] == "difference":
             result["tasks"].append(f"Reconcile the difference on line {line} before proceeding.")
-    result["closing"] = closing_review(items)
+    result["closing"] = closing_review(active)
     result["support"] = support_review(items)
     result["actions"] = review_actions(result)
     for f in findings:

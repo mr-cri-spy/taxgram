@@ -139,7 +139,7 @@ def analyze(docs):
                         issues.append(f"8949 {code} {key} date differs. Confirm against the broker record.")
         divs = [d for d in sources if d["form"]=="1099-DIV"]
         amounts = [d.get("path",{}).get("DIV 2a") for d in divs]
-        if amounts and None not in amounts and (len(divs)==1 or all(d.get("decision")=="include" for d in divs)):
+        if amounts and None not in amounts and (len(divs)==1 or all(d.get("decision") in ("include", "distinct") for d in divs)):
             put("DIV 2a",sum(amounts),divs)
         else:
             issues.append("Verify 1099-DIV box 2a. Do not assume zero.")
