@@ -8,8 +8,8 @@ def test_persistence(tmp_path):
  assert query(d,'mfj_rules')
 def test_execution():
  e=Engine(knowledge())
- r=e.run('1040 7a',{'A proceeds':10000,'A negative basis':-8000,'D proceeds':20000,'D negative basis':-15000,'DIV 2a':1000})
- assert r['cents']==8000
+ r=e.run('1040 7a',{'A proceeds':100000,'A negative basis':-80000,'D proceeds':200000,'D negative basis':-150000,'DIV 2a':10000})
+ assert r['cents']==80000
  assert len(r['trace'])>3
 def test_missing_and_version():
  with pytest.raises(ValueError):Engine(knowledge()).run('1040 9',{})
@@ -38,3 +38,31 @@ def test_cycle():
  g.add((r,T.requires,node('D 7')))
  with pytest.raises(ValueError,match='Circular'):
   Engine(d).run('D 7',{'A proceeds':1,'A negative basis':0})
+def test_worksheet():
+ from tax_worksheet import ordinary,worksheet
+ assert ordinary(100000)==11828
+ assert worksheet(50000,1000,2000,eligible=True)['tax']==ordinary(47000)
+ assert worksheet(150000,1000,2000,eligible=True)['tax']==ordinary(147000)+450
+ with pytest.raises(ValueError):worksheet(1000,0,0)
+def test_worksheet_threshold():
+ from tax_worksheet import worksheet
+ r=worksheet(100000,10000,0,eligible=True)
+ assert r['zero']==6700 and r['fifteen']==3300
+def test_draft_gates():
+ from draft import generate,REQUIRED
+ with pytest.raises(ValueError):generate({}, {})
+ review={'scope_confirmed':True,'reviewer':'synthetic','qualified_dividend_worksheet_eligible':True}
+ with pytest.raises(ValueError):generate({},review)
+def test_draft_synthetic():
+ from draft import generate,REQUIRED
+ facts={'1040 1a':10000000,'1040 2b':100000,'1040 3a':50000,'1040 3b':60000,
+ 'DIV 2a':10000,'A proceeds':100000,'A negative basis':-80000,
+ 'D proceeds':200000,'D negative basis':-150000,'K1 ordinary':300000,'K1 guaranteed':100000}
+ review={k:{'dollars':0,'evidence':'synthetic fixture'} for k in REQUIRED}
+ review['itemized_or_standard']['dollars']=31500
+ review.update(scope_confirmed=True,reviewer='synthetic',qualified_dividend_worksheet_eligible=True,
+               verified_rental_loss_ceiling_dollars=0)
+ r=generate(facts,review)
+ assert r['fields_cents']['7a']==80000
+ assert r['fields_cents']['8']==400000
+ assert r['fields_cents']['24']>0 and not r['filing_ready']

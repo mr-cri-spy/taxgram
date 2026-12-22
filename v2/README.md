@@ -54,3 +54,28 @@ References include https://jena.apache.org/documentation/tdb2/ and https://jena.
 6. Resolve rental eligibility, tax computations and remaining form coverage with a qualified reviewer before any release.
 
 Benchmark results in benchmark.json are single local runs with Python allocation tracing enabled. They include no concurrent server load or browser rendering measurements. They do not establish enterprise capacity.
+
+## Reviewer-assisted private draft
+
+The restricted 2025 MFJ draft can compute a candidate Form 1040 using source-only
+facts, graph-derived income paths and the IRS tax table or qualified-dividends
+worksheet. It requires separately documented reviewer decisions for deductions,
+rental eligibility, credits and additional taxes. It does not independently
+determine those decisions or generate complete filing forms.
+
+Copy `review-template.json` into restricted local storage. A qualified reviewer
+must establish scope, document each decision and verify the rental loss ceiling.
+Leave unknown values blank. Zero means the reviewer has established zero.
+The worksheet eligibility assertion excludes special gain and other methods.
+
+    python generate_draft.py /private/case.zip /private/review.json /private/draft.json --confirm-distinct
+
+The output must be a new file. It is created with owner-only permissions and
+contains private financial data. Keep expected returns separate until after
+execution. Do not publish the draft or use it for filing. The review assertions
+are not independently verified by this software.
+
+The tax table is transcribed from the official 2025 Form 1040 instructions at
+https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf . The worksheet covers only
+ordinary income, qualified dividends and eligible net capital gain. The tax
+computation and all reviewer decisions require independent validation.

@@ -1,0 +1,42 @@
+{
+  "scope_confirmed": false,
+  "reviewer": "",
+  "qualified_dividend_worksheet_eligible": false,
+  "verified_rental_loss_ceiling_dollars": null,
+  "allowed_rental_loss": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "adjustments": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "itemized_or_standard": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "qbi": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "additional_deduction": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "schedule2_line3": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "credits_line19": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "schedule3_line8": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "other_taxes_line23": {
+    "dollars": null,
+    "evidence": ""
+  }
+}

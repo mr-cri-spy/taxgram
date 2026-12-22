@@ -27,7 +27,7 @@ def normalize(docs, distinct_confirmed=False):
   if len(ds)!=n or any(line not in d['facts'] for d in ds):raise ValueError('Incomplete '+kind)
   return sum(d['facts'][line]['cents'] for d in ds)
  facts={'1040 1a':total('W-2','1a',2),'1040 2b':total('1099-INT','2b',1),
-        '1040 3b':total('1099-DIV','3b',1)}
+        '1040 3a':total('1099-DIV','3a',1),'1040 3b':total('1099-DIV','3b',1)}
  div=group('1099-DIV')[0]['path'].get('DIV 2a')
  if div is None:raise ValueError('Missing dividend distribution')
  facts['DIV 2a']=div
