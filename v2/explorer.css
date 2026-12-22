@@ -57,3 +57,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;b
 .recentBlock{margin-top:25px}.recentBlock h2{margin-bottom:8px}#recentList{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.recentItem{text-align:left}
 @media(max-width:650px){.formBrowser{grid-template-columns:1fr}}
 .sourceDetail{margin:12px 0;display:grid;gap:6px}.sourceDetail>.linkButton,.sourceDetail>button{justify-self:start}.sourceDetail .scrollList{max-height:220px}
+
+.outsideTrace{opacity:.14}
+#traversalPanel .toolRow{margin:10px 0}
+#traversalOutputs,#pathInspector,#verification{display:grid;gap:5px}
+#pathInspector[hidden],#verifyField[hidden]{display:none}
+#pathInspector{max-height:260px;overflow:auto}
+.decisionCard{display:grid;align-content:start;gap:9px}
+.decisionCard textarea{font:inherit;min-height:70px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px}
+.decisionCard .insight{margin:0}
+#verification{max-height:420px;overflow:auto}
