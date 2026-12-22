@@ -1,0 +1,20 @@
+name: TaxGram V2 research checks
+on:
+  push:
+    branches: [feat/taxgram-v2-rdf-research]
+    paths: ['v2/**', '.github/workflows/taxgram-v2.yml']
+  pull_request:
+    paths: ['v2/**', '.github/workflows/taxgram-v2.yml']
+jobs:
+  research-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r v2/requirements.txt
+      - run: python -m pytest -q v2/test_engine.py --disable-warnings
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python v2/browser_smoke.py
