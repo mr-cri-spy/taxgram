@@ -2,7 +2,7 @@
 from collections import deque
 from urllib.parse import unquote
 from engine import T, KG, RDF, Engine, node
-from payroll_rules import operate
+from independent_checks import check_operation
 
 
 def traverse(projection, start, direction="backward", limit=2000):
@@ -43,20 +43,8 @@ def traverse(projection, start, direction="backward", limit=2000):
             "outputs": outputs}
 
 
-def independent_operation(op, values):
-    """Independent arithmetic checks for simple operations only."""
-    if op == "sum": return sum(values)
-    if op == "difference" and len(values) == 2: return values[0] - values[1]
-    if op == "subtract_floor" and len(values) == 2: return max(0, values[0] - values[1])
-    if op == "minimum" and values: return min(values)
-    if op == "maximum" and values: return max(values)
-    if op == "positive" and len(values) == 1: return max(0, values[0])
-    if op == "nonnegative_minimum" and values: return max(0, min(values))
-    return None
-
-
 def validate_execution(dataset, target, facts, result):
-    """Check trace structure and arithmetic. Complex methods are replayed only.
+    """Check trace structure and arithmetic. Arithmetic uses a separate implementation.
 
     This is not independent tax-law validation or a comparison to a filed return.
     """
@@ -89,14 +77,17 @@ def validate_execution(dataset, target, facts, result):
                 op = str(g.value(rule, T.operation))
                 values = [available[x] for x in inputs]
                 operands_detail = [{"field": x, "cents": v} for x, v in zip(inputs, values)]
-                checked = independent_operation(op, values)
+                checked = None
                 try:
-                    expected = checked if checked is not None else operate(op, values)
+                    checked = check_operation(op, values)
+                    if checked is None:
+                        raise ValueError("No independent check")
+                    expected = checked
                     if type(step.get("cents")) is not int or expected != step["cents"]:
                         issue = "Arithmetic mismatch"
                 except (ValueError, TypeError, IndexError):
                     issue = "Operation could not be checked"
-        state = "failed" if issue else ("arithmetic checked" if checked is not None else "replayed only")
+        state = "failed" if issue else "arithmetic checked"
         steps.append({"field": field, "rule": step.get("rule"), "source": step.get("source"),
                       "version": str(g.value(rule, T.version) or "") if rule else "",
                       "rule_status": str(g.value(rule, T.status) or "") if rule else "",
@@ -119,7 +110,7 @@ def validate_execution(dataset, target, facts, result):
     return {"target": root, "cents": result.get("cents"), "steps": steps,
             "errors": errors, "trace_consistent": not errors,
             "tax_correctness_verified": False,
-            "note": "Simple arithmetic is checked separately. Other methods are replayed using the engine. "
+            "note":  "Arithmetic is checked with a separate implementation using the shared IRS tax table. "
                     "Candidate rules and synthetic values require independent tax review."}
 
 
