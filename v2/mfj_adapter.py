@@ -3,6 +3,31 @@ import sys, io, zipfile, json, logging
 from pathlib import Path
 from engine import Engine, knowledge
 
+def source_archive(archive):
+ """Build a bounded source-only archive without reading reference PDF contents."""
+ from pathlib import PurePosixPath
+ buf=io.BytesIO()
+ with zipfile.ZipFile(archive) as src:
+  entries=[e for e in src.infolist() if not e.is_dir()]
+  if not entries or len(entries)>100 or sum(e.file_size for e in entries)>100_000_000:
+   raise ValueError('Invalid document count or archive size')
+  selected=[];names=set()
+  for e in entries:
+   path=PurePosixPath(e.filename)
+   if ('\\' in e.filename or path.is_absolute() or '..' in path.parts
+       or e.filename.casefold() in names or path.suffix.lower()!='.pdf'
+       or e.file_size>20_000_000):
+    raise ValueError('Invalid archive member')
+   names.add(e.filename.casefold())
+   roles=set(path.parts[:-1]) & {'2025-FromAccount','2025-ToAccount'}
+   if len(roles)!=1:raise ValueError('Ambiguous document role')
+   if '2025-FromAccount' in roles:selected.append(e)
+  if not selected:raise ValueError('No source documents')
+  with zipfile.ZipFile(buf,'w') as out:
+   for e in selected:out.writestr(e.filename,src.read(e))
+ buf.seek(0)
+ return buf
+
 def extract(archive):
  # PDF warnings can contain document metadata. Keep private parser logs quiet.
  logging.getLogger("pypdf").setLevel(logging.CRITICAL)
@@ -10,14 +35,7 @@ def extract(archive):
  root=Path(__file__).resolve().parents[1]
  sys.path.insert(0,str(root/'runner' if (root/'runner').exists() else root/'tools/mfj1_review'))
  from run import load
- buf=io.BytesIO()
- with zipfile.ZipFile(archive) as src, zipfile.ZipFile(buf,'w') as out:
-  for entry in src.infolist():
-   if not entry.is_dir() and '2025-FromAccount' in entry.filename.split('/')[:-1]:
-    if entry.file_size>20_000_000:raise ValueError('Oversized source')
-    out.writestr(entry.filename,src.read(entry))
- buf.seek(0)
- return list(load(buf).values())
+ return list(load(source_archive(archive)).values())
 
 def normalize(docs, distinct_confirmed=False, *, provisional=False):
  if any(d['role']!='input' for d in docs):raise ValueError('Reference documents forbidden')
