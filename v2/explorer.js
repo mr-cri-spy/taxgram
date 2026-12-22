@@ -12,6 +12,7 @@ let data={nodes:[],links:[]}, byId=new Map(), adjacent=new Map(), selected=null,
 let mode='full', view='ontology', direction='back', rootHistory=[], collapsed=new Set(), expanded=new Set();
 const relationNames={DEPENDS_ON:'Depends on',CALCULATED_BY:'Calculated by',SUPPORTED_BY:'Supported by',HAS_EVIDENCE:'Has evidence',FROM_SOURCE:'From source'};
 let enabled=new Set(Object.keys(colors)), relations=new Set(Object.keys(relationNames)), simulation=null, currentRequest=0, bounds=null;
+let traceOverlay=null, traversalRequest=0, verificationRequest=0;
 const fieldId=()=> 'https://taxgram.example/id/2025/'+encodeURIComponent($('#field').value);
 const title=n=>n?.display?.name||n?.label||'';
 const reference=n=>n?.display?.reference||n?.label||'';
@@ -47,9 +48,13 @@ function measure(points,pad=18){
 }
 function highlight(){
  let seen=pathSet(selected,direction);
- layer.selectAll('.graphnode').classed('selected',n=>n.id===selected);
- layer.selectAll('.edge').classed('hot',l=>selected && seen.has(l.source.id||l.source)&&seen.has(l.target.id||l.target));
- layer.selectAll('.treeNode').classed('selected',n=>n.data.id===selected);
+ let visited=id=>!traceOverlay||Object.hasOwn(traceOverlay.parents,id);
+ let edgeKeys=traceOverlay?new Set(traceOverlay.links.map(l=>[l.source,l.target,l.kind].join('|'))):null;
+ layer.selectAll('.graphnode').classed('selected',n=>n.id===selected).classed('outsideTrace',n=>!visited(n.id));
+ layer.selectAll('.edge').classed('hot',l=>edgeKeys
+  ?edgeKeys.has([l.source.id||l.source,l.target.id||l.target,l.kind].join('|'))
+  :selected && seen.has(l.source.id||l.source)&&seen.has(l.target.id||l.target));
+ layer.selectAll('.treeNode').classed('selected',n=>n.data.id===selected).classed('outsideTrace',n=>!visited(n.data.id));
 }
 function renderFull(){
  stop();layer.selectAll('*').remove();
@@ -88,6 +93,7 @@ function paintLabels(t){
   n.kind==='calculation'&&n.label.startsWith('1040 ')?3:n.kind==='calculation'?4:n.kind==='input'?5:6;
  let ordered=[...fullNodes].sort((a,b)=>priority(a)-priority(b)||title(a).localeCompare(title(b)));
  for(let n of ordered){
+  if(traceOverlay&&!Object.hasOwn(traceOverlay.parents,n.id))continue;
   let p=priority(n);
   if(p>3&&t.k<.9||p>4&&t.k<1.8)continue;
   let [x,y]=t.apply([n.x,n.y]),name=title(n),ref=reference(n);
@@ -173,6 +179,8 @@ function select(id,record=true){
  if(!byId.has(id))return;
  if(record)logActivity("Inspected "+title(byId.get(id)),route,id,currentScope());
  selected=id;let n=byId.get(id),detail=$('#detail');detail.replaceChildren();
+ verificationRequest++;$('#verification').replaceChildren();$('#verifyField').hidden=n.kind!=='calculation';
+ renderTraversalPath(id);
  let badge=clean('span','kind',names[n.kind]);badge.style.background=colors[n.kind];
  detail.append(badge,clean('h3','detailtitle',title(n)),clean('p','detailref',reference(n)));
  let desc=n.display?.description||({
@@ -265,7 +273,7 @@ function reveal(id){
  let r=$('#graphCanvas').getBoundingClientRect(),k=1.6;
  svg.transition().duration(300).call(zoom.transform,d3.zoomIdentity.translate(r.width/2-k*n.x,r.height/2-k*n.y).scale(k));
 }
-const routeNames={overview:'Overview',graph:'Knowledge graph',tree:'Live tree',forms:'Forms & schedules',case:'Case workspace',trace:'Calculation trace',sources:'IRS source library',activity:'Activity history',admin:'Administration'};
+const routeNames={overview:'Overview',graph:'Knowledge graph',tree:'Live tree',forms:'Forms & schedules',case:'Case workspace',trace:'Calculation trace',decisions:'Preparer decisions',sources:'IRS source library',activity:'Activity history',admin:'Administration'};
 const graphRoutes=new Set(['graph','tree','case','trace']);
 const scopes=new Set(['knowledge','case','trace']);
 let route='overview', knowledgeData=null, knowledgePromise=null, navRequest=0, activeForm='Form 1040', activeSource=null;
@@ -319,6 +327,7 @@ const graphDescriptions={
 };
 async function navigate(){
  let req=++navRequest,{name,params}=parseRoute();
+ clearTraversal();
  route=name;
  let field=params.get('field');if(field&&[...$('#field').options].some(o=>o.value===field))$('#field').value=field;
  document.querySelectorAll('[data-route]').forEach(a=>{
@@ -326,7 +335,7 @@ async function navigate(){
   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  });
  $('#crumbCurrent').textContent=routeNames[route];
- for(let id of ['overview','graph','forms','sources','activity','admin']){
+ for(let id of ['overview','graph','forms','sources','activity','admin','decisions']){
   let show=id==='graph'?graphRoutes.has(route):id===route;
   $('#'+id+'Page').hidden=!show
  }
@@ -340,6 +349,7 @@ async function navigate(){
   if(route==='sources'){stop();activeSource=params.get('node');renderSources();logActivity('Opened source library');return}
   if(route==='activity'){stop();renderActivity();return}
   if(route==='admin'){stop();renderAdmin();logActivity('Opened administration');return}
+  if(route==='decisions'){stop();await renderDecisions();logActivity('Opened preparer decisions');return}
   let scope=params.get('scope');
   if(!scopes.has(scope))scope=route==='case'?'case':route==='trace'?'trace':'knowledge';
   if(route==='case')scope='case';if(route==='trace')scope='trace';
@@ -444,7 +454,8 @@ function sourceGroups(){
 function renderOverview(){
  if(!knowledgeData)return;
  let nodes=knowledgeData.nodes,metrics=$('#overviewMetrics');metrics.replaceChildren(
-  metric(nodes.length,'Graph nodes'),metric(knowledgeData.links.length,'Relationships'),
+  metric(nodes.length,'Graph nodes'),metric(nodes.filter(n=>['input','calculation'].includes(n.kind)&&/^(1040|Sch 1|A|D|E|SE|8949|8959|8960|8995) [0-9]+[a-z]?$/.test(n.label)).length,'Form line nodes'),
+  metric(knowledgeData.links.length,'Relationships'),
   metric(nodes.filter(n=>n.kind==='rule').length,'Candidate rules'),metric(sourceGroups().length,'IRS publications referenced'));
  let recent=$('#recentList');recent.replaceChildren();
  for(let item of activity.filter(a=>a.route!=='overview'&&routeNames[a.route]).slice(0,4)){
@@ -573,4 +584,5 @@ $('#search').oninput=async e=>{
 $('#search').onkeydown=e=>{if(e.key==='Escape'){$('#matches').hidden=true;$('#search').blur()}};
 document.addEventListener('click',e=>{if(!e.target.closest('.globalSearch'))$('#matches').hidden=true});
 window.addEventListener('hashchange',navigate);
+initLineageUI();
 navigate();

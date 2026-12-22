@@ -82,6 +82,8 @@ def rule(field:str):
  return {'rule':str(r),'metadata':[[str(p),str(o)] for p,o in g.predicate_objects(r)]}
 
 from explorer import Explorer
+from lineage import traverse, explain_field
+from decisions import review_prompts, relevant_decisions
 explorer = Explorer(d, SYNTHETIC, TARGETS)
 
 @app.get('/explore')
@@ -89,7 +91,43 @@ def explore(scope:Literal['knowledge','case','trace']='knowledge',field:str='104
  try:return explorer.project(scope,field)
  except ValueError as exc:raise HTTPException(400,str(exc))
 
+@app.get('/traverse')
+def traverse_graph(start:str, direction:Literal['forward','backward','both']='backward',
+                   scope:Literal['knowledge','case','trace']='case',field:str='1040 9'):
+ try:
+  projection=explorer.project(scope,field)
+  result=traverse(projection,start,direction)
+  result['decisions']=relevant_decisions(result['parents'],SYNTHETIC)
+  return result
+ except ValueError as exc:raise HTTPException(400,str(exc))
+
+@app.get('/verify')
+def verify_graph_field(identifier:str):
+ # The public endpoint only executes the fixed synthetic case.
+ try:
+  result=explain_field(d,identifier,SYNTHETIC)
+  projection=explorer.project('case')
+  nodes={n['id']:n for n in projection['nodes']}
+  used={i for step in result['steps'] for i in step['inputs']}
+  evidence=[]
+  for edge in projection['links']:
+   if edge['kind']=='HAS_EVIDENCE' and edge['source'] in used:
+    fact=nodes[edge['target']]
+    sources=[e['target'] for e in projection['links']
+             if e['kind']=='FROM_SOURCE' and e['source']==fact['id']]
+    evidence.append({'concept':edge['source'],'fact':fact['id'],
+                     'cents':fact['meta'].get('cents'),'sources':sources})
+  result['evidence']=evidence
+  return result
+ except ValueError as exc:raise HTTPException(400,str(exc))
+
+@app.get('/decisions')
+def decision_catalog():
+ return {'decisions':review_prompts(SYNTHETIC),'scope':'2025 MFJ research prompts','synthetic':True}
+
 @app.get('/explorer.js')
 def explorer_js():return FileResponse(root/'explorer.js',media_type='application/javascript')
+@app.get('/lineage-ui.js')
+def lineage_js():return FileResponse(root/'lineage-ui.js',media_type='application/javascript')
 @app.get('/explorer.css')
 def explorer_css():return FileResponse(root/'explorer.css',media_type='text/css')

@@ -17,6 +17,7 @@
    <a href="#forms" data-route="forms">Forms & schedules</a>
    <a href="#case" data-route="case">Case workspace</a>
    <a href="#trace" data-route="trace">Calculation trace</a>
+   <a href="#decisions" data-route="decisions">Preparer decisions</a>
    <div class="eyebrow navLabel">Library & activity</div>
    <a href="#sources" data-route="sources">IRS source library</a>
    <a href="#activity" data-route="activity">Activity history</a>
@@ -34,6 +35,7 @@
     <div class="heroActions"><button class="primary" data-go="graph">Open knowledge graph</button><button data-go="trace">Explore a calculation</button></div>
    </div>
    <div class="metrics" id="overviewMetrics"></div>
+   <p class="muted">Counts describe this bounded 2025 MFJ research graph. Nodes include fields, concepts, rules and citations. They do not represent every IRS form or field.</p>
    <div class="eyebrow">Guided workflow</div><h2>Start with a field</h2>
    <div class="cardGrid">
     <button class="journey" data-go="graph"><span>01 · Discover</span><strong>Knowledge graph</strong><small>See fields, rules and sources together.</small></button>
@@ -64,14 +66,31 @@
        <div><div class="eyebrow">Relationships</div><div id="relationfilters"></div></div></div></details>
      </div>
      <details id="contextPanel" class="contextPanel" hidden><summary id="contextTitle"></summary><div id="contextList"></div></details>
+     <details id="traversalPanel" class="contextPanel"><summary>Explore a path</summary>
+      <p class="muted">Start at the selected node. Forward follows impact toward outputs. Backward follows dependencies and sources.</p>
+      <div class="toolRow"><label>Direction <select id="traverseDirection">
+       <option value="forward">Forward impact</option><option value="backward">Backward dependencies</option><option value="both">Both directions</option>
+      </select></label><button id="runTraversal" class="primary">Trace from selected</button><button id="clearTraversal">Clear</button></div>
+      <p id="traversalStatus" class="muted" aria-live="polite">Select a node, then trace its connections.</p>
+      <div id="traversalOutputs" class="scrollList"></div>
+     </details>
      <div class="canvas"><svg id="graphCanvas" aria-label="Interactive knowledge graph"></svg><div class="hint">Drag to pan · Scroll to zoom · Select a node</div></div>
      <div class="status" id="status" aria-live="polite"></div><div class="legend" id="legend"></div>
     </div>
     <aside class="inspector"><div class="eyebrow">Selected item</div><h2>Field inspector</h2>
      <div id="detail"><p class="muted">Select a field to understand its connections.</p></div>
      <div class="actions"><button id="back">Dependencies</button><button id="forward">Impact</button><button id="focus">Open as tree</button></div>
+     <div id="pathInspector" class="insight" hidden></div>
+     <button id="verifyField" class="primary" hidden>Check output trace</button>
+     <div id="verification" aria-live="polite"></div>
     </aside>
    </div>
+  </section>
+  <section id="decisionsPage" class="page" hidden>
+   <div class="pageHeading"><div><div class="eyebrow">Human review</div><h1>Preparer decisions</h1>
+    <p class="muted">Review questions, evidence and possible implications for the MFJ research model.</p></div></div>
+   <div class="notice">Synthetic research only. Choices saved here are session notes. They do not approve a tax position or change calculations.</div>
+   <div id="decisionList" class="listGrid"></div>
   </section>
   <section id="formsPage" class="page" hidden>
    <div class="pageHeading"><div><div class="eyebrow">Tax model</div><h1>Forms & schedules</h1>
@@ -104,5 +123,5 @@
   </section>
  </main>
 </div>
-<script src="/d3.min.js"></script><script src="/explorer.js"></script>
+<script src="/d3.min.js"></script><script src="/lineage-ui.js"></script><script src="/explorer.js"></script>
 </body></html>
