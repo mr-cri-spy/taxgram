@@ -30,9 +30,9 @@ inventory. Citation nodes can refer to different pages of one publication.
 ## What the check proves
 
 The trace check compares the execution against the graph's dependency closure,
-operand order, rule and source identity. Simple arithmetic is checked with a
-separate implementation. Other operations are replayed by the engine and
-marked as such. This establishes limited trace consistency, not legal
+operand order, rule and source identity. Arithmetic is checked with a
+separate implementation, including the restricted tax worksheet. Both
+implementations use the same IRS tax table data. This establishes limited trace consistency, not legal
 correctness. Candidate rules and synthetic evidence remain unapproved.
 
 The separate offline reference comparator checks mapped Form 1040 numeric
