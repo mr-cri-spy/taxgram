@@ -59,6 +59,8 @@ loss. QBI classification and the allocable part of the SE deduction require
 review. Schedule A category amounts must already satisfy their individual
 eligibility and limits. The MAGI paths assume no foreign-income adjustments.
 Other taxes and payments must exclude amounts calculated by the graph.
+The payment lines require separate reviewed amounts, including any additional
+Medicare withholding in other withholding.
 The assertions are not authenticated or independently verified by software.
 
     python generate_extended.py /private/case.zip /private/review.json /private/draft.json --confirm-distinct
@@ -94,3 +96,22 @@ Oxigraph and GraphDB remain server options for evaluation. The included
 benchmark measures a single local process with allocation tracing and does not
 establish concurrent or enterprise performance. No production deployment or
 filing compliance is claimed.
+
+## Check readiness
+
+    python preflight.py /private/case.zip --review /private/review.json
+
+Add `--confirm-distinct` only after confirming the source records. The
+preflight reports missing assertions and documented amounts without exposing
+financial values. Passing it does not verify eligibility.
+
+## Compare a frozen draft
+
+After generating a private draft, compare it separately with the reference
+return. The comparator checks source hashes and never calls the tax engine.
+
+    python validate_draft.py /private/draft.json /private/case.zip --private-report /private/comparison.json
+
+The console shows field statuses only. Blank reference fields remain unpaired.
+The private report contains financial amounts. A match does not establish
+eligibility or filing readiness.

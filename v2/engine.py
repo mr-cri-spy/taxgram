@@ -93,7 +93,12 @@ class Engine:
  def __init__(self,dataset,year=2025,status='MFJ'):
   self.g=dataset.graph(KG);self.year=year;self.status=status
  def run(self,target,facts):
-  # Facts are normalized, reviewed source concepts only. Outputs cannot override rules.
+  # Facts are normalized source concepts only. Outputs cannot override rules.
+  if self.year!=2025 or self.status!='MFJ':
+   raise ValueError('Unsupported tax year or filing status')
+  all_outputs=set(self.g.objects(None,T.output))
+  all_inputs=set(self.g.objects(None,T.requires))
+  if node('1040 25a') not in all_outputs:all_inputs.add(node('1040 25a'))
   rules={}
   for r in self.g.subjects(RDF.type,T.TaxRule):
    if int(self.g.value(r,T.year))!=self.year or self.status!='MFJ':continue
@@ -109,10 +114,12 @@ class Engine:
     raise ValueError('Invalid or duplicate rule operands')
    if out in rules:raise ValueError('Ambiguous rule output')
    rules[out]=(r,ordered)
+  if node(target) not in rules:raise ValueError('Unsupported calculation target: '+target)
   vals={};trace=[];active=set()
   for k,v in facts.items():
    n=node(k)
-   if n in rules:raise ValueError('Derived field supplied as input: '+k)
+   if n in all_outputs:raise ValueError('Derived field supplied as input: '+k)
+   if n not in all_inputs:raise ValueError('Unknown input concept: '+k)
    if type(v) is not int:raise ValueError('Integer cents required')
    vals[n]=v
   def visit(n):

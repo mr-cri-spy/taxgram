@@ -27,10 +27,6 @@
     "dollars": null,
     "evidence": ""
   },
-  "other_payments": {
-    "dollars": null,
-    "evidence": ""
-  },
   "basis_capacity": {
     "dollars": null,
     "evidence": ""
@@ -80,5 +76,37 @@
   "qbi_scope_confirmed": false,
   "rental_is_qbi": null,
   "deduction_scope_confirmed": false,
-  "standard_age_blind_count": null
+  "standard_age_blind_count": null,
+  "withholding_1099": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "other_withholding": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "estimated_payments": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "eic": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "actc": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "education_credit": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "adoption_credit": {
+    "dollars": null,
+    "evidence": ""
+  },
+  "schedule3_line15": {
+    "dollars": null,
+    "evidence": ""
+  }
 }

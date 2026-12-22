@@ -2,7 +2,7 @@
 
 ## Verified locally
 
-- 21 V2 tests passed.
+- 25 V2 tests passed.
 - 63 existing non-browser tests passed.
 - 13 existing runner tests passed with the private case archive.
 - The source-only Form 1040 capital gain candidate matched the reference.
@@ -11,12 +11,14 @@
   scope assertions.
 - The persisted RDF graph matches the graph builder and ordered operands
   survive serialization.
+- Input overrides and unsupported years are rejected.
+- A separate frozen-draft comparator checks 2025 form fields and source hashes.
 - Synthetic draft, rental limitation, QBI threshold, deduction limit, graph
   view and report escaping checks passed.
 
-The browser smoke test is configured in GitHub Actions. Local browser execution
-was unavailable because the Chromium binary was missing. Graph view data and
-JavaScript syntax were checked.
+The browser smoke test passed in the previous GitHub Actions run. The latest
+commit must pass its own workflow. Local Chromium was unavailable. Graph view
+data and JavaScript syntax were checked.
 
 ## Outstanding acceptance
 
@@ -32,3 +34,8 @@ Complete official form rendering, automatic coverage of remaining credits and
 adjustments, authenticated tenant isolation, transactional graph storage,
 comparative server benchmarks and production security review remain open.
 No staging or production deployment has been made.
+
+The frozen-draft comparator was exercised with synthetic candidates against the
+private reference reader. This checks parsing and pairing only. It is not an
+independent full-return match. The preflight reports outstanding review
+assertions without reading reference returns.

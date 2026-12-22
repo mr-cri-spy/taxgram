@@ -60,9 +60,23 @@ def generate_extended(facts, payroll, review, rental):
  result=generate(facts,adjusted)
  withholding=facts.get('1040 25a')
  if type(withholding) is not int or withholding<0:raise ValueError('Missing W-2 withholding')
- payments=withholding+amount('other_payments')
+ payment_inputs={'1040 25a':withholding,
+  'Reviewed 1099 withholding':amount('withholding_1099'),
+  'Reviewed other withholding':amount('other_withholding'),
+  'Reviewed estimated payments':amount('estimated_payments'),
+  'Reviewed EIC':amount('eic'),'Reviewed ACTC':amount('actc'),
+  'Reviewed education credit':amount('education_credit'),
+  'Reviewed adoption credit':amount('adoption_credit'),
+  'Reviewed Schedule 3 line 15':amount('schedule3_line15')}
+ payments=calc('1040 33',payment_inputs)
  tax=result['fields_cents']['24']
- result['fields_cents'].update({'25a':withholding,'33':payments,'34':max(0,payments-tax),'37':max(0,tax-payments)})
+ from urllib.parse import unquote
+ payment_fields={}
+ for step in extra:
+  label=unquote(step['field'].split('/')[-1])
+  if label.startswith('1040 '):payment_fields[label[5:]]=step['cents']
+ result['fields_cents'].update(payment_fields)
+ result['fields_cents'].update({'25a':withholding,'34':max(0,payments-tax),'37':max(0,tax-payments)})
  result['supporting_fields_cents']={'Rental allowed':loss,'Deduction choice':deduction,'8995 15':qbi,'SE 12':se,'SE 13':half,'8959 18':med,'8960 17':niit}
  result['trace']=extra+result['trace']
  from urllib.parse import unquote

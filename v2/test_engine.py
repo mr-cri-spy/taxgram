@@ -89,7 +89,7 @@ def test_extended_draft():
  'K1 ordinary':300000,'K1 guaranteed':100000}
  payroll={'Active spouse SS wages':5000000,'Medicare wages':26000000,'SE eligible earnings':1000000}
  review={k:{'dollars':0,'evidence':'synthetic'} for k in REQUIRED}
- for k in ('other_adjustments','other_taxes_excluding_se_medniit','net_investment_income','other_payments','basis_capacity','at_risk_capacity','passive_income','qbi_other_allocable_deductions','qbi_allocable_se_deduction','medical_expenses','salt_paid','mortgage_deduction','charity_deduction','other_itemized'):
+ for k in ('other_adjustments','other_taxes_excluding_se_medniit','net_investment_income','other_payments','basis_capacity','at_risk_capacity','passive_income','qbi_other_allocable_deductions','qbi_allocable_se_deduction','withholding_1099','other_withholding','estimated_payments','eic','actc','education_credit','adoption_credit','schedule3_line15','medical_expenses','salt_paid','mortgage_deduction','charity_deduction','other_itemized'):
   review[k]={'dollars':0,'evidence':'synthetic'}
  review['itemized_or_standard']['dollars']=31500
  review.update(scope_confirmed=True,reviewer='synthetic',qualified_dividend_worksheet_eligible=True,
@@ -145,3 +145,43 @@ def test_report_escapes():
  from render_draft import render
  html=render({'fields_cents':{'<script>':100},'trace':[]})
  assert '<script>' not in html and '&lt;script&gt;' in html
+
+def test_untrusted_fact_overrides():
+ with pytest.raises(ValueError):Engine(knowledge(),2026).run('1040 7a',{'1040 7a':100})
+ with pytest.raises(ValueError):Engine(knowledge()).run('bogus',{'bogus':100})
+ with pytest.raises(ValueError):Engine(knowledge()).run('1040 7a',{'unrecognized':100})
+ with pytest.raises(ValueError):Engine(knowledge()).run('1040 7a',{'1040 16':100})
+
+def test_reference_comparison_is_separate():
+ from validate_draft import compare_fields
+ rows=compare_fields({'1a':10000,'16':20000,'24':0},
+                     {'f1_47[0]':'100','f2_08[0]':'199','f2_16[0]':''})
+ assert [rows[k]['status'] for k in ('1a','16','24')]==['match','difference','unpaired']
+ with pytest.raises(ValueError):compare_fields({'unknown':0},{})
+
+def test_all_tax_table_rows_against_brackets():
+ from tax_worksheet import TABLE,rounded
+ from decimal import Decimal
+ for row in TABLE:
+  lo,hi,t=map(int,(row['lower'],row['upper'],row['tax']))
+  x=(Decimal(lo)+Decimal(hi))/2
+  tax=min(x,Decimal(23850))*Decimal('.10')+max(Decimal(0),min(x,Decimal(96950))-23850)*Decimal('.12')+max(Decimal(0),x-96950)*Decimal('.22')
+  assert rounded(tax)==t
+
+def test_extended_payment_breakdown():
+ from extended_draft import generate_extended
+ from draft import REQUIRED
+ facts={'1040 1a':10000000,'1040 25a':1000000,'1040 2b':100000,
+ '1040 3a':50000,'1040 3b':60000,'DIV 2a':10000,'A proceeds':100000,
+ 'A negative basis':-80000,'D proceeds':200000,'D negative basis':-150000,
+ 'K1 ordinary':300000,'K1 guaranteed':100000}
+ payroll={'Active spouse SS wages':5000000,'Medicare wages':26000000,'SE eligible earnings':1000000}
+ keys=set(REQUIRED)|set('other_adjustments other_taxes_excluding_se_medniit net_investment_income basis_capacity at_risk_capacity passive_income qbi_other_allocable_deductions qbi_allocable_se_deduction medical_expenses salt_paid mortgage_deduction charity_deduction other_itemized withholding_1099 other_withholding estimated_payments eic actc education_credit adoption_credit schedule3_line15'.split())
+ review={k:{'dollars':0,'evidence':'synthetic'} for k in keys}
+ for k,n in [('withholding_1099',10),('other_withholding',20),('estimated_payments',30),('eic',40),('actc',50)]:
+  review[k]['dollars']=n
+ review.update(scope_confirmed=True,reviewer='synthetic',qualified_dividend_worksheet_eligible=True,
+ payroll_scope_confirmed=True,niit_scope_confirmed=True,rental_scope_confirmed=True,
+ qbi_scope_confirmed=True,rental_is_qbi=False,deduction_scope_confirmed=True,standard_age_blind_count=0)
+ f=generate_extended(facts,payroll,review,{'Rental reported loss':100000})['fields_cents']
+ assert f['25d']==1003000 and f['32']==9000 and f['33']==1015000

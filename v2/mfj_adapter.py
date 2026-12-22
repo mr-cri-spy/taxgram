@@ -1,9 +1,11 @@
 """Offline candidate extraction. Original documents remain local. No reference values enter execution."""
-import sys, io, zipfile, json
+import sys, io, zipfile, json, logging
 from pathlib import Path
 from engine import Engine, knowledge
 
 def extract(archive):
+ # PDF warnings can contain document metadata. Keep private parser logs quiet.
+ logging.getLogger("pypdf").setLevel(logging.CRITICAL)
  # Only source files are passed to the existing parser.
  root=Path(__file__).resolve().parents[1]
  sys.path.insert(0,str(root/'runner' if (root/'runner').exists() else root/'tools/mfj1_review'))

@@ -16,6 +16,7 @@ def main():
   payroll=payroll_facts(docs,review.get('payroll_scope_confirmed') is True)
   result=generate_extended(facts,payroll,review,rental_facts(docs))
   result['input_evidence']=evidence_index(docs)
+  result['source_manifest']=sorted(d['digest'] for d in docs)
   fd=os.open(a.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
   with os.fdopen(fd,'w') as f:json.dump(result,f,indent=2)
   print('Private draft written.')
