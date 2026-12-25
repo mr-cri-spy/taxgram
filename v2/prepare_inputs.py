@@ -31,10 +31,20 @@ def prepare(archive):
     graph = dataset.graph(KG)
     engine = Engine(dataset)
     with zipfile.ZipFile(archive) as z:
+        members = [m for m in z.infolist() if not m.is_dir()]
+        if not members or len(members) > 100 or sum(m.file_size for m in members) > 100_000_000:
+            raise ValueError('Empty or oversized source archive')
+        if len({m.filename for m in members}) != len(members):
+            raise ValueError('Duplicate source archive paths')
         for member in z.infolist():
             if member.is_dir():
                 continue
-            folders = member.filename.split('/')[:-1]
+            parts = member.filename.split('/')
+            if (member.file_size > 20_000_000 or not member.filename.lower().endswith('.pdf')
+                    or any(p in ('', '.', '..') for p in parts) or '\\' in member.filename
+                    or member.flag_bits & 1):
+                raise ValueError('Invalid source PDF archive member')
+            folders = parts[:-1]
             if folders.count('2025-FromAccount') != 1 or any(
                     'toaccount' in part.lower() for part in folders):
                 raise ValueError('Supply only the 2025-FromAccount folder')
