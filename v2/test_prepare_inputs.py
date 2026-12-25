@@ -34,3 +34,16 @@ def test_partial_pdf_omits_missing_fields():
 def test_no_silent_fractional_rounding():
     with pytest.raises(ValueError,match='Whole-dollar'):
         prep.render(dict(fields={'1040 1a':12345},rendered={}))
+
+
+@pytest.mark.parametrize("names", [[], ["2025-FromAccount/a.txt"],
+    ["2025-FromAccount/../a.pdf"], ["2025-FromAccount/a.pdf"] * 2,
+    [f"2025-FromAccount/{i}.pdf" for i in range(101)]])
+def test_invalid_archive_rejected_before_extraction(monkeypatch, names):
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, 'w') as archive:
+        for name in names:
+            archive.writestr(name, b'not parsed')
+    monkeypatch.setattr(prep, 'extract', lambda _: pytest.fail('Parser called'))
+    with pytest.raises(ValueError):
+        prep.prepare(data)
