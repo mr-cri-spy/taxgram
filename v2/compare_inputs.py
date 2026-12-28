@@ -40,14 +40,30 @@ def compare(folder, reference):
                     if form in found:
                         raise ValueError('Ambiguous reference form')
                     found[form] = pdf.get_form_text_fields() or {}
-    rows = {}
-    for form,keys in report['rendered'].items():
-        for key in keys:
-            slot = MAP[form][1][key]
-            amount = cents(found.get(form,{}).get(slot+'[0]'))
-            rows[key] = 'unpaired' if amount is None else (
-                'match' if amount == report['fields'][key] else 'difference')
+    rows = compare_mapped(report, found)
     return dict(fields=rows, full_return_validated=False)
+
+
+def compare_mapped(report, found):
+    rows = {}
+    for form, keys in report['rendered'].items():
+        mapping = MAP.get(form, ('', {}))[1]
+        for key in keys:
+            slot = mapping.get(key)
+            if slot is None:
+                rows[key] = 'unsupported_mapping'
+                continue
+            raw = found.get(form, {}).get(slot + '[0]')
+            amount = cents(raw)
+            rows[key] = ('unpaired' if raw is None or not str(raw).strip() else
+                         'invalid_reference' if amount is None else
+                         'match' if amount == report['fields'][key] else 'difference')
+    for form, widgets in found.items():
+        for key, slot in MAP[form][1].items():
+            raw = widgets.get(slot + '[0]')
+            if key not in rows and raw is not None and str(raw).strip():
+                rows[key] = 'missing_candidate'
+    return rows
 
 
 if __name__ == '__main__':
