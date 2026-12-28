@@ -26,3 +26,23 @@ requirements. Confirm dates, ownership, eligibility and the complete inventory
 before relying on any figure. The second arithmetic implementation shares the
 same assumptions. Professional rule approval, tenant access controls, isolated
 parsing of untrusted files, and complete return validation are outstanding.
+
+## Reviewer-assisted execution
+
+Create a private review template from the exact input archive:
+
+    python review_manifest.py /private/inputs.zip /private/decisions.json
+
+A qualified preparer must fill the decisions using current source evidence, not
+reference returns. Do not fill unknown values with zero. Save the reviewer
+identity and retain the source manifest unchanged. Then run:
+
+    python prepare_inputs.py /private/inputs.zip /private/run02 --review /private/decisions.json
+
+The reviewed path reuses the bounded rental, deduction, payroll, QBI, tax and
+payment calculation rules. Every graph step is checked independently for
+arithmetic agreement and the report contains candidate form selection and
+reviewed decisions. The rendered PDF remains incomplete and not for filing;
+not every selected form has a mapped layout. The separate comparator flags
+unmapped rendered fields and mapped reference fields omitted by the draft.
+The reviewer decisions are local attestations, not authenticated approvals.

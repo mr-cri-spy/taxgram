@@ -2,7 +2,7 @@
 from engine import Engine, knowledge
 from draft import generate
 
-def generate_extended(facts, payroll, review, rental):
+def generate_extended(facts, payroll, review, rental, *, engine_factory=Engine):
  if review.get('payroll_scope_confirmed') is not True:
   raise ValueError('Verify payroll ownership and Schedule SE scope')
  if review.get('rental_scope_confirmed') is not True:
@@ -18,7 +18,7 @@ def generate_extended(facts, payroll, review, rental):
   if type(v.get('dollars')) is not int or v['dollars']<0 or not v.get('evidence'):
    raise ValueError('Missing reviewed decision: '+k)
   return v['dollars']*100
- e=Engine(knowledge());extra=[]
+ e=engine_factory(knowledge());extra=[]
  def calc(k,fs):
   r=e.run(k,fs);extra.extend(r['trace']);return r['cents']
  se=calc('SE 12',payroll);half=calc('SE 13',payroll)
@@ -57,7 +57,7 @@ def generate_extended(facts, payroll, review, rental):
  adjusted['verified_rental_loss_ceiling_dollars']=rental['Rental reported loss']//100
  adjusted['adjustments']={'dollars':(amount('other_adjustments')+half)//100,'evidence':'Reviewed adjustments plus Schedule SE line 13'}
  adjusted['other_taxes_line23']={'dollars':(amount('other_taxes_excluding_se_medniit')+se+med+niit)//100,'evidence':'Reviewed other taxes plus SE, 8959 and 8960'}
- result=generate(facts,adjusted)
+ result=generate(facts,adjusted,engine_factory=engine_factory)
  withholding=facts.get('1040 25a')
  if type(withholding) is not int or withholding<0:raise ValueError('Missing W-2 withholding')
  payment_inputs={'1040 25a':withholding,

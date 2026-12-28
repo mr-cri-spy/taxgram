@@ -5,7 +5,7 @@ from tax_worksheet import worksheet
 REQUIRED=('allowed_rental_loss','adjustments','itemized_or_standard','qbi','additional_deduction',
           'schedule2_line3','credits_line19','schedule3_line8','other_taxes_line23')
 
-def generate(facts, review):
+def generate(facts, review, *, engine_factory=Engine):
  if review.get('scope_confirmed') is not True or not review.get('reviewer'):
   raise ValueError('Document scope and reviewer before generating a draft')
  if review.get('qualified_dividend_worksheet_eligible') is not True:
@@ -20,7 +20,7 @@ def generate(facts, review):
  if type(ceiling) is not int or amounts['allowed_rental_loss']>ceiling*100:
   raise ValueError('Verify rental loss ceiling')
  if facts['1040 3a']>facts['1040 3b']:raise ValueError('Invalid qualified dividends')
- e=Engine(knowledge())
+ e=engine_factory(knowledge())
  f=dict(facts)
  f.update({'Allowed rental':-amounts['allowed_rental_loss'],
            'Reviewed adjustments':amounts['adjustments'],
