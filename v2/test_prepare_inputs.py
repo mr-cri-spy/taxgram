@@ -47,3 +47,94 @@ def test_invalid_archive_rejected_before_extraction(monkeypatch, names):
     monkeypatch.setattr(prep, 'extract', lambda _: pytest.fail('Parser called'))
     with pytest.raises(ValueError):
         prep.prepare(data)
+
+
+def synthetic_docs():
+    def doc(i, form, *, facts=None, path=None, payroll=None):
+        return dict(role='input', digest=f'{i:064x}', revision=i, form=form,
+                    identity_known=True, facts={k: {'cents': v} for k,v in (facts or {}).items()},
+                    path=path or {}, payroll=payroll or {})
+    return [
+        doc(1, 'W-2', facts={'1a':5000000,'25a':250000},
+            payroll={'ss':5000000,'med':5000000,'prior_owner':[]}),
+        doc(2, 'W-2', facts={'1a':5000000,'25a':250000},
+            payroll={'ss':5000000,'med':5000000,'prior_owner':[]}),
+        doc(3, '1099-INT', facts={'2b':100000}),
+        doc(4, '1099-DIV', facts={'3a':50000,'3b':60000}, path={'DIV 2a':10000}),
+        doc(5, 'FORM 1099-B', path={'code':'A','supported':True,'proceeds':100000,'basis':80000}),
+        doc(6, 'FORM 1099-B', path={'code':'D','supported':True,'proceeds':200000,'basis':150000}),
+        doc(7, 'SCHEDULE K-1', path={'1':300000,'4c':100000,'2':0},
+            payroll={'se':100000,'prior_owner':[1]}),
+        doc(8, 'SCHEDULE K-1', path={'1':0,'4c':0,'2':-100000},
+            payroll={'se':0,'prior_owner':[2]}),
+    ]
+
+
+def source_zip():
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, 'w') as archive:
+        archive.writestr('2025-FromAccount/synthetic.pdf', b'fixture extraction stub')
+    return data
+
+
+def synthetic_review(docs):
+    import json
+    from pathlib import Path
+    review = json.loads(Path(prep.ROOT / 'extended-review-template.json').read_text())
+    for key, value in review.items():
+        if isinstance(value, dict):
+            value.update(dollars=0, evidence='Invented test evidence only')
+        elif type(value) is bool:
+            review[key] = True
+    review.update(reviewer='Synthetic reviewer', source_manifest=source_manifest(docs),
+                  rental_is_qbi=False, standard_age_blind_count=0)
+    review['qbi_allocable_se_deduction']['dollars'] = 71
+    return review
+
+
+def test_reviewed_source_execution_generates_draft(monkeypatch):
+    docs = synthetic_docs()
+    monkeypatch.setattr(prep, 'extract', lambda _: docs)
+    report = prep.prepare(source_zip(), review=synthetic_review(docs))
+    assert report['filing_ready'] is False
+    assert report['status'] == 'reviewer-assisted draft'
+    assert report['fields']['1040 9'] == 10640000
+    assert report['fields']['1040 10'] == 7100
+    assert report['fields']['1040 11a'] == 10632900
+    assert report['fields']['1040 33'] == 500000
+    assert report['fields']['1040 37'] == max(0, report['fields']['1040 24'] - 500000)
+    assert all(step['arithmetic_checked'] for step in report['reviewed_trace'])
+    assert '1040' in report['candidate_required_forms']
+    assert '1040 9' not in report['holds']
+    assert 'return' in report['holds']
+    pdf = PdfReader(io.BytesIO(prep.render(report)))
+    assert '106,400' in pdf.pages[0].extract_text()
+    assert all('DO NOT FILE' in page.extract_text() for page in pdf.pages)
+
+
+def test_stale_review_rejected_before_normalization(monkeypatch):
+    docs = synthetic_docs()
+    review = synthetic_review(docs)
+    review['source_manifest'] = ['f'*64]
+    monkeypatch.setattr(prep, 'extract', lambda _: docs)
+    monkeypatch.setattr(prep, 'normalize', lambda *a, **kw: pytest.fail('Normalized stale review'))
+    with pytest.raises(ValueError, match='stale'):
+        prep.prepare(source_zip(), review=review)
+
+
+def test_missing_reviewed_decision_is_not_zero(monkeypatch):
+    docs = synthetic_docs()
+    review = synthetic_review(docs)
+    review['medical_expenses']['dollars'] = None
+    monkeypatch.setattr(prep, 'extract', lambda _: docs)
+    with pytest.raises(ValueError, match='medical_expenses'):
+        prep.prepare(source_zip(), review=review)
+
+
+def test_comparator_flags_missing_and_unmapped_fields():
+    from compare_inputs import compare_mapped
+    report = {'rendered': {'f1040': ['1040 1a'], 'f8995': ['8995 15']},
+              'fields': {'1040 1a': 10000, '8995 15': 200}}
+    rows = compare_mapped(report, {'f1040': {'f1_47[0]': '100', 'f1_59[0]': '0'}})
+    assert rows == {'1040 1a':'match', '8995 15':'unsupported_mapping',
+                    '1040 2b':'missing_candidate'}
