@@ -13,7 +13,9 @@ from pypdf import PdfReader, PdfWriter
 from engine import Engine, KG, T, knowledge, node
 from form_pdf import FORMS, SLOTS_1040, OTHER_SLOTS, page_with_values
 from independent_checks import check_operation
-from mfj_adapter import extract, normalize, payroll_facts, evidence_index
+from mfj_adapter import extract, normalize, payroll_facts, rental_facts, evidence_index
+from review_manifest import validate_binding
+from extended_draft import generate_extended
 from review_packet import packet
 from rdflib import URIRef
 
@@ -26,10 +28,29 @@ def label(uri):
     return unquote(str(uri).rsplit('/', 1)[-1])
 
 
-def prepare(archive):
+class CheckedEngine(Engine):
+    """Independently check every step using only this run's starting facts."""
+    def run(self, target, facts):
+        result = super().run(target, facts)
+        values = {str(node(k)): v for k, v in facts.items()}
+        for step in result['trace']:
+            rule = URIRef(step['rule'])
+            op = str(self.g.value(rule, T.operation))
+            operands = [values[x] for x in step['inputs']]
+            if check_operation(op, operands) != step['cents']:
+                raise ValueError('Arithmetic disagreement')
+            values[step['field']] = step['cents']
+            step.update(operation=op, operand_cents=operands, arithmetic_checked=True,
+                        version=str(self.g.value(rule, T.version)),
+                        valid_from=str(self.g.value(rule, T.validFrom)),
+                        valid_to_exclusive=str(self.g.value(rule, T.validTo)))
+        return result
+
+
+def prepare(archive, review=None):
     dataset = knowledge()
     graph = dataset.graph(KG)
-    engine = Engine(dataset)
+    engine = CheckedEngine(dataset)
     with zipfile.ZipFile(archive) as z:
         members = [m for m in z.infolist() if not m.is_dir()]
         if not members or len(members) > 100 or sum(m.file_size for m in members) > 100_000_000:
@@ -52,16 +73,24 @@ def prepare(archive):
     if any(d['form'] not in SUPPORTED or d.get('correction') or d.get('related')
            for d in docs):
         raise ValueError('Resolve unknown, corrected or overlapping documents first')
+    if review is not None:
+        validate_binding(review, docs)
     report = packet(docs)
     report.update(status='incomplete', filing_status='MFJ', holds={}, steps={},
                   evidence=evidence_index(docs), inputs={}, fields={}, rendered={},
                   created_at=datetime.now(timezone.utc).isoformat(),
                   versions={name:sha256((ROOT/name).read_bytes()).hexdigest()
                             for name in ('knowledge.trig','payroll_rules.py','engine.py',
-                                         'mfj_adapter.py','prepare_inputs.py')})
-    facts = normalize(docs, provisional=True)
+                                         'mfj_adapter.py','prepare_inputs.py','extended_draft.py',
+                                         'draft.py','independent_checks.py','tax_worksheet.py',
+                                         'mfj2025_tax_table.csv','rental_rules.py','qbi_rules.py',
+                                         'deduction_rules.py','return_rules.py')})
+    source_facts = normalize(docs, provisional=True)
+    facts = dict(source_facts)
+    payroll = None
     try:
-        facts.update(payroll_facts(docs, provisional=True))
+        payroll = payroll_facts(docs, provisional=True)
+        facts.update(payroll)
     except ValueError as exc:
         report['holds']['payroll'] = str(exc)
     for key, value in facts.items():
@@ -72,7 +101,7 @@ def prepare(archive):
     report['fields'].update({k:v for k,v in facts.items() if k.startswith('1040 ')})
     # Request income and payroll outputs. Never substitute zero for a missing leaf.
     for target in ('D 16','1040 7a','E 30','1040 8','1040 9','SE 12','SE 13','8959 18'):
-        if target == '1040 7a' and report['fields'].get('D 16', -1) < 0:
+        if target in ('1040 7a', '1040 9') and report['fields'].get('D 16', -1) < 0:
             report['holds'][target] = 'Review capital loss limitations'
             continue
         try:
@@ -92,7 +121,32 @@ def prepare(archive):
             report['steps'][key] = dict(step, operation=op, operands=list(map(label,step['inputs'])),
                 version=str(graph.value(rule,T.version)), valid_from=str(graph.value(rule,T.validFrom)),
                 valid_to_exclusive=str(graph.value(rule,T.validTo)), arithmetic_checked=True)
-    report['holds']['return'] = 'Resolve open decisions and verify all form requirements before completion'
+    if review is not None:
+        if payroll is None:
+            raise ValueError('Reviewed execution requires supported payroll evidence')
+        rental = rental_facts(docs)
+        for key, value in rental.items():
+            if not report['evidence'].get(key):
+                raise ValueError('Missing source locator for ' + key)
+            report['inputs'][key] = value
+        result = generate_extended(source_facts, payroll, review, rental,
+                                   engine_factory=CheckedEngine)
+        report['status'] = 'reviewer-assisted draft'
+        report['reviewed_decisions'] = review
+        report['candidate_required_forms'] = sorted(set(result['required_forms']))
+        report['fields'].update(result['calculated_fields_cents'])
+        report['fields'].update({'1040 ' + k: v for k, v in result['fields_cents'].items()})
+        report['fields']['1040 11b'] = report['fields']['1040 11a']
+        report['reviewed_trace'] = result['trace']
+        for step in result['trace']:
+            key = label(step['field'])
+            report['steps'][key] = step
+        for key in list(report['holds']):
+            if key in report['fields']:
+                del report['holds'][key]
+        report['holds']['return'] = 'Review all unsupported forms, fields and professional rule approvals before filing'
+    else:
+        report['holds']['return'] = 'Resolve open decisions and verify all form requirements before completion'
     return report
 
 
@@ -125,8 +179,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--review', type=Path, help='Private source-manifest-bound reviewer decisions')
     args = parser.parse_args()
-    report = prepare(args.archive)
+    review = json.loads(args.review.read_text()) if args.review else None
+    report = prepare(args.archive, review=review)
     pdf = render(report)
     report['pdf_sha256'] = sha256(pdf).hexdigest()
     args.output.mkdir(mode=0o700)
