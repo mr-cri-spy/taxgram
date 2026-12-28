@@ -52,7 +52,7 @@ def synthetic_return(facts):
     return generate_extended(facts, payroll, review, {"Rental reported loss": 0})
 
 
-def page_with_values(page, values):
+def page_with_values(page, values, *, private_draft=False):
     """Flatten the official page, then draw amounts at its field rectangles."""
     annotations = {}
     for ref in page.get("/Annots", []):
@@ -65,7 +65,7 @@ def page_with_values(page, values):
     c = canvas.Canvas(buffer, pagesize=(width, height))
     c.setFont("Helvetica-Bold", 8)
     c.setFillColorRGB(.65, .12, .12)
-    c.drawCentredString(width / 2, height - 9, "SYNTHETIC RESEARCH DRAFT - NOT FOR FILING")
+    c.drawCentredString(width / 2, height - 9, "INCOMPLETE - PREPARER REVIEW ONLY - DO NOT FILE" if private_draft else "SYNTHETIC RESEARCH DRAFT - NOT FOR FILING")
     c.setFillColorRGB(.05, .12, .19)
     c.setFont("Helvetica", 8)
     for field, value in values.items():
