@@ -161,3 +161,18 @@ def test_invalid_trade_amounts_block_execution(monkeypatch, key, value):
     monkeypatch.setattr(prep, "extract", lambda _: docs)
     with pytest.raises(ValueError, match="Missing or invalid trade amounts"):
         prep.prepare(source_zip())
+
+
+@pytest.mark.parametrize("failure", ["mismatch", "unknown", "invalid"])
+def test_failed_independent_check_aborts_preparation(monkeypatch, failure):
+    docs = synthetic_docs()
+    monkeypatch.setattr(prep, "extract", lambda _: docs)
+
+    def reject(operation, operands):
+        if failure == "invalid":
+            raise ValueError("independent calculation rejected")
+        return None if failure == "unknown" else 999999999
+
+    monkeypatch.setattr(prep, "check_operation", reject)
+    with pytest.raises(prep.ArithmeticVerificationError):
+        prep.prepare(source_zip())
