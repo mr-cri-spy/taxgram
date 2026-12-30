@@ -176,3 +176,48 @@ def test_failed_independent_check_aborts_preparation(monkeypatch, failure):
     monkeypatch.setattr(prep, "check_operation", reject)
     with pytest.raises(prep.ArithmeticVerificationError):
         prep.prepare(source_zip())
+
+
+def test_comparison_coverage_discloses_omitted_fields_and_forms():
+    from compare_inputs import coverage_summary
+    report = {
+        'fields': {'1040 1a': 10000, 'D 7': 2000, '8995 15': 300,
+                   '8960 17': 400},
+        'rendered': {'f1040': ['1040 1a'], 'f1040sd': ['D 7'],
+                     'f8995': ['8995 15']},
+        'candidate_required_forms': ['1040', '8960'],
+    }
+    found = {'f1040': {'f1_47[0]': '100'}, 'f1040se': {}}
+    rows = {'1040 1a': 'match', 'D 7': 'unpaired',
+            '8995 15': 'unsupported_mapping'}
+    coverage = coverage_summary(report, found, rows, 2)
+    assert coverage['computed_not_rendered'] == ['8960 17']
+    assert coverage['computed_field_count'] == 4
+    assert coverage['rendered_field_count'] == 3
+    assert coverage['draft_forms_without_reference_mapping'] == ['f8995']
+    assert coverage['mapped_draft_forms_missing_reference'] == ['f1040sd']
+    assert coverage['recognized_reference_forms_not_rendered'] == ['f1040se']
+    assert coverage['recognized_reference_forms_without_widgets'] == ['f1040se']
+    assert coverage['unmapped_reference_document_count'] == 2
+
+
+def test_comparator_counts_unrecognized_reference_documents(tmp_path, monkeypatch):
+    import json
+    from hashlib import sha256
+    from types import SimpleNamespace
+    import compare_inputs as comparator
+    pdf = b'candidate draft'
+    (tmp_path / 'incomplete.pdf').write_bytes(pdf)
+    (tmp_path / 'review.json').write_text(json.dumps({
+        'year': 2025, 'filing_ready': False, 'pdf_sha256': sha256(pdf).hexdigest(),
+        'rendered': {'f1040': ['1040 1a']}, 'fields': {'1040 1a': 10000},
+    }))
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, 'w') as z:
+        z.writestr('2025-ToAccount/unknown.pdf', b'unknown')
+    monkeypatch.setattr(comparator, 'PdfReader', lambda _: SimpleNamespace(
+        pages=[SimpleNamespace(extract_text=lambda: 'Unmapped 2025 document')]))
+    result = comparator.compare(tmp_path, data)
+    assert result['coverage']['unmapped_reference_document_count'] == 1
+    assert result['fields']['1040 1a'] == 'unpaired'
+    assert result['full_return_validated'] is False
