@@ -138,3 +138,26 @@ def test_comparator_flags_missing_and_unmapped_fields():
     rows = compare_mapped(report, {'f1040': {'f1_47[0]': '100', 'f1_59[0]': '0'}})
     assert rows == {'1040 1a':'match', '8995 15':'unsupported_mapping',
                     '1040 2b':'missing_candidate'}
+
+
+@pytest.mark.parametrize("code", ["B", "E", "A", None])
+def test_extra_trade_blocks_source_execution(monkeypatch, code):
+    docs = synthetic_docs()
+    docs.append(dict(role="input", digest="9"*64, revision=9,
+                     form="FORM 1099-B", identity_known=True,
+                     path={"code": code, "supported": False,
+                           "proceeds": 900000, "basis": 100000}))
+    monkeypatch.setattr(prep, "extract", lambda _: docs)
+    with pytest.raises(ValueError, match="Unsupported trade inventory"):
+        prep.prepare(source_zip())
+
+
+@pytest.mark.parametrize("key,value", [
+    ("proceeds", None), ("basis", None), ("basis", True), ("proceeds", "100"),
+])
+def test_invalid_trade_amounts_block_execution(monkeypatch, key, value):
+    docs = synthetic_docs()
+    docs[4]["path"][key] = value
+    monkeypatch.setattr(prep, "extract", lambda _: docs)
+    with pytest.raises(ValueError, match="Missing or invalid trade amounts"):
+        prep.prepare(source_zip())
