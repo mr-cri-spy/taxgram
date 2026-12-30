@@ -28,6 +28,10 @@ def label(uri):
     return unquote(str(uri).rsplit('/', 1)[-1])
 
 
+class ArithmeticVerificationError(RuntimeError):
+    """A calculation failed independent verification; do not emit a draft."""
+
+
 class CheckedEngine(Engine):
     """Independently check every step using only this run's starting facts."""
     def run(self, target, facts):
@@ -37,8 +41,12 @@ class CheckedEngine(Engine):
             rule = URIRef(step['rule'])
             op = str(self.g.value(rule, T.operation))
             operands = [values[x] for x in step['inputs']]
-            if check_operation(op, operands) != step['cents']:
-                raise ValueError('Arithmetic disagreement')
+            try:
+                checked = check_operation(op, operands)
+            except ValueError as exc:
+                raise ArithmeticVerificationError('Independent check could not verify operation: ' + op) from exc
+            if type(checked) is not int or checked != step['cents']:
+                raise ArithmeticVerificationError('Arithmetic disagreement or unsupported operation: ' + op)
             values[step['field']] = step['cents']
             step.update(operation=op, operand_cents=operands, arithmetic_checked=True,
                         version=str(self.g.value(rule, T.version)),
@@ -113,8 +121,8 @@ def prepare(archive, review=None):
             rule = URIRef(step['rule'])
             op = str(graph.value(rule, T.operation))
             operands = [values[x] for x in step['inputs']]
-            if check_operation(op, operands) != step['cents']:
-                raise ValueError('Arithmetic disagreement')
+            if step.get('arithmetic_checked') is not True:
+                raise ArithmeticVerificationError('Unchecked calculation step')
             values[step['field']] = step['cents']
             key = label(step['field'])
             report['fields'][key] = step['cents']
