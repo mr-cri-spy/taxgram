@@ -57,11 +57,20 @@ def normalize(docs, distinct_confirmed=False, *, provisional=False):
  div=group('1099-DIV')[0]['path'].get('DIV 2a')
  if div is None:raise ValueError('Missing dividend distribution')
  facts['DIV 2a']=div
+ # This bounded graph supports exactly one A and one D statement.
+ # Reject additional statements rather than silently omit their proceeds.
+ trades=group('FORM 1099-B')
+ if len(trades)!=2:
+  raise ValueError('Unsupported trade inventory: expected exactly one A and one D statement')
  for code in 'AD':
-  ds=[d for d in group('FORM 1099-B') if d['path'].get('code')==code]
-  if len(ds)!=1 or not ds[0]['path'].get('supported'):raise ValueError('Unsupported trade')
+  ds=[d for d in trades if d.get('path',{}).get('code')==code]
+  if len(ds)!=1 or ds[0]['path'].get('supported') is not True:
+   raise ValueError('Unsupported trade')
   p=ds[0]['path']
-  facts[code+' proceeds']=p['proceeds'];facts[code+' negative basis']=-p['basis']
+  proceeds,basis=p.get('proceeds'),p.get('basis')
+  if type(proceeds) is not int or type(basis) is not int:
+   raise ValueError('Missing or invalid trade amounts: '+code)
+  facts[code+' proceeds']=proceeds;facts[code+' negative basis']=-basis
  ks=group('SCHEDULE K-1')
  if len(ks)!=2 or any(k['path'].get('1') is None or k['path'].get('4c') is None for k in ks):raise ValueError('Incomplete K-1')
  facts['K1 ordinary']=sum(k['path']['1'] for k in ks)
