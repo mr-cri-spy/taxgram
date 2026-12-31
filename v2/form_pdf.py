@@ -87,6 +87,27 @@ def page_with_values(page, values, *, private_draft=False):
     return page
 
 
+def covered_sales(facts, fields, *, synthetic=False):
+    """One supported A and D transaction each. Never infer dates or identities."""
+    sales = {}
+    for page, code, line in ((0, "A", "1b"), (1, "D", "8b")):
+        proceeds = facts.get(code + " proceeds")
+        negative_basis = facts.get(code + " negative basis")
+        gain = fields.get("8949 " + code)
+        if any(type(v) is not int or v % 100 for v in (proceeds, negative_basis, gain)):
+            raise ValueError("Whole-dollar proceeds, basis and gain required for " + code)
+        if gain != proceeds + negative_basis or gain != fields.get("D " + line):
+            raise ValueError("Form 8949 and Schedule D amounts disagree for " + code)
+        prefix = f"f{page + 1}_"
+        if synthetic:
+            sales[page, prefix + "03"] = "Synthetic covered sale"
+        sales[page, f"c{page + 1}_1[0]"] = "X"
+        for row, total, value in (("06", "91", proceeds), ("07", "92", -negative_basis),
+                                  ("10", "95", gain)):
+            sales[page, prefix + row] = sales[page, prefix + total] = value
+    return sales
+
+
 def append_forms(writer, facts):
     result = synthetic_return(facts)
     fields = dict(result["calculated_fields_cents"])
@@ -98,16 +119,7 @@ def append_forms(writer, facts):
     for form, mapping in OTHER_SLOTS.items():
         by_form[form] = {slot: fields[key] for key, slot in mapping.items() if key in fields}
     # Covered sales are separate pages, with only supplied amounts populated.
-    sales = {}
-    for page, code in ((0, "A"), (1, "D")):
-        proceeds, basis = facts[code + " proceeds"], -facts[code + " negative basis"]
-        prefix = "f" + str(page + 1) + "_"
-        sales[(page, prefix + "03")] = "Synthetic covered sale"
-        for suffix, value in (("06", proceeds), ("07", basis), ("10", proceeds-basis),
-                              ("92", proceeds), ("93", basis), ("95", proceeds-basis)):
-            sales[(page, prefix + suffix)] = value
-        # A and D are the first boxes on their respective pages.
-        sales[(page, "c" + str(page + 1) + "_1[0]")] = "X"
+    sales = covered_sales(facts, fields, synthetic=True)
     for form in ("f1040", "f8949", "f1040sd", "f1040se", "f1040s1", "f1040sse", "f8995"):
         values = by_form.get(form, {})
         if form == "f1040sd":
