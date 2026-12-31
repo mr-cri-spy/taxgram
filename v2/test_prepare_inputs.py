@@ -221,3 +221,50 @@ def test_comparator_counts_unrecognized_reference_documents(tmp_path, monkeypatc
     assert result['coverage']['unmapped_reference_document_count'] == 1
     assert result['fields']['1040 1a'] == 'unpaired'
     assert result['full_return_validated'] is False
+
+
+def test_source_plan_traces_missing_decision_and_renders_trade_gains(monkeypatch):
+    from compare_inputs import compare_mapped
+    monkeypatch.setattr(prep, 'extract', lambda _: synthetic_docs())
+    report = prep.prepare(source_zip())
+    assert report['source_plan']['missing']['1040 9'] == ['Allowed rental']
+    assert '1040 9' not in report['fields']
+    assert '1040 9' in report['holds']
+    assert report['fields']['1040 7a'] == 80000
+    assert report['steps']['SE 12']['arithmetic_checked'] is True
+    pdf = PdfReader(io.BytesIO(prep.render(report)))
+    assert {'D 1b', 'D 8b'} <= set(report['rendered']['f1040sd'])
+    # Two 1040 pages precede Schedule D. Check the flattened amounts by position.
+    amounts = []
+    pdf.pages[2].extract_text(visitor_text=lambda s, cm, tm, *args:
+                              amounts.append((s.strip(), round(tm[5]))) if tm[4] > 500 else None)
+    assert any(s == '200' and 479 <= y < 492 for s, y in amounts)
+    assert any(s == '500' and 191 <= y < 204 for s, y in amounts)
+    rows = compare_mapped(report, {'f1040sd': {'f1_10[0]': '200', 'f1_30[0]': '501'}})
+    assert rows['D 1b'] == 'match'
+    assert rows['D 8b'] == 'difference'
+    assert report['filing_ready'] is False
+
+
+def test_graph_planner_discovers_new_dependency_and_ignores_disconnected_rules():
+    from types import SimpleNamespace
+    def rules():
+        return {prep.node(key): (None, list(map(prep.node, args))) for key, args in {
+            'D new': ['trade'], 'D later': ['D new', 'basis', 'cost'],
+            'SE unrelated': ['earnings']}.items()}
+    engine = SimpleNamespace(active_rules=rules)
+    plan = prep.source_plan(engine, {'trade': 0})
+    assert plan == {'targets': ['D new'], 'missing': {'D later': ['basis', 'cost']}}
+    assert prep.source_plan(engine, {'trade': 0, 'basis': 0, 'cost': 0}) == {
+        'targets': ['D later'], 'missing': {}}
+
+
+def test_source_plan_preserves_capital_loss_hold(monkeypatch):
+    docs = synthetic_docs()
+    docs[4]['path']['basis'] = 300000
+    monkeypatch.setattr(prep, 'extract', lambda _: docs)
+    report = prep.prepare(source_zip())
+    assert report['fields']['D 16'] < 0
+    assert '1040 7a' not in report['fields']
+    assert 'capital loss' in report['holds']['1040 7a']
+    assert '1040 9' not in report['fields']
