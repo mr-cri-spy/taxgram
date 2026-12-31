@@ -12,7 +12,7 @@ from validate_draft import cents, SLOTS
 # Independent reference locations for the initial four layouts.
 MAP = {
     'f1040': ('Individual Income Tax Return', {'1040 '+k:v for k,v in SLOTS.items()}),
-    'f1040sd': ('Capital Gains and Losses', {'D 7':'f1_22','D 13':'f1_41','D 15':'f1_43','D 16':'f2_1'}),
+    'f1040sd': ('Capital Gains and Losses', {'D 1b':'f1_10','D 7':'f1_22','D 8b':'f1_30','D 13':'f1_41','D 15':'f1_43','D 16':'f2_1'}),
     'f1040se': ('Supplemental Income and Loss', {'E 30':'f2_45'}),
     'f1040sse': ('Self-Employment Tax', {'SE '+line:'f1_'+slot for line,slot in
                 zip('4a 6 8a 9 10 11 12 13'.split(),'7 12 17 18 19 20 21 22'.split())}),
