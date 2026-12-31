@@ -5,6 +5,7 @@ import json
 import zipfile
 from hashlib import sha256
 from pathlib import Path
+from collections import Counter
 from pypdf import PdfReader
 from validate_draft import cents, SLOTS
 
@@ -25,23 +26,57 @@ def compare(folder, reference):
     if sha256((folder/'incomplete.pdf').read_bytes()).hexdigest() != report['pdf_sha256']:
         raise ValueError('PDF changed after generation')
     found = {}
+    unmapped_documents = 0
     with zipfile.ZipFile(reference) as z:
         entries = [x for x in z.infolist() if not x.is_dir()]
-        if len(entries)>100 or sum(x.file_size for x in entries)>100_000_000:
-            raise ValueError('Oversized reference')
+        if not entries or len(entries)>100 or sum(x.file_size for x in entries)>100_000_000:
+            raise ValueError('Empty or oversized reference')
+        if len({x.filename.casefold() for x in entries}) != len(entries):
+            raise ValueError('Duplicate reference archive paths')
         for item in entries:
-            parts = item.filename.split('/')[:-1]
-            if '2025-ToAccount' not in parts or '2025-FromAccount' in parts or item.file_size>20_000_000:
+            parts = item.filename.split('/')
+            folders = parts[:-1]
+            if (folders.count('2025-ToAccount') != 1
+                    or any('fromaccount' in part.lower() for part in folders)
+                    or any(part in ('', '.', '..') for part in parts)
+                    or '\\' in item.filename or item.flag_bits & 1
+                    or not item.filename.lower().endswith('.pdf')
+                    or item.file_size > 20_000_000):
                 raise ValueError('Expected only the separate validation folder')
             pdf = PdfReader(io.BytesIO(z.read(item)))
-            heading = ' '.join(pdf.pages[0].extract_text().split())
-            for form,(title,_) in MAP.items():
-                if title in heading[:350] and '2025' in heading:
-                    if form in found:
-                        raise ValueError('Ambiguous reference form')
-                    found[form] = pdf.get_form_text_fields() or {}
+            heading = ' '.join((pdf.pages[0].extract_text() or '').split())
+            candidates = [form for form, (title, _) in MAP.items()
+                          if title in heading[:350] and '2025' in heading]
+            if not candidates:
+                unmapped_documents += 1
+                continue
+            if len(candidates) != 1 or candidates[0] in found:
+                raise ValueError('Ambiguous reference form')
+            found[candidates[0]] = pdf.get_form_text_fields() or {}
     rows = compare_mapped(report, found)
-    return dict(fields=rows, full_return_validated=False)
+    return dict(fields=rows, coverage=coverage_summary(report, found, rows, unmapped_documents),
+                full_return_validated=False)
+
+
+def coverage_summary(report, found, rows, unmapped_documents):
+    """Describe bounded comparison coverage, not tax or PDF correctness."""
+    rendered = {key for keys in report['rendered'].values() for key in keys}
+    computed = set(report['fields'])
+    draft_forms = set(report['rendered'])
+    reference_forms = set(found)
+    return {
+        'computed_field_count': len(computed),
+        'rendered_field_count': len(rendered),
+        'computed_not_rendered': sorted(computed - rendered),
+        'comparison_status_counts': dict(sorted(Counter(rows.values()).items())),
+        'draft_forms_without_reference_mapping': sorted(draft_forms - set(MAP)),
+        'mapped_draft_forms_missing_reference': sorted((draft_forms & set(MAP)) - reference_forms),
+        'recognized_reference_forms_not_rendered': sorted(reference_forms - draft_forms),
+        'recognized_reference_forms_without_widgets': sorted(k for k, v in found.items() if not v),
+        'unmapped_reference_document_count': unmapped_documents,
+        'candidate_required_forms': report.get('candidate_required_forms', []),
+        'scope': 'Report amounts only; form completeness, PDF placement and tax correctness not established.',
+    }
 
 
 def compare_mapped(report, found):
