@@ -1,5 +1,6 @@
 """Private 2025 MFJ input-only preparation. Use trusted local PDFs only."""
 import argparse
+from graphlib import TopologicalSorter
 import io
 import json
 import os
@@ -55,6 +56,39 @@ class CheckedEngine(Engine):
         return result
 
 
+# Only these field families are supported before a reviewer supplies decisions.
+# A rule's presence in the graph alone does not establish filing applicability.
+SOURCE_FAMILIES = ('8949 ', 'D ', 'E ', 'Sch 1 ', 'SE ', '8959 ')
+INCOME_LINES = {'1040 7a', '1040 8', '1040 9'}
+
+
+def source_plan(engine, facts):
+    """Follow active dependencies, retaining all missing leaves per affected field."""
+    rules = engine.active_rules()
+    deps = {label(out): tuple(map(label, args)) for out, (_, args) in rules.items()}
+    touched = set(facts)
+    missing = {}
+    ready = []
+    for field in TopologicalSorter(dict(sorted(deps.items()))).static_order():
+        if field not in deps:
+            missing[field] = set() if field in facts else {field}
+            continue
+        args = deps[field]
+        missing[field] = set().union(*(missing[arg] for arg in args))
+        if not touched.intersection(args):
+            continue
+        touched.add(field)
+        if field.startswith(SOURCE_FAMILIES) or field in INCOME_LINES:
+            ready.append(field)
+    # Execute the furthest reachable fields. Each checked trace includes its ancestors.
+    runnable = {key for key in ready if not missing[key]}
+    consumed = {arg for key in runnable for arg in deps[key]}
+    # Preserve D 16 as a checkpoint before passing any gain to Form 1040.
+    targets = [key for key in ready if key in runnable and
+               (key not in consumed or key == 'D 16')]
+    return dict(targets=targets, missing={k: sorted(missing[k]) for k in ready if missing[k]})
+
+
 def prepare(archive, review=None):
     dataset = knowledge()
     graph = dataset.graph(KG)
@@ -107,8 +141,10 @@ def prepare(archive, review=None):
         report['inputs'][key] = value
     values = {str(node(k)):v for k,v in facts.items()}
     report['fields'].update({k:v for k,v in facts.items() if k.startswith('1040 ')})
-    # Request income and payroll outputs. Never substitute zero for a missing leaf.
-    for target in ('D 16','1040 7a','E 30','1040 8','1040 9','SE 12','SE 13','8959 18'):
+    plan = report['source_plan'] = source_plan(engine, facts)
+    for field, leaves in plan['missing'].items():
+        report['holds'][field] = 'Missing evidence or decision: ' + ', '.join(leaves)
+    for target in plan['targets']:
         if target in ('1040 7a', '1040 9') and report['fields'].get('D 16', -1) < 0:
             report['holds'][target] = 'Review capital loss limitations'
             continue
