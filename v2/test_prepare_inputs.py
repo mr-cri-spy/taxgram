@@ -268,3 +268,50 @@ def test_source_plan_preserves_capital_loss_hold(monkeypatch):
     assert '1040 7a' not in report['fields']
     assert 'capital loss' in report['holds']['1040 7a']
     assert '1040 9' not in report['fields']
+
+
+def test_covered_sales_pdf_coordinates_and_reference_totals(monkeypatch):
+    from compare_inputs import compare_mapped
+    docs = synthetic_docs()
+    monkeypatch.setattr(prep, 'extract', lambda _: docs)
+    report = prep.prepare(source_zip(), synthetic_review(docs))
+    pdf = PdfReader(io.BytesIO(prep.render(report)))
+    assert report['rendered']['f8949'] == ['8949 A', '8949 D']
+    assert '8949 details' in report['holds']
+    assert report['filing_ready'] is False
+    assert not {'8949 A', '8949 D'}.intersection(report['unrendered'])
+
+    def placements(page):
+        items = []
+        page.extract_text(visitor_text=lambda s, cm, tm, *args:
+                          items.append((s.strip(), round(tm[4]), round(tm[5]))))
+        return items
+
+    schedule = placements(pdf.pages[2])
+    for page, y, line_y, proceeds, basis, gain in (
+        (pdf.pages[-2], 74, 482, '1,000', '800', '200'),
+        (pdf.pages[-1], 110, 194, '2,000', '1,500', '500'),
+    ):
+        assert 'Synthetic covered sale' not in page.extract_text()
+        items = placements(page)
+        assert ('X', 52, y + 457) in items
+        for row in (y, y + 300):
+            for value, left, right in ((proceeds, 273, 338), (basis, 338, 403), (gain, 511, 576)):
+                assert any(s == value and left <= x < right and h == row for s, x, h in items)
+        for value, left, right in ((proceeds, 270, 360), (basis, 360, 430), (gain, 504, 576)):
+            assert any(s == value and left <= x < right and h == line_y for s, x, h in schedule)
+    rows = compare_mapped(report, {'f8949': {'f1_95[0]': '200', 'f2_95[0]': '499'}})
+    assert rows['8949 A'] == 'match'
+    assert rows['8949 D'] == 'difference'
+
+
+def test_sales_fail_closed_on_missing_fractional_or_inconsistent_amounts(monkeypatch):
+    monkeypatch.setattr(prep, 'extract', lambda _: synthetic_docs())
+    report = prep.prepare(source_zip())
+    for group, key, value in [('inputs', 'A proceeds', None), ('inputs', 'D proceeds', 1),
+                              ('fields', '8949 D', 0), ('fields', 'D 1b', 0)]:
+        with monkeypatch.context() as patch:
+            patch.setitem(report[group], key, value)
+            with pytest.raises(ValueError):
+                prep.render(report)
+            assert report['rendered'] == {}

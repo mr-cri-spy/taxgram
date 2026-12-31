@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 from pypdf import PdfReader, PdfWriter
 from engine import Engine, KG, T, knowledge, node
-from form_pdf import FORMS, SLOTS_1040, OTHER_SLOTS, page_with_values
+from form_pdf import FORMS, SLOTS_1040, OTHER_SLOTS, page_with_values, covered_sales
 from independent_checks import check_operation
 from mfj_adapter import extract, normalize, payroll_facts, rental_facts, evidence_index
 from review_manifest import validate_binding
@@ -126,7 +126,7 @@ def prepare(archive, review=None):
                                          'mfj_adapter.py','prepare_inputs.py','extended_draft.py',
                                          'draft.py','independent_checks.py','tax_worksheet.py',
                                          'mfj2025_tax_table.csv','rental_rules.py','qbi_rules.py',
-                                         'deduction_rules.py','return_rules.py')})
+                                         'deduction_rules.py','return_rules.py','form_pdf.py')})
     source_facts = normalize(docs, provisional=True)
     facts = dict(source_facts)
     payroll = None
@@ -197,12 +197,17 @@ def prepare(archive, review=None):
 def render(report):
     writer = PdfWriter()
     layouts = {'f1040':{'1040 '+k:v for k,v in SLOTS_1040.items()}, **OTHER_SLOTS}
+    sales = {}
+    if {'8949 A', '8949 D'} & report['fields'].keys():
+        sales = covered_sales(report.get('inputs', {}), report['fields'])
+        layouts['f8949'] = {'8949 A': (0, 'f1_95'), '8949 D': (1, 'f2_95')}
+    rendered = {}
     for form, mapping in layouts.items():
         keys = sorted(set(mapping) & report['fields'].keys())
         if not keys:
             continue
         reader = PdfReader(FORMS / (form+'.pdf'))
-        report['rendered'][form] = keys
+        rendered[form] = keys
         for i, page in enumerate(reader.pages):
             slots = {}
             for key in keys:
@@ -212,10 +217,21 @@ def render(report):
                     if cents % 100:
                         raise ValueError('Whole-dollar review required for '+key)
                     slots[slot] = cents
+            if form == 'f8949':
+                slots.update({slot: v for (page_id, slot), v in sales.items() if page_id == i})
+            if form == 'f1040sd' and i == 0 and sales:
+                for page_id, start in ((0, 7), (1, 27)):
+                    for offset, suffix in enumerate(('91', '92')):
+                        slots[f'f1_{start + offset}'] = sales[page_id, f'f{page_id + 1}_{suffix}']
             writer.add_page(page_with_values(page, slots, private_draft=True))
-    report['unrendered'] = sorted(set(report['fields']).difference(*report['rendered'].values()))
     buf = io.BytesIO()
     writer.write(buf)
+    report['rendered'] = rendered
+    report['unrendered'] = sorted(set(report['fields']).difference(*rendered.values()))
+    if sales:
+        report.setdefault('holds', {})['8949 details'] = (
+            'Verify both trades and supply property descriptions and acquisition and sale dates before filing.'
+        )
     return buf.getvalue()
 
 
